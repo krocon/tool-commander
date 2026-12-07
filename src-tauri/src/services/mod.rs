@@ -9,6 +9,7 @@ pub mod github_service;
 pub mod installer;
 pub mod launcher_service;
 pub mod markdown_ast;
+pub mod projects_service;
 pub mod settings_service;
 pub mod storage;
 pub mod version_resolver;

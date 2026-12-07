@@ -7,6 +7,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{AppError, AppResult};
 use crate::models::activity::{ActivityEvent, ActivityLevel, NewActivityEvent};
 use crate::models::catalog::{InstallSource, InstalledVersion, ReleaseChannel, ToolPreference};
+use crate::models::project::{ProjectPreference, ProjectRoot};
 use crate::models::release::{GithubRelease, RateLimitInfo};
 use crate::services::github_service::CachedRepoReleases;
 
@@ -84,6 +85,27 @@ const MIGRATIONS: &[(i32, &str)] = &[
         remaining INTEGER NOT NULL,
         reset_at TEXT NOT NULL,
         authenticated INTEGER NOT NULL
+    ) STRICT;
+    "#,
+    ),
+    (
+        4,
+        r#"
+    CREATE TABLE IF NOT EXISTS project_roots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        path TEXT NOT NULL UNIQUE,
+        max_depth INTEGER NOT NULL DEFAULT 2,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+    ) STRICT;
+
+    CREATE TABLE IF NOT EXISTS project_preferences (
+        canonical_path TEXT PRIMARY KEY,
+        pinned INTEGER NOT NULL DEFAULT 0,
+        preferred_tool_id TEXT,
+        hidden INTEGER NOT NULL DEFAULT 0,
+        last_opened_via_tc TEXT,
+        custom_label TEXT
     ) STRICT;
     "#,
     ),
@@ -556,6 +578,143 @@ impl Storage {
             .map_err(|e| AppError::storage("Failed to query rate limit", e))
         })
     }
+
+    pub fn list_project_roots(&self) -> AppResult<Vec<ProjectRoot>> {
+        self.with_conn(|conn| {
+            let mut stmt = conn
+                .prepare("SELECT id, path, max_depth, enabled, created_at FROM project_roots ORDER BY id ASC")
+                .map_err(|e| AppError::storage("Failed to prepare project_roots query", e))?;
+            let rows = stmt
+                .query_map([], |row| {
+                    Ok(ProjectRoot {
+                        id: row.get(0)?,
+                        path: row.get(1)?,
+                        max_depth: u8::try_from(row.get::<_, i64>(2)?).unwrap_or(2),
+                        enabled: row.get::<_, i64>(3)? != 0,
+                        created_at: row.get(4)?,
+                    })
+                })
+                .map_err(|e| AppError::storage("Failed to execute project_roots query", e))?;
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(row.map_err(|e| AppError::storage("Failed to decode project_root", e))?);
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn add_project_root(&self, path: &str, max_depth: u8) -> AppResult<ProjectRoot> {
+        let now = Utc::now().to_rfc3339();
+        let depth = i64::from(max_depth.clamp(1, 4));
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT INTO project_roots (path, max_depth, enabled, created_at)
+                 VALUES (?1, ?2, 1, ?3)
+                 ON CONFLICT(path) DO UPDATE SET max_depth = excluded.max_depth, enabled = 1",
+                params![path, depth, now],
+            )
+            .map_err(|e| AppError::storage("Failed to add project root", e))?;
+            conn.query_row(
+                "SELECT id, path, max_depth, enabled, created_at FROM project_roots WHERE path = ?1",
+                params![path],
+                |row| {
+                    Ok(ProjectRoot {
+                        id: row.get(0)?,
+                        path: row.get(1)?,
+                        max_depth: u8::try_from(row.get::<_, i64>(2)?).unwrap_or(2),
+                        enabled: row.get::<_, i64>(3)? != 0,
+                        created_at: row.get(4)?,
+                    })
+                },
+            )
+            .map_err(|e| AppError::storage("Failed to fetch added project root", e))
+        })
+    }
+
+    pub fn remove_project_root(&self, id: i64) -> AppResult<()> {
+        self.with_conn(|conn| {
+            conn.execute("DELETE FROM project_roots WHERE id = ?1", params![id])
+                .map_err(|e| AppError::storage("Failed to remove project root", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn list_project_preferences(&self) -> AppResult<Vec<ProjectPreference>> {
+        self.with_conn(|conn| {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT canonical_path, pinned, preferred_tool_id, hidden, last_opened_via_tc, custom_label
+                     FROM project_preferences",
+                )
+                .map_err(|e| AppError::storage("Failed to prepare project_preferences", e))?;
+            let rows = stmt
+                .query_map([], |row| {
+                    Ok(ProjectPreference {
+                        canonical_path: row.get(0)?,
+                        pinned: row.get::<_, i64>(1)? != 0,
+                        preferred_tool_id: row.get(2)?,
+                        hidden: row.get::<_, i64>(3)? != 0,
+                        last_opened_via_tc: row.get(4)?,
+                        custom_label: row.get(5)?,
+                    })
+                })
+                .map_err(|e| AppError::storage("Failed to query project_preferences", e))?;
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(row.map_err(|e| AppError::storage("Failed to decode project pref", e))?);
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn get_project_preference(&self, canonical_path: &str) -> AppResult<ProjectPreference> {
+        self.with_conn(|conn| {
+            let found = conn
+                .query_row(
+                    "SELECT canonical_path, pinned, preferred_tool_id, hidden, last_opened_via_tc, custom_label
+                     FROM project_preferences WHERE canonical_path = ?1",
+                    params![canonical_path],
+                    |row| {
+                        Ok(ProjectPreference {
+                            canonical_path: row.get(0)?,
+                            pinned: row.get::<_, i64>(1)? != 0,
+                            preferred_tool_id: row.get(2)?,
+                            hidden: row.get::<_, i64>(3)? != 0,
+                            last_opened_via_tc: row.get(4)?,
+                            custom_label: row.get(5)?,
+                        })
+                    },
+                )
+                .optional()
+                .map_err(|e| AppError::storage("Failed to get project preference", e))?;
+            Ok(found.unwrap_or_else(|| ProjectPreference::default_for(canonical_path)))
+        })
+    }
+
+    pub fn upsert_project_preference(&self, pref: &ProjectPreference) -> AppResult<()> {
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT INTO project_preferences (canonical_path, pinned, preferred_tool_id, hidden, last_opened_via_tc, custom_label)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT(canonical_path) DO UPDATE SET
+                   pinned = excluded.pinned,
+                   preferred_tool_id = excluded.preferred_tool_id,
+                   hidden = excluded.hidden,
+                   last_opened_via_tc = excluded.last_opened_via_tc,
+                   custom_label = excluded.custom_label",
+                params![
+                    pref.canonical_path,
+                    i64::from(pref.pinned),
+                    pref.preferred_tool_id,
+                    i64::from(pref.hidden),
+                    pref.last_opened_via_tc,
+                    pref.custom_label
+                ],
+            )
+            .map_err(|e| AppError::storage("Failed to upsert project preference", e))?;
+            Ok(())
+        })
+    }
 }
 
 #[cfg(test)]
@@ -569,11 +728,11 @@ mod tests {
         let db_path = dir.path().join("tc.sqlite");
 
         let s1 = Storage::open(&db_path)?;
-        assert_eq!(s1.schema_version()?, 3);
+        assert_eq!(s1.schema_version()?, 4);
         s1.save_settings_json(r#"{"theme":"dark"}"#)?;
 
         let s2 = Storage::open(&db_path)?;
-        assert_eq!(s2.schema_version()?, 3);
+        assert_eq!(s2.schema_version()?, 4);
         assert_eq!(
             s2.get_settings_json()?.as_deref(),
             Some(r#"{"theme":"dark"}"#)

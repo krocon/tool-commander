@@ -14,6 +14,7 @@ import {
   InstallJobResult,
   InstallProgressEvent,
 } from '../app/core/models/install.models';
+import { ProjectEntry, ProjectRoot } from '../app/core/models/project.models';
 import {
   RateLimitInfo,
   RefreshSummary,
@@ -183,6 +184,19 @@ export class FakeBackendApi extends BackendApi {
   settings: AppSettings = { ...DEFAULT_SETTINGS };
   activity: ActivityEvent[] = [];
   downloads: DownloadJob[] = [];
+  projects: ProjectEntry[] = [
+    {
+      path: '/Users/marckronberg/dev.nosync/tool-commander',
+      name: 'tool-commander',
+      kind: 'gitRepo',
+      gitBranch: 'main',
+      sourceToolIds: ['dev-commander'],
+      defaultToolId: 'dev-commander',
+      pinned: true,
+      lastAccessedAt: '2026-12-07T12:00:00Z',
+    },
+  ];
+  projectRoots: ProjectRoot[] = [];
   tools: ToolOverview[] = makeSampleTools();
   rateLimit: RateLimitInfo | null = {
     limitTotal: 60,
@@ -511,6 +525,65 @@ export class FakeBackendApi extends BackendApi {
       found.updateStatus = { status: 'notInstalled', latest: found.latestRelease.version };
     }
     return structuredClone(found);
+  }
+
+  override async listProjects(): Promise<ProjectEntry[]> {
+    return structuredClone(this.projects);
+  }
+
+  override async rescanProjects(): Promise<ProjectEntry[]> {
+    return structuredClone(this.projects);
+  }
+
+  override async openProject(path: string, toolId: string): Promise<LaunchResult> {
+    this.launchedTools.push(`${toolId}:${path}`);
+    return { toolId, launchedPath: path, pid: 7777 };
+  }
+
+  override async toggleProjectPin(path: string, pinned: boolean): Promise<void> {
+    const found = this.projects.find((p) => p.path === path);
+    if (found) {
+      found.pinned = pinned;
+    }
+  }
+
+  override async setProjectPreferredTool(path: string, toolId: string): Promise<void> {
+    const found = this.projects.find((p) => p.path === path);
+    if (found) {
+      found.defaultToolId = toolId;
+    }
+  }
+
+  override async hideProject(path: string): Promise<void> {
+    this.projects = this.projects.filter((p) => p.path !== path);
+  }
+
+  override async revealProjectInFinder(path: string): Promise<void> {
+    this.revealedTools.push(path);
+  }
+
+  override async listProjectRoots(): Promise<ProjectRoot[]> {
+    return structuredClone(this.projectRoots);
+  }
+
+  override async addProjectRoot(path: string, maxDepth = 2): Promise<ProjectRoot> {
+    const next: ProjectRoot = {
+      id: this.projectRoots.length + 1,
+      path,
+      maxDepth,
+      enabled: true,
+      createdAt: new Date().toISOString(),
+    };
+    this.projectRoots.push(next);
+    return structuredClone(next);
+  }
+
+  override async removeProjectRoot(id: number): Promise<void> {
+    this.projectRoots = this.projectRoots.filter((r) => r.id !== id);
+  }
+
+  override async pickFolderDialog(): Promise<string | null> {
+    return '/Users/marckronberg/dev.nosync';
   }
 
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

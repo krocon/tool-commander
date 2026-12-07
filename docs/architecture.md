@@ -18,6 +18,7 @@
 - **v1:** `settings`, `activity_events`
 - **v2:** `tool_preferences`, `installed_versions`
 - **v3:** `release_cache`, `github_rate_limit`
+- **v4:** `project_roots`, `project_preferences`
 
 ## App-Icons
 

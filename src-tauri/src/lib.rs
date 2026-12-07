@@ -48,6 +48,7 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
             let app_data_dir = app
@@ -176,6 +177,17 @@ pub fn run() {
             commands::install::tools_update_all,
             commands::install::tool_switch_version,
             commands::install::tool_uninstall,
+            commands::projects::projects_list,
+            commands::projects::projects_rescan,
+            commands::projects::project_open,
+            commands::projects::project_toggle_pin,
+            commands::projects::project_set_preferred_tool,
+            commands::projects::project_hide,
+            commands::projects::project_reveal_in_finder,
+            commands::projects::project_roots_list,
+            commands::projects::project_root_add,
+            commands::projects::project_root_remove,
+            commands::projects::pick_folder_dialog,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

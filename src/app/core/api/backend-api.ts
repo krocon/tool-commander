@@ -12,6 +12,7 @@ import {
   InstallJobResult,
   InstallProgressEvent,
 } from '../models/install.models';
+import { ProjectEntry, ProjectRoot } from '../models/project.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 
@@ -66,6 +67,18 @@ export abstract class BackendApi {
     version?: string,
     removeAppData?: boolean,
   ): Promise<ToolOverview>;
+
+  abstract listProjects(): Promise<ProjectEntry[]>;
+  abstract rescanProjects(): Promise<ProjectEntry[]>;
+  abstract openProject(path: string, toolId: string): Promise<LaunchResult>;
+  abstract toggleProjectPin(path: string, pinned: boolean): Promise<void>;
+  abstract setProjectPreferredTool(path: string, toolId: string): Promise<void>;
+  abstract hideProject(path: string): Promise<void>;
+  abstract revealProjectInFinder(path: string): Promise<void>;
+  abstract listProjectRoots(): Promise<ProjectRoot[]>;
+  abstract addProjectRoot(path: string, maxDepth?: number): Promise<ProjectRoot>;
+  abstract removeProjectRoot(id: number): Promise<void>;
+  abstract pickFolderDialog(): Promise<string | null>;
 
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;

@@ -15,6 +15,7 @@ import {
   InstallJobResult,
   InstallProgressEvent,
 } from '../models/install.models';
+import { ProjectEntry, ProjectRoot } from '../models/project.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 import { BackendApi } from './backend-api';
@@ -179,6 +180,50 @@ export class TauriBackendApi extends BackendApi {
       version: version ?? null,
       removeAppData,
     });
+  }
+
+  override listProjects(): Promise<ProjectEntry[]> {
+    return callBackend<ProjectEntry[]>('projects_list');
+  }
+
+  override rescanProjects(): Promise<ProjectEntry[]> {
+    return callBackend<ProjectEntry[]>('projects_rescan');
+  }
+
+  override openProject(path: string, toolId: string): Promise<LaunchResult> {
+    return callBackend<LaunchResult>('project_open', { path, toolId });
+  }
+
+  override toggleProjectPin(path: string, pinned: boolean): Promise<void> {
+    return callBackend<void>('project_toggle_pin', { path, pinned });
+  }
+
+  override setProjectPreferredTool(path: string, toolId: string): Promise<void> {
+    return callBackend<void>('project_set_preferred_tool', { path, toolId });
+  }
+
+  override hideProject(path: string): Promise<void> {
+    return callBackend<void>('project_hide', { path });
+  }
+
+  override revealProjectInFinder(path: string): Promise<void> {
+    return callBackend<void>('project_reveal_in_finder', { path });
+  }
+
+  override listProjectRoots(): Promise<ProjectRoot[]> {
+    return callBackend<ProjectRoot[]>('project_roots_list');
+  }
+
+  override addProjectRoot(path: string, maxDepth = 2): Promise<ProjectRoot> {
+    return callBackend<ProjectRoot>('project_root_add', { path, maxDepth });
+  }
+
+  override removeProjectRoot(id: number): Promise<void> {
+    return callBackend<void>('project_root_remove', { id });
+  }
+
+  override pickFolderDialog(): Promise<string | null> {
+    return callBackend<string | null>('pick_folder_dialog');
   }
 
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
