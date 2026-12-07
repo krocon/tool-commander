@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Tool Commander — Central Toolbox for Commander Desktop Apps</title>
+    <meta
+      name="description"
+      content="Discover, install, update, roll back, and launch all Commander & Krocon desktop applications and projects from one fast native tray app."
+    />
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img src="assets/icons/icon.svg" alt="" width="28" height="28" />
+          <span>Tool Commander</span>
+        </a>
+        <nav aria-label="Primary navigation">
+          <a href="#apps">Apps</a>
+          <a href="#features">Features</a>
+          <a href="https://github.com/krocon/tool-commander" rel="noopener noreferrer">GitHub</a>
+          <a
+            class="btn btn-primary"
+            href="https://github.com/krocon/tool-commander/releases/latest"
+            rel="noopener noreferrer"
+          >
+            Download
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <p class="eyebrow">Tauri 2 · Angular 22 · macOS, Windows &amp; Linux</p>
+          <h1>One native tray toolbox for all your Commander apps.</h1>
+          <p class="lead">
+            Discover local installations, fetch verified GitHub releases with SHA-256 checks, update
+            in one click, keep side-by-side versions for instant rollback, and jump straight into
+            your Git repositories and recent workspaces.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/krocon/tool-commander/releases/latest"
+              rel="noopener noreferrer"
+            >
+              Download Latest Release
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/krocon/tool-commander"
+              rel="noopener noreferrer"
+            >
+              View on GitHub
+            </a>
+          </div>
+          <figure class="hero-shot">
+            <picture>
+              <source
+                srcset="assets/screenshots/tools-light.png"
+                media="(prefers-color-scheme: light)"
+              />
+              <img
+                src="assets/screenshots/tools-dark.png"
+                alt="Tool Commander showing installed Commander desktop apps, version rollback, and update banner"
+                width="1040"
+                height="720"
+              />
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <section id="apps" class="section">
+        <div class="container">
+          <h2>Built-in Commander Suite</h2>
+          <p class="section-lead">
+            All 8 Krocon desktop apps pre-configured out of the box — plus 4 Dev Commander companion
+            apps and support for adding any custom GitHub desktop repository.
+          </p>
+          <div class="app-grid">
+            <article class="app-card">
+              <img src="assets/icons/dev-commander.svg" alt="" width="40" height="40" />
+              <div>
+                <h3>Dev Commander</h3>
+                <p>
+                  Cross-platform IDE with Super-Editor, LSP, Git-Browser &amp; <code>dc</code> CLI.
+                </p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/log-commander.svg" alt="" width="40" height="40" />
+              <div>
+                <h3>Log Commander</h3>
+                <p>Live log viewer with filter pipelines and MCP sidecar.</p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/schema-commander.svg" alt="" width="40" height="40" />
+              <div>
+                <h3>Schema Commander</h3>
+                <p>Modern SQL client &amp; database explorer with verified releases.</p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/color-commander.png" alt="" width="40" height="40" />
+              <div>
+                <h3>Color Commander</h3>
+                <p>Color palettes, conversions, and WCAG contrast studio.</p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/app-iconic.svg" alt="" width="40" height="40" />
+              <div>
+                <h3>AppIconic</h3>
+                <p>Multi-layer Apple <code>.icon</code> composer with Dev-Workspace support.</p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/network-commander.svg" alt="" width="40" height="40" />
+              <div>
+                <h3>Network Commander</h3>
+                <p>LAN scanner, speedtest, and packet inspection toolkit.</p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/files-and-folders.png" alt="" width="40" height="40" />
+              <div>
+                <h3>Files and Folders</h3>
+                <p>Keyboard-first dual-pane file manager for developers.</p>
+              </div>
+            </article>
+            <article class="app-card">
+              <img src="assets/icons/editlicious.svg" alt="" width="40" height="40" />
+              <div>
+                <h3>editlicious</h3>
+                <p>Calm, ultra-fast text editor designed for multi-gigabyte files.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section alt">
+        <div class="container">
+          <h2>Designed for Everyday Speed &amp; Safety</h2>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Menu-Bar Popover &amp; Full Window</h3>
+              <p>
+                Lives quietly in your system tray with zero idle polling. Toggle between the compact
+                460×680 popover and full desktop layout at any time.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>SHA-256 Verified Installs &amp; Rollback</h3>
+              <p>
+                Strict HTTPS host allowlist, streaming <code>SHA256SUMS.txt</code> verification,
+                Tar/Zip-Slip protection, running-app guards, and instant version rollback.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Projects Hub &amp; Git Branches</h3>
+              <p>
+                Aggregates recent workspaces from your installed apps alongside local Git
+                repositories with branch badges and per-project app preferences.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Shell Scripts, Dev Mode &amp; Custom Apps</h3>
+              <p>
+                Generate safe <code>PATH</code> wrappers, install the <code>dc</code> CLI, launch
+                local source builds, clean download caches, and probe custom GitHub repos.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>MIT License © 2026 Marc Kronberg</span>
+        <a href="https://github.com/krocon/tool-commander" rel="noopener noreferrer">
+          github.com/krocon/tool-commander
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>

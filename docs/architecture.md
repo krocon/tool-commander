@@ -1,26 +1,57 @@
-# Architektur – Tool Commander
+# Tool Commander — Architecture & Security Model
 
-## Schichtenmodell
+## 1. Layered Architecture
 
-1. **Frontend (`src/`):** Angular 22 (zoneless, Signals, Standalone, `OnPush`). Kommuniziert ausschließlich über die abstrakte Fassade `BackendApi` (`TauriBackendApi` in Produktion, `FakeBackendApi` in Tests).
-2. **Tauri-Adapter (`src-tauri/src/lib.rs`, `commands/`, `tray.rs`):** Dünne Command-Schicht, native System-Tray-/Menüleisten-Steuerung, Single-Instance, Autostart, Global Hotkey und Event-Emission.
-3. **Domänen-Services (`src-tauri/src/services/`):** Frei von Tauri-Abhängigkeiten, vollständig offline unit-testbar (`Storage`, `SettingsService`, `window_layout`, sowie Katalog, Discovery, GitHub, Downloads, Installer, Projects, Shell-Scripts, Scheduler).
-4. **Persistenz:** SQLite (`WAL`, `PRAGMA foreign_keys = ON`, `STRICT`-Tabellen) unter `<app_data_dir>/tool-commander.sqlite`, verwaltet über `PRAGMA user_version`-Migrationen.
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ Angular 22 Frontend (zoneless, Signals, Standalone, OnPush)          │
+│  - Shell (app.ts): Topbar, Popover/Window toggle, Self-Update banner │
+│  - Features: Tools, Projects, Activity, Settings (+ sub-panels)      │
+│  - Core: BackendApi (abstract) ← TauriBackendApi / Fake / E2eMock    │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                │ Tauri IPC (invoke + events)
+┌───────────────────────────────▼──────────────────────────────────────┐
+│ Thin Command Layer (src-tauri/src/commands/*)                        │
+│  system · window · tools · releases · downloads · install · projects │
+│  developer · activity · tool_settings · diagnostics                  │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                │ Pure Rust Services (Tauri-free)
+┌───────────────────────────────▼──────────────────────────────────────┐
+│ Domain Services (src-tauri/src/services/*)                           │
+│  Catalog · Discovery · Launcher · GitHub (ETag) · AssetMatcher       │
+│  VersionResolver · MarkdownAst · Checksum · Download · ArchiveExtract│
+│  Installer · Projects · ShellScripts · DevWorkspace · Scheduler      │
+│  ToolSettings · StorageCleanup · SelfUpdate · Diagnostics · Backup   │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                │
+┌───────────────────────────────▼──────────────────────────────────────┐
+│ Persistence & OS Integration                                         │
+│  SQLite (WAL, STRICT, v6) · OS Keychain (keyring) · Native Tray      │
+└──────────────────────────────────────────────────────────────────────┘
+```
 
-## Tray- & Fenster-Architektur
+## 2. SQLite Schema History (`user_version = 6`)
 
-- **Popover-Modus (`popover`, 460 × 680):** Verankert sich über `compute_popover_position` sauber neben dem Tray-Icon (Multi-Monitor- und HiDPI-sicher), blendet optional bei Fokusverlust aus (pausierbar per Pin-Button) und nutzt einen 200-ms-Blur-Debounce gegen Flackern beim Klick aufs Tray-Icon.
-- **Vollfenster-Modus (`window`, 1000 × 700):** Reguläres Desktop-Fenster mit `tauri-plugin-window-state`.
-- **Schließen vs. Beenden:** `CloseRequested` blendet das Fenster ins Tray aus; echtes Beenden erfolgt über das Tray-Menü oder `window_quit`.
+| Version | Tables / Columns Added                                                                        | Purpose                                                               |
+| ------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **v1**  | `settings`, `activity_events`                                                                 | Global settings JSON & timestamped activity log                       |
+| **v2**  | `tool_preferences`, `installed_versions`                                                      | Per-tool pin/hide/channel/auto-update/args & managed installations    |
+| **v3**  | `release_cache`, `github_rate_limit`                                                          | Per-repo ETag + GitHub releases cache & API quota snapshot            |
+| **v4**  | `project_roots`, `project_preferences`                                                        | Configured Git scan roots & project pin/hide/preferred-tool overrides |
+| **v5**  | `notified_releases`, `idx_activity_events_tool`                                               | OS notification deduplication & indexed activity filtering            |
+| **v6**  | `tool_preferences` (`custom_env_json`, `keep_versions_override`, `cli_alias`), `custom_tools` | Per-tool env/rollback/alias overrides & user-defined GitHub apps      |
 
-## SQLite-Schema
+## 3. Security Controls
 
-- **v1:** `settings`, `activity_events`
-- **v2:** `tool_preferences`, `installed_versions`
-- **v3:** `release_cache`, `github_rate_limit`
-- **v4:** `project_roots`, `project_preferences`
-- **v5:** `notified_releases` + `idx_activity_events_tool`
+- **Minimal Capabilities:** `src-tauri/capabilities/default.json` grants only `core:event:allow-listen` and `core:event:allow-unlisten`.
+- **Rust Memory & Panic Discipline:** `#![forbid(unsafe_code)]`, `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]`.
+- **Safe Extraction (`archive_extract.rs`):** Rejects `..` path traversal, absolute paths, symlink escapes, and archives exceeding 2 GiB unpacked; preserves Unix executable permissions.
+- **Safe Downloads (`download_service.rs`):** Enforces strict HTTPS host allowlist on every redirect hop, streams to `.part` files with concurrent SHA-256 hashing, and verifies against `SHA256SUMS.txt`.
+- **Running-App Guard (`install.rs`, `scheduler_service.rs`):** Never overwrites or uninstalls a running application.
+- **Diagnostics & Backups (`diagnostics_service.rs`, `backup_service.rs`):** All diagnostics pass through `redact_secrets()` (stripping `ghp_`, `github_pat_`, `Bearer`). Configuration backups never include tokens and import atomically in a single SQLite transaction.
 
-## App-Icons
+## 4. Platform Installers
 
-Die Icons unter `public/app-icons/` stammen aus den jeweiligen Schwester-Repositories von Marc Kronberg (MIT-Lizenz).
+- **macOS:** Extracts `.app.tar.gz` / `.app.zip` or mounts `.dmg` via `hdiutil` with an RAII `DmgMountGuard`, installs versioned copies under `<installRoot>/<toolId>/<version>/`, maintains active symlinks in `~/Applications/Tool Commander Apps/`, and supports instant rollback.
+- **Windows:** Launches NSIS (`/S`, `/D=...`) or MSI (`msiexec /i ... /qn`) installers without invoking a shell.
+- **Linux:** Installs executable `.AppImage` files and manages XDG `.desktop` entries.

@@ -1,0 +1,213 @@
+# Cross-platform release pipeline for Tool Commander.
+# Modes:
+#   - workflow_dispatch with mode "dry-run" (default): build, verify, compute SHA256SUMS.txt, upload artifacts only.
+#   - workflow_dispatch with mode "draft" or pushing tag `v*`: also creates a DRAFT GitHub release
+#     and attaches all installers + SHA256SUMS.txt. Nothing is auto-published.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = build and verify only; draft = also attach packages to a draft release'
+        type: choice
+        options: [dry-run, draft]
+        default: dry-run
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Pre-flight (versions, notices, release notes)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+      release_id: ${{ steps.draft.outputs.id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Verify versions and release mode
+        id: v
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            node scripts/check-versions.mjs "$GITHUB_REF_NAME"
+          else
+            node scripts/check-versions.mjs
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" || "${{ inputs.mode }}" == "draft" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generate release notes
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          prev=$(git tag --list 'v*' --sort=-v:refname | grep -vx "v$v" | head -1 || true)
+          {
+            echo "## Tool Commander v$v"
+            echo
+            if [ -n "$prev" ]; then
+              echo "### Changes since $prev"
+              git log --pretty=format:'- %s (%h)' "$prev..HEAD"
+            else
+              echo "First public release of Tool Commander."
+            fi
+            echo
+            echo
+            echo "### Downloads & Verification"
+            echo
+            echo "- **macOS (Apple Silicon & Intel):** \`.dmg\` or \`.app.tar.gz\`"
+            echo "- **Windows (x64):** \`-setup.exe\` (NSIS) or \`.msi\`"
+            echo "- **Linux (x64):** \`.AppImage\`, \`.deb\`, or \`.rpm\`"
+            echo "- **Checksums:** \`SHA256SUMS.txt\` (\`sha256sum -c SHA256SUMS.txt\`)"
+            echo "- *Note:* Unsigned builds require right-click → Open on macOS or SmartScreen → More info → Run anyway on Windows."
+          } > release-body.md
+          cat release-body.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Create or reuse draft release
+        id: draft
+        if: steps.v.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v${{ steps.v.outputs.version }}"
+          found=$(gh api "repos/$GH_REPO/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"$tag\") | {id, draft}]")
+          if [ "$(jq '[.[] | select(.draft | not)] | length' <<< "$found")" != "0" ]; then
+            echo "::error::$tag is already published"; exit 1
+          fi
+          case "$(jq length <<< "$found")" in
+            0)
+              id=$(gh api --method POST "repos/$GH_REPO/releases" \
+                -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="Tool Commander $tag" \
+                -F body=@release-body.md -F draft=true \
+                -F prerelease=${{ startsWith(steps.v.outputs.version, '0.') }} --jq .id)
+              ;;
+            1)
+              id=$(jq '.[0].id' <<< "$found")
+              ;;
+            *)
+              echo "::error::Multiple drafts exist for $tag"; exit 1
+              ;;
+          esac
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            os: macos
+            args: --target universal-apple-darwin --bundles app,dmg
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - platform: ubuntu-22.04
+            os: linux
+            args: --bundles appimage,deb,rpm
+            rust_targets: ''
+          - platform: windows-latest
+            os: windows
+            args: --bundles msi,nsis
+            rust_targets: ''
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev patchelf rpm
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm licenses:check
+      - name: Build Tauri bundles
+        uses: tauri-apps/tauri-action@v0
+        with:
+          args: ${{ matrix.args }}
+      - name: Collect release artifacts
+        shell: bash
+        run: |
+          mkdir -p packages
+          v="${{ needs.check.outputs.version }}"
+          if [ "${{ matrix.os }}" = "macos" ]; then
+            find src-tauri/target -path '*/release/bundle/dmg/*.dmg' -exec cp {} packages/ \;
+            app=$(find src-tauri/target -path '*/release/bundle/macos/*.app' -maxdepth 6 | head -1)
+            if [ -n "$app" ]; then
+              tar -C "$(dirname "$app")" -czf "packages/Tool.Commander_${v}_universal.app.tar.gz" "$(basename "$app")"
+            fi
+          elif [ "${{ matrix.os }}" = "linux" ]; then
+            find src-tauri/target -path '*/release/bundle/appimage/*.AppImage' -exec cp {} packages/ \;
+            find src-tauri/target -path '*/release/bundle/deb/*.deb' -exec cp {} packages/ \;
+            find src-tauri/target -path '*/release/bundle/rpm/*.rpm' -exec cp {} packages/ \;
+          else
+            find src-tauri/target -path '*/release/bundle/msi/*.msi' -exec cp {} packages/ \;
+            find src-tauri/target -path '*/release/bundle/nsis/*.exe' -exec cp {} packages/ \;
+          fi
+          ls -lh packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: packages
+          if-no-files-found: error
+          retention-days: 14
+
+  finalize:
+    name: Checksums & Draft Upload
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: all
+          merge-multiple: true
+      - name: Generate and verify SHA256SUMS.txt
+        run: |
+          cd all
+          sha256sum * > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          { echo '### SHA256SUMS.txt'; echo; echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle-all
+          path: all
+          retention-days: 14
+      - name: Upload artifacts to draft release
+        if: needs.check.outputs.publish == 'true'
+        run: |
+          gh release upload "v${{ needs.check.outputs.version }}" all/* --clobber

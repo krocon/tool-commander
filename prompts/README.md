@@ -68,7 +68,7 @@ Danach können **Projects Hub (`007`)**, **Shell Scripts & Dev-Workspace-Modus (
 | 010 | [`done/010-tool-einstellungen-speicher-und-custom-apps.md`](done/010-tool-einstellungen-speicher-und-custom-apps.md) | Per-Tool-Einstellungen (Channel, Launch-Args, Env, Rollback-Tiefe), Speicher-/Cache-Manager mit Ein-Klick-Bereinigung, Custom GitHub Apps & Katalog-Import/-Export | P1 | 006, 008 | M | Erledigt |
 | 011 | [`done/011-self-update-und-system-diagnose.md`](done/011-self-update-und-system-diagnose.md) | Self-Update für Tool Commander (`krocon/tool-commander`), System-Diagnose (Rate-Limit, PATH, Berechtigungen, Support-Export), Konfig-Backup | P1 | 004, 006 | S-M | Erledigt |
 | 012 | [`done/012-e2e-barrierefreiheit-performance-und-polish.md`](done/012-e2e-barrierefreiheit-performance-und-polish.md) | Playwright-E2E-Suite, WCAG-Kontrast- & Tastatur-Audit, Tray-Idle-RAM/CPU-Budget, Popover- & Vollfenster-Feinschliff | P1 | 001–011 | M-L | Erledigt |
-| 013 | [`013-ci-release-pipeline-und-dokumentation.md`](013-ci-release-pipeline-und-dokumentation.md) | GitHub Actions `ci.yml` & `release.yml` (macOS/Win/Linux + `SHA256SUMS.txt`), `THIRD-PARTY-NOTICES.txt`, vollständige Doku & optionale `/site`-Landingpage | P1 | 012 | M | Offen |
+| 013 | [`done/013-ci-release-pipeline-und-dokumentation.md`](done/013-ci-release-pipeline-und-dokumentation.md) | GitHub Actions `ci.yml` & `release.yml` (macOS/Win/Linux + `SHA256SUMS.txt`), `THIRD-PARTY-NOTICES.txt`, vollständige Doku & optionale `/site`-Landingpage | P1 | 012 | M | Erledigt |
 
 ---
 
