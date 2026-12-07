@@ -216,6 +216,59 @@ impl GithubService {
         }
     }
 
+    pub async fn fetch_repo_metadata(
+        &self,
+        owner: &str,
+        repo: &str,
+        token: Option<&str>,
+    ) -> AppResult<(Option<String>, Vec<String>)> {
+        let repo_url = format!("{}/repos/{owner}/{repo}", self.api_base);
+        let mut req = self.client.get(&repo_url);
+        if let Some(tok) = token {
+            req = req.header(AUTHORIZATION, format!("Bearer {tok}"));
+        }
+        let resp = req.send().await.map_err(|e| {
+            AppError::with_details(
+                ErrorCode::NetworkError,
+                format!("GitHub-Repo {owner}/{repo} nicht erreichbar."),
+                e.to_string(),
+            )
+        })?;
+        if !resp.status().is_success() {
+            return Err(AppError::new(
+                ErrorCode::NotFound,
+                format!(
+                    "GitHub-Repository {owner}/{repo} nicht gefunden (HTTP {}).",
+                    resp.status().as_u16()
+                ),
+            ));
+        }
+        let repo_json: serde_json::Value = resp
+            .json()
+            .await
+            .map_err(|e| AppError::internal("Ungültige Repo-Antwort", e))?;
+        let description = repo_json
+            .get("description")
+            .and_then(|v| v.as_str())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+
+        let rel_url = format!("{}/repos/{owner}/{repo}/releases?per_page=3", self.api_base);
+        let mut rel_req = self.client.get(&rel_url);
+        if let Some(tok) = token {
+            rel_req = rel_req.header(AUTHORIZATION, format!("Bearer {tok}"));
+        }
+        let mut asset_names = Vec::new();
+        if let Ok(rel_resp) = rel_req.send().await
+            && rel_resp.status().is_success()
+            && let Ok(releases) = rel_resp.json::<Vec<GithubRelease>>().await
+            && let Some(first) = releases.first()
+        {
+            asset_names = first.assets.iter().map(|a| a.name.clone()).collect();
+        }
+        Ok((description, asset_names))
+    }
+
     pub async fn fetch_rate_limit(
         &self,
         storage: &Storage,

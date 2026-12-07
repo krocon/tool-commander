@@ -64,7 +64,12 @@ pub fn project_open(
 
     let mut args = overview.preference.custom_args.clone();
     args.push(path.clone());
-    let result = LauncherService::launch_tool(&overview.tool, &active, &args, &[])?;
+    let result = LauncherService::launch_tool(
+        &overview.tool,
+        &active,
+        &args,
+        &overview.preference.custom_env,
+    )?;
 
     let canon = std::fs::canonicalize(target_path)
         .unwrap_or_else(|_| target_path.to_path_buf())

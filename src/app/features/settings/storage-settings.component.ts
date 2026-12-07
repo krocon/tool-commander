@@ -1,0 +1,298 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+
+import { BackendApi } from '../../core/api/backend-api';
+import { AppError } from '../../core/errors/app-error';
+import { StorageBreakdown } from '../../core/models/storage.models';
+import { formatBytes } from '../activity/downloads-logic';
+import { computeStorageShares } from './storage-logic';
+
+@Component({
+  selector: 'app-storage-settings',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="card">
+      <div class="head-row">
+        <h2>Speicher & Cache-Manager</h2>
+        <button type="button" class="btn-ghost" [disabled]="loading()" (click)="refresh()">
+          {{ loading() ? 'Analysiere…' : 'Neu berechnen' }}
+        </button>
+      </div>
+
+      @if (message(); as msg) {
+        <p class="status-msg" role="status">{{ msg }}</p>
+      }
+      @if (error(); as err) {
+        <p class="err-msg" role="alert">{{ err }}</p>
+      }
+
+      @if (breakdown(); as b) {
+        <div class="summary-grid">
+          <div class="stat">
+            <span class="stat-label">Aktive Apps</span>
+            <strong>{{ fmtBytes(b.activeAppsBytes) }}</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Rollback-Versionen</span>
+            <strong>{{ fmtBytes(b.inactiveVersionsBytes) }}</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Download-Cache ({{ b.downloadCacheFileCount }})</span>
+            <strong>{{ fmtBytes(b.downloadCacheBytes) }}</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Verwaltet gesamt</span>
+            <strong>{{ fmtBytes(b.totalManagedBytes) }}</strong>
+          </div>
+        </div>
+
+        @if (b.totalManagedBytes > 0) {
+          <div class="bar" role="img" aria-label="Speicheraufteilung">
+            <span class="seg active" [style.width.%]="shares().activePercent"></span>
+            <span class="seg inactive" [style.width.%]="shares().inactivePercent"></span>
+            <span class="seg cache" [style.width.%]="shares().cachePercent"></span>
+          </div>
+        }
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn-ghost"
+            [disabled]="b.downloadCacheBytes === 0"
+            (click)="clearCache()"
+          >
+            Download-Cache leeren
+          </button>
+          <button
+            type="button"
+            class="btn-ghost"
+            [disabled]="b.inactiveVersionsBytes === 0"
+            (click)="pruneAll()"
+          >
+            Alle alten Rollback-Versionen entfernen
+          </button>
+        </div>
+
+        @if (b.perTool.length > 0) {
+          <ul class="tool-usage">
+            @for (item of b.perTool; track item.toolId) {
+              <li>
+                <div>
+                  <strong>{{ item.toolName }}</strong>
+                  <span class="sub">
+                    Aktiv {{ fmtBytes(item.activeBytes) }} · Alt
+                    {{ fmtBytes(item.inactiveBytes) }} ({{ item.inactiveVersionCount }})
+                    @if (item.appDataBytes > 0) {
+                      · App-Daten {{ fmtBytes(item.appDataBytes) }}
+                    }
+                  </span>
+                </div>
+                @if (item.inactiveVersionCount > 0) {
+                  <button type="button" class="btn-link" (click)="pruneTool(item.toolId)">
+                    Bereinigen
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  `,
+  styles: [
+    `
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+      }
+      .stat {
+        background: var(--bg-app);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 7px 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 12px;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+      .bar {
+        display: flex;
+        height: 8px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--bg-app);
+      }
+      .seg.active {
+        background: var(--accent);
+      }
+      .seg.inactive {
+        background: var(--status-warning);
+      }
+      .seg.cache {
+        background: var(--text-muted);
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .btn-ghost:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-link {
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .tool-usage {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .tool-usage li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 8px;
+        background: var(--bg-app);
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+      }
+      .sub {
+        display: block;
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+      .status-msg {
+        margin: 0;
+        font-size: 12px;
+        color: var(--status-success);
+      }
+      .err-msg {
+        margin: 0;
+        font-size: 12px;
+        color: var(--status-error);
+      }
+    `,
+  ],
+})
+export class StorageSettingsComponent implements OnInit {
+  private readonly api = inject(BackendApi);
+
+  protected readonly loading = signal(false);
+  protected readonly breakdown = signal<StorageBreakdown | null>(null);
+  protected readonly message = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly shares = computed(() => {
+    const b = this.breakdown();
+    return b ? computeStorageShares(b) : { activePercent: 0, inactivePercent: 0, cachePercent: 0 };
+  });
+
+  ngOnInit(): void {
+    void this.refresh();
+  }
+
+  protected fmtBytes(bytes: number): string {
+    return formatBytes(bytes);
+  }
+
+  protected async refresh(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      this.breakdown.set(await this.api.analyzeStorage());
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected async clearCache(): Promise<void> {
+    this.error.set(null);
+    try {
+      const res = await this.api.clearDownloadCache();
+      this.message.set(
+        `Cache geleert: ${res.removedItems} Dateien (${formatBytes(res.freedBytes)} freigegeben).`,
+      );
+      await this.refresh();
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async pruneAll(): Promise<void> {
+    this.error.set(null);
+    try {
+      const res = await this.api.pruneInactiveVersions();
+      this.message.set(
+        `${res.removedItems} Vorversionen entfernt (${formatBytes(res.freedBytes)} freigegeben).`,
+      );
+      await this.refresh();
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async pruneTool(toolId: string): Promise<void> {
+    this.error.set(null);
+    try {
+      const res = await this.api.pruneInactiveVersions(toolId);
+      this.message.set(
+        `${res.removedItems} Vorversionen bereinigt (${formatBytes(res.freedBytes)} freigegeben).`,
+      );
+      await this.refresh();
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+}

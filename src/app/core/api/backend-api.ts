@@ -22,7 +22,13 @@ import {
 } from '../models/install.models';
 import { ProjectEntry, ProjectRoot } from '../models/project.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
-import { LaunchResult, ToolOverview } from '../models/tool.models';
+import {
+  AddCustomToolInput,
+  CleanupResult,
+  CustomToolProposal,
+  StorageBreakdown,
+} from '../models/storage.models';
+import { CatalogTool, LaunchResult, ToolOverview, ToolPreference } from '../models/tool.models';
 
 export abstract class BackendApi {
   abstract getAppInfo(): Promise<AppInfo>;
@@ -112,10 +118,22 @@ export abstract class BackendApi {
   abstract exportActivityJson(): Promise<string | null>;
   abstract sendTestNotification(): Promise<void>;
 
+  abstract updateToolPreference(pref: ToolPreference): Promise<ToolOverview>;
+  abstract openToolAppDataDir(toolId: string): Promise<void>;
+  abstract analyzeStorage(): Promise<StorageBreakdown>;
+  abstract clearDownloadCache(): Promise<CleanupResult>;
+  abstract pruneInactiveVersions(toolId?: string): Promise<CleanupResult>;
+  abstract addCustomTool(input: AddCustomToolInput): Promise<CatalogTool>;
+  abstract deleteCustomTool(toolId: string): Promise<void>;
+  abstract probeCustomToolGithub(owner: string, repo: string): Promise<CustomToolProposal>;
+  abstract exportCustomCatalogJson(): Promise<string>;
+  abstract importCustomCatalogJson(rawJson: string): Promise<number>;
+
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;
   abstract onTrayCheckUpdates(handler: () => void): Promise<UnlistenFn>;
   abstract onReleasesUpdated(handler: (summary: RefreshSummary) => void): Promise<UnlistenFn>;
   abstract onDownloadProgress(handler: (job: DownloadJob) => void): Promise<UnlistenFn>;
   abstract onInstallProgress(handler: (event: InstallProgressEvent) => void): Promise<UnlistenFn>;
+  abstract onCatalogChanged(handler: () => void): Promise<UnlistenFn>;
 }

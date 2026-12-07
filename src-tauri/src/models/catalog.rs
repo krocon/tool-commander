@@ -107,6 +107,12 @@ pub struct ToolPreference {
     pub channel: ReleaseChannel,
     pub auto_update: bool,
     pub custom_args: Vec<String>,
+    #[serde(default)]
+    pub custom_env: Vec<(String, String)>,
+    #[serde(default)]
+    pub keep_versions_override: Option<u8>,
+    #[serde(default)]
+    pub cli_alias: Option<String>,
     pub local_repo_path: Option<String>,
 }
 
@@ -119,6 +125,9 @@ impl ToolPreference {
             channel: ReleaseChannel::Stable,
             auto_update: false,
             custom_args: Vec::new(),
+            custom_env: Vec::new(),
+            keep_versions_override: None,
+            cli_alias: None,
             local_repo_path: None,
         }
     }

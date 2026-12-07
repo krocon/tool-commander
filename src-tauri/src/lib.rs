@@ -208,6 +208,16 @@ pub fn run() {
             commands::activity::activity_clear_older_than,
             commands::activity::activity_export_json,
             commands::activity::notification_send_test,
+            commands::tool_settings::tool_preference_update,
+            commands::tool_settings::tool_open_app_data_dir,
+            commands::tool_settings::storage_analyze,
+            commands::tool_settings::storage_clear_cache,
+            commands::tool_settings::storage_prune_inactive,
+            commands::tool_settings::custom_tool_add,
+            commands::tool_settings::custom_tool_delete,
+            commands::tool_settings::custom_tool_probe_github,
+            commands::tool_settings::catalog_export_custom_json,
+            commands::tool_settings::catalog_import_custom_json,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

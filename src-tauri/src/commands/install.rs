@@ -64,7 +64,7 @@ pub async fn install_tool_internal(
         check_not_running(state, tool_id)?;
     }
 
-    let tool = CatalogService::find_builtin(tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, tool_id)?;
     let pref = state.storage.get_tool_preference(tool_id)?;
     let settings = SettingsService::load(&state.storage)?;
 
@@ -165,7 +165,9 @@ pub async fn install_tool_internal(
     let storage = state.storage.clone();
     let tool_clone = tool.clone();
     let ver_clone = release.version.clone();
-    let keep = settings.keep_previous_versions;
+    let keep = pref
+        .keep_versions_override
+        .unwrap_or(settings.keep_previous_versions);
 
     let result = tokio::task::spawn_blocking(move || {
         InstallService::install_from_archive(
@@ -314,7 +316,7 @@ pub fn tool_switch_version(
     version: String,
 ) -> AppResult<ToolOverview> {
     check_not_running(&state, &tool_id)?;
-    let tool = CatalogService::find_builtin(&tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     let links_dir = default_user_links_dir();
     let switched = InstallService::switch_active_version(
         &state.storage,
@@ -348,7 +350,7 @@ pub fn tool_uninstall(
     remove_app_data: bool,
 ) -> AppResult<ToolOverview> {
     check_not_running(&state, &tool_id)?;
-    let tool = CatalogService::find_builtin(&tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     let settings = SettingsService::load(&state.storage)?;
     let install_root = settings
         .install_root

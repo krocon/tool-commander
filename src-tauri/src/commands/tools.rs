@@ -83,7 +83,7 @@ pub fn launch_tool_internal(
         &overview.tool,
         &target_inst,
         &overview.preference.custom_args,
-        &[],
+        &overview.preference.custom_env,
     )?;
 
     let _ = state.storage.record_event(&NewActivityEvent {
@@ -141,7 +141,7 @@ pub async fn tool_toggle_pin(
     tool_id: String,
     pinned: bool,
 ) -> AppResult<ToolOverview> {
-    let _ = CatalogService::find_builtin(&tool_id)?;
+    let _ = CatalogService::find_tool(&state.storage, &tool_id)?;
     let mut pref = state.storage.get_tool_preference(&tool_id)?;
     pref.pinned = pinned;
     state.storage.upsert_tool_preference(&pref)?;
@@ -188,8 +188,8 @@ pub fn tool_reveal_location(
 }
 
 #[tauri::command]
-pub fn tool_open_repo(tool_id: String) -> AppResult<()> {
-    let tool = CatalogService::find_builtin(&tool_id)?;
+pub fn tool_open_repo(state: State<'_, AppState>, tool_id: String) -> AppResult<()> {
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     LauncherService::open_external_url(&tool.repo_url())
 }
 

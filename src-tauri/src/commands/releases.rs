@@ -18,7 +18,7 @@ pub async fn releases_refresh(
     state: State<'_, AppState>,
     force: Option<bool>,
 ) -> AppResult<RefreshSummary> {
-    let tools = CatalogService::builtin_tools()?;
+    let tools = CatalogService::all_tools(&state.storage)?;
     let token = CredentialsService::get_github_token();
     let mut summary = state
         .github
@@ -73,7 +73,7 @@ pub fn tool_releases_list(
     state: State<'_, AppState>,
     tool_id: String,
 ) -> AppResult<Vec<ToolRelease>> {
-    let tool = CatalogService::find_builtin(&tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     let pref = state.storage.get_tool_preference(&tool_id)?;
     let cached = state.storage.get_release_cache(&tool.repo_slug())?;
     let Some(entry) = cached else {

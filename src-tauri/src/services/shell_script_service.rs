@@ -155,7 +155,14 @@ pub fn sync_shell_scripts(dir: &Path, overviews: &[ToolOverview]) -> AppResult<S
         let Some(ref active) = ov.active_installation else {
             continue;
         };
-        let alias = validate_script_alias(&ov.tool.default_cli_alias)?;
+        let raw_alias = ov
+            .preference
+            .cli_alias
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(&ov.tool.default_cli_alias);
+        let alias = validate_script_alias(raw_alias)?;
         let file_name = if cfg!(target_os = "windows") {
             format!("{alias}.cmd")
         } else {

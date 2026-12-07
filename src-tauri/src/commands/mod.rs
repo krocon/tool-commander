@@ -5,5 +5,6 @@ pub mod install;
 pub mod projects;
 pub mod releases;
 pub mod system;
+pub mod tool_settings;
 pub mod tools;
 pub mod window;

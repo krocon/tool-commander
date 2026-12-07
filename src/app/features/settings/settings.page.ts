@@ -6,10 +6,13 @@ import { ThemeMode, WindowMode } from '../../core/models/app.models';
 import { ShellScriptsStatus } from '../../core/models/developer.models';
 import { TokenStatus } from '../../core/models/release.models';
 import { SettingsStore } from '../../core/settings/settings.store';
+import { CustomAppsComponent } from './custom-apps.component';
+import { StorageSettingsComponent } from './storage-settings.component';
 
 @Component({
   selector: 'app-settings-page',
   standalone: true,
+  imports: [StorageSettingsComponent, CustomAppsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="settings-page" aria-labelledby="settings-heading">
@@ -269,6 +272,10 @@ import { SettingsStore } from '../../core/settings/settings.store';
           </button>
         </div>
       </div>
+
+      <app-storage-settings />
+
+      <app-custom-apps />
 
       @if (store.appInfo(); as info) {
         <div class="card meta">

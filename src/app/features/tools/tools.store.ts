@@ -5,7 +5,7 @@ import { AppError } from '../../core/errors/app-error';
 import { DevWorkspaceInfo } from '../../core/models/developer.models';
 import { InstallProgressEvent } from '../../core/models/install.models';
 import { RefreshSummary, ToolRelease } from '../../core/models/release.models';
-import { ToolOverview } from '../../core/models/tool.models';
+import { ToolOverview, ToolPreference } from '../../core/models/tool.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { CategoryFilter, filterAndGroupTools } from './tools-logic';
 
@@ -67,7 +67,13 @@ export class ToolsStore {
           return next;
         });
       });
-      this.destroyRef.onDestroy(() => unlisten());
+      const unlistenCatalog = await this.api.onCatalogChanged(() => {
+        void this.load(true);
+      });
+      this.destroyRef.onDestroy(() => {
+        unlisten();
+        unlistenCatalog();
+      });
     }
 
     if (this.loadedOnce && !force) {
@@ -264,6 +270,54 @@ export class ToolsStore {
     this.error.set(null);
     try {
       await this.api.openToolRepo(toolId);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async updatePreference(pref: ToolPreference): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      const updated = await this.api.updateToolPreference(pref);
+      this.tools.update((list) =>
+        list.map((item) => (item.tool.id === pref.toolId ? updated : item)),
+      );
+      await this.loadReleasesForTool(pref.toolId);
+      this.notice.set(`Einstellungen für ${updated.tool.name} gespeichert.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async openAppDataDir(toolId: string): Promise<void> {
+    this.error.set(null);
+    try {
+      await this.api.openToolAppDataDir(toolId);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async pruneInactiveForTool(toolId: string): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      const res = await this.api.pruneInactiveVersions(toolId);
+      await this.load(true);
+      this.notice.set(`${res.removedItems} ältere Versionen bereinigt.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async deleteCustomTool(toolId: string): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      await this.api.deleteCustomTool(toolId);
+      await this.load(true);
+      this.notice.set('Custom-App aus dem Katalog entfernt.');
     } catch (err: unknown) {
       this.error.set(AppError.fromUnknown(err).message);
     }

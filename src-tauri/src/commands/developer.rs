@@ -180,7 +180,7 @@ pub fn dev_workspace_scan_base(
             "Basis-Ordner existiert nicht: {base_dir}"
         )));
     }
-    let catalog = CatalogService::builtin_tools()?;
+    let catalog = CatalogService::all_tools(&state.storage)?;
     let bindings = auto_detect_local_repos(base, &catalog);
     for b in &bindings {
         let mut pref = state.storage.get_tool_preference(&b.tool_id)?;
@@ -227,7 +227,7 @@ pub fn dev_workspace_set_repo(
     tool_id: String,
     repo_path: Option<String>,
 ) -> AppResult<Option<DevWorkspaceInfo>> {
-    let tool = CatalogService::find_builtin(&tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     let mut pref = state.storage.get_tool_preference(&tool_id)?;
     pref.local_repo_path = repo_path
         .as_deref()
@@ -246,7 +246,7 @@ pub fn dev_workspace_launch_local(
     state: State<'_, AppState>,
     tool_id: String,
 ) -> AppResult<LaunchResult> {
-    let tool = CatalogService::find_builtin(&tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     let pref = state.storage.get_tool_preference(&tool_id)?;
     let repo_path = pref
         .local_repo_path
@@ -271,5 +271,5 @@ pub fn dev_workspace_launch_local(
         size_bytes: 0,
         sha256: None,
     };
-    LauncherService::launch_tool(&tool, &fake_inst, &pref.custom_args, &[])
+    LauncherService::launch_tool(&tool, &fake_inst, &pref.custom_args, &pref.custom_env)
 }

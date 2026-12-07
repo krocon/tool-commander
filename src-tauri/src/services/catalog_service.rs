@@ -1,5 +1,6 @@
-use crate::error::{AppError, AppResult};
+use crate::error::{AppError, AppResult, ErrorCode};
 use crate::models::catalog::CatalogTool;
+use crate::services::storage::Storage;
 
 const BUILTIN_CATALOG_JSON: &str = include_str!("../../resources/catalog.json");
 
@@ -11,13 +12,31 @@ impl CatalogService {
             .map_err(|e| AppError::internal("Failed to parse embedded catalog.json", e))
     }
 
+    pub fn all_tools(storage: &Storage) -> AppResult<Vec<CatalogTool>> {
+        let mut list = Self::builtin_tools()?;
+        list.extend(storage.list_custom_tools()?);
+        Ok(list)
+    }
+
     pub fn find_builtin(tool_id: &str) -> AppResult<CatalogTool> {
         Self::builtin_tools()?
             .into_iter()
             .find(|t| t.id == tool_id)
             .ok_or_else(|| {
                 AppError::new(
-                    crate::error::ErrorCode::NotFound,
+                    ErrorCode::NotFound,
+                    format!("Tool „{tool_id}“ nicht im Katalog gefunden."),
+                )
+            })
+    }
+
+    pub fn find_tool(storage: &Storage, tool_id: &str) -> AppResult<CatalogTool> {
+        Self::all_tools(storage)?
+            .into_iter()
+            .find(|t| t.id == tool_id)
+            .ok_or_else(|| {
+                AppError::new(
+                    ErrorCode::NotFound,
                     format!("Tool „{tool_id}“ nicht im Katalog gefunden."),
                 )
             })

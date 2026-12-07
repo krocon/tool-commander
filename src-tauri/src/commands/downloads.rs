@@ -25,7 +25,7 @@ pub async fn download_enqueue(
     version: String,
     asset_name: Option<String>,
 ) -> AppResult<DownloadJob> {
-    let tool = CatalogService::find_builtin(&tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
     let pref = state.storage.get_tool_preference(&tool_id)?;
     let cached = state
         .storage

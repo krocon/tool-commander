@@ -15,5 +15,7 @@ pub mod scheduler_service;
 pub mod settings_service;
 pub mod shell_script_service;
 pub mod storage;
+pub mod storage_cleanup_service;
+pub mod tool_settings_service;
 pub mod version_resolver;
 pub mod window_layout;

@@ -6,7 +6,9 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::error::{AppError, AppResult};
 use crate::models::activity::{ActivityEvent, ActivityLevel, NewActivityEvent};
-use crate::models::catalog::{InstallSource, InstalledVersion, ReleaseChannel, ToolPreference};
+use crate::models::catalog::{
+    CatalogTool, InstallSource, InstalledVersion, ReleaseChannel, ToolPreference,
+};
 use crate::models::project::{ProjectPreference, ProjectRoot};
 use crate::models::release::{GithubRelease, RateLimitInfo};
 use crate::services::github_service::CachedRepoReleases;
@@ -120,6 +122,21 @@ const MIGRATIONS: &[(i32, &str)] = &[
     ) STRICT;
 
     CREATE INDEX IF NOT EXISTS idx_activity_events_tool ON activity_events (tool_id, ts DESC);
+    "#,
+    ),
+    (
+        6,
+        r#"
+    ALTER TABLE tool_preferences ADD COLUMN custom_env_json TEXT;
+    ALTER TABLE tool_preferences ADD COLUMN keep_versions_override INTEGER;
+    ALTER TABLE tool_preferences ADD COLUMN cli_alias TEXT;
+
+    CREATE TABLE IF NOT EXISTS custom_tools (
+        id TEXT PRIMARY KEY,
+        definition_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    ) STRICT;
     "#,
     ),
 ];
@@ -282,7 +299,7 @@ impl Storage {
         self.with_conn(|conn| {
             let mut stmt = conn
                 .prepare(
-                    "SELECT tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path
+                    "SELECT tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path, custom_env_json, keep_versions_override, cli_alias
                      FROM tool_preferences",
                 )
                 .map_err(|e| AppError::storage("Failed to prepare tool_preferences query", e))?;
@@ -291,9 +308,15 @@ impl Storage {
                 .query_map([], |row| {
                     let channel_str: String = row.get(3)?;
                     let args_json: Option<String> = row.get(5)?;
+                    let env_json: Option<String> = row.get(7)?;
+                    let keep_i64: Option<i64> = row.get(8)?;
                     let custom_args = args_json
                         .as_deref()
                         .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok())
+                        .unwrap_or_default();
+                    let custom_env = env_json
+                        .as_deref()
+                        .and_then(|s| serde_json::from_str::<Vec<(String, String)>>(s).ok())
                         .unwrap_or_default();
                     Ok(ToolPreference {
                         tool_id: row.get(0)?,
@@ -302,6 +325,9 @@ impl Storage {
                         channel: ReleaseChannel::parse(&channel_str),
                         auto_update: row.get::<_, i64>(4)? != 0,
                         custom_args,
+                        custom_env,
+                        keep_versions_override: keep_i64.and_then(|v| u8::try_from(v).ok()),
+                        cli_alias: row.get(9)?,
                         local_repo_path: row.get(6)?,
                     })
                 })
@@ -321,15 +347,21 @@ impl Storage {
         self.with_conn(|conn| {
             let pref = conn
                 .query_row(
-                    "SELECT tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path
+                    "SELECT tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path, custom_env_json, keep_versions_override, cli_alias
                      FROM tool_preferences WHERE tool_id = ?1",
                     params![tool_id],
                     |row| {
                         let channel_str: String = row.get(3)?;
                         let args_json: Option<String> = row.get(5)?;
+                        let env_json: Option<String> = row.get(7)?;
+                        let keep_i64: Option<i64> = row.get(8)?;
                         let custom_args = args_json
                             .as_deref()
                             .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok())
+                            .unwrap_or_default();
+                        let custom_env = env_json
+                            .as_deref()
+                            .and_then(|s| serde_json::from_str::<Vec<(String, String)>>(s).ok())
                             .unwrap_or_default();
                         Ok(ToolPreference {
                             tool_id: row.get(0)?,
@@ -338,6 +370,9 @@ impl Storage {
                             channel: ReleaseChannel::parse(&channel_str),
                             auto_update: row.get::<_, i64>(4)? != 0,
                             custom_args,
+                            custom_env,
+                            keep_versions_override: keep_i64.and_then(|v| u8::try_from(v).ok()),
+                            cli_alias: row.get(9)?,
                             local_repo_path: row.get(6)?,
                         })
                     },
@@ -353,10 +388,13 @@ impl Storage {
         let now = Utc::now().to_rfc3339();
         let args_json = serde_json::to_string(&pref.custom_args)
             .map_err(|e| AppError::internal("Failed to serialize custom_args", e))?;
+        let env_json = serde_json::to_string(&pref.custom_env)
+            .map_err(|e| AppError::internal("Failed to serialize custom_env", e))?;
+        let keep_i64 = pref.keep_versions_override.map(i64::from);
         self.with_conn(|conn| {
             conn.execute(
-                "INSERT INTO tool_preferences (tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                "INSERT INTO tool_preferences (tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path, custom_env_json, keep_versions_override, cli_alias, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
                  ON CONFLICT(tool_id) DO UPDATE SET
                    pinned = excluded.pinned,
                    hidden = excluded.hidden,
@@ -364,6 +402,9 @@ impl Storage {
                    auto_update = excluded.auto_update,
                    custom_args_json = excluded.custom_args_json,
                    local_repo_path = excluded.local_repo_path,
+                   custom_env_json = excluded.custom_env_json,
+                   keep_versions_override = excluded.keep_versions_override,
+                   cli_alias = excluded.cli_alias,
                    updated_at = excluded.updated_at",
                 params![
                     pref.tool_id,
@@ -373,10 +414,61 @@ impl Storage {
                     i64::from(pref.auto_update),
                     args_json,
                     pref.local_repo_path,
+                    env_json,
+                    keep_i64,
+                    pref.cli_alias,
                     now
                 ],
             )
             .map_err(|e| AppError::storage("Failed to upsert tool preference", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn list_custom_tools(&self) -> AppResult<Vec<CatalogTool>> {
+        self.with_conn(|conn| {
+            let mut stmt = conn
+                .prepare("SELECT definition_json FROM custom_tools ORDER BY id ASC")
+                .map_err(|e| AppError::storage("Failed to prepare custom_tools query", e))?;
+            let rows = stmt
+                .query_map([], |row| row.get::<_, String>(0))
+                .map_err(|e| AppError::storage("Failed to execute custom_tools query", e))?;
+            let mut out = Vec::new();
+            for row in rows {
+                let raw = row.map_err(|e| AppError::storage("Failed to read custom tool", e))?;
+                if let Ok(mut tool) = serde_json::from_str::<CatalogTool>(&raw) {
+                    tool.is_custom = true;
+                    out.push(tool);
+                }
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn save_custom_tool(&self, tool: &CatalogTool) -> AppResult<()> {
+        let now = Utc::now().to_rfc3339();
+        let mut copy = tool.clone();
+        copy.is_custom = true;
+        let json = serde_json::to_string(&copy)
+            .map_err(|e| AppError::internal("Failed to serialize custom tool", e))?;
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT INTO custom_tools (id, definition_json, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?3)
+                 ON CONFLICT(id) DO UPDATE SET
+                   definition_json = excluded.definition_json,
+                   updated_at = excluded.updated_at",
+                params![copy.id, json, now],
+            )
+            .map_err(|e| AppError::storage("Failed to save custom tool", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn delete_custom_tool(&self, id: &str) -> AppResult<()> {
+        self.with_conn(|conn| {
+            conn.execute("DELETE FROM custom_tools WHERE id = ?1", params![id])
+                .map_err(|e| AppError::storage("Failed to delete custom tool", e))?;
             Ok(())
         })
     }
@@ -831,11 +923,11 @@ mod tests {
         let db_path = dir.path().join("tc.sqlite");
 
         let s1 = Storage::open(&db_path)?;
-        assert_eq!(s1.schema_version()?, 5);
+        assert_eq!(s1.schema_version()?, 6);
         s1.save_settings_json(r#"{"theme":"dark"}"#)?;
 
         let s2 = Storage::open(&db_path)?;
-        assert_eq!(s2.schema_version()?, 5);
+        assert_eq!(s2.schema_version()?, 6);
         assert_eq!(
             s2.get_settings_json()?.as_deref(),
             Some(r#"{"theme":"dark"}"#)

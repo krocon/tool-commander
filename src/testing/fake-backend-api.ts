@@ -29,7 +29,18 @@ import {
   TokenStatus,
   ToolRelease,
 } from '../app/core/models/release.models';
-import { LaunchResult, ToolOverview } from '../app/core/models/tool.models';
+import {
+  AddCustomToolInput,
+  CleanupResult,
+  CustomToolProposal,
+  StorageBreakdown,
+} from '../app/core/models/storage.models';
+import {
+  CatalogTool,
+  LaunchResult,
+  ToolOverview,
+  ToolPreference,
+} from '../app/core/models/tool.models';
 import { DEFAULT_SETTINGS, mergeSettings } from '../app/core/settings/settings.models';
 
 export function makeSampleRelease(
@@ -694,6 +705,126 @@ export class FakeBackendApi extends BackendApi {
     return;
   }
 
+  override async updateToolPreference(pref: ToolPreference): Promise<ToolOverview> {
+    const found = this.tools.find((t) => t.tool.id === pref.toolId);
+    if (!found) {
+      throw new AppError('NOT_FOUND', `Tool ${pref.toolId} nicht gefunden.`);
+    }
+    found.preference = structuredClone(pref);
+    return structuredClone(found);
+  }
+
+  override async openToolAppDataDir(toolId: string): Promise<void> {
+    this.revealedTools.push(`appdata:${toolId}`);
+  }
+
+  override async analyzeStorage(): Promise<StorageBreakdown> {
+    return {
+      downloadCacheBytes: 18_500_000,
+      downloadCacheFileCount: 1,
+      activeAppsBytes: 120_000_000,
+      inactiveVersionsBytes: 24_000_000,
+      totalManagedBytes: 162_500_000,
+      perTool: [
+        {
+          toolId: 'dev-commander',
+          toolName: 'Dev Commander',
+          activeBytes: 120_000_000,
+          inactiveBytes: 24_000_000,
+          inactiveVersionCount: 1,
+          appDataBytes: 4_200_000,
+        },
+      ],
+    };
+  }
+
+  override async clearDownloadCache(): Promise<CleanupResult> {
+    return { removedItems: 1, freedBytes: 18_500_000 };
+  }
+
+  override async pruneInactiveVersions(): Promise<CleanupResult> {
+    return { removedItems: 1, freedBytes: 24_000_000 };
+  }
+
+  override async addCustomTool(input: AddCustomToolInput): Promise<CatalogTool> {
+    const tool: CatalogTool = {
+      id: `custom-${input.repo.toLowerCase()}`,
+      name: input.name,
+      tagline: input.tagline || `GitHub-App ${input.owner}/${input.repo}`,
+      description: `Benutzerdefinierte App aus https://github.com/${input.owner}/${input.repo}`,
+      category: input.category,
+      githubOwner: input.owner,
+      githubRepo: input.repo,
+      bundleIdentifier: `io.github.${input.owner}.${input.repo}`,
+      macAppName: input.macAppName || `${input.name}.app`,
+      windowsExeNames: [`${input.name}.exe`],
+      linuxBinaryNames: [input.repo.toLowerCase()],
+      assetPrefixes: [input.assetPrefix || input.name],
+      iconKey: 'icon.svg',
+      appDataDirNames: [],
+      defaultCliAlias: input.repo.toLowerCase(),
+      defaultLocalRepoPath: null,
+      parentToolId: null,
+      supportsCliOpenPath: false,
+      isCustom: true,
+    };
+    this.tools.push({
+      tool,
+      preference: {
+        toolId: tool.id,
+        pinned: false,
+        hidden: false,
+        channel: 'stable',
+        autoUpdate: false,
+        customArgs: [],
+        localRepoPath: null,
+        customEnv: [],
+        keepVersionsOverride: null,
+        cliAlias: null,
+      },
+      installations: [],
+      activeInstallation: null,
+      isRunning: false,
+      runningPids: [],
+      latestRelease: null,
+      updateStatus: { status: 'unknown' },
+      availableReleaseCount: 0,
+      hasChecksum: false,
+    });
+    return structuredClone(tool);
+  }
+
+  override async deleteCustomTool(toolId: string): Promise<void> {
+    this.tools = this.tools.filter((t) => t.tool.id !== toolId);
+  }
+
+  override async probeCustomToolGithub(owner: string, repo: string): Promise<CustomToolProposal> {
+    const cleanName = repo
+      .split(/[-_.]/)
+      .filter(Boolean)
+      .map((s) => s[0].toUpperCase() + s.slice(1))
+      .join(' ');
+    return {
+      owner,
+      repo,
+      name: cleanName,
+      tagline: `GitHub-App ${owner}/${repo}`,
+      assetPrefix: cleanName.replace(/ /g, '.'),
+      macAppName: `${cleanName}.app`,
+      detectedAssetCount: 3,
+    };
+  }
+
+  override async exportCustomCatalogJson(): Promise<string> {
+    const custom = this.tools.filter((t) => t.tool.isCustom).map((t) => t.tool);
+    return JSON.stringify(custom, null, 2);
+  }
+
+  override async importCustomCatalogJson(rawJson: string): Promise<number> {
+    const parsed = JSON.parse(rawJson) as CatalogTool[];
+    return parsed.length;
+  }
+
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     this.settingsListeners.add(handler);
     return () => {
@@ -737,6 +868,12 @@ export class FakeBackendApi extends BackendApi {
     this.installListeners.add(handler);
     return () => {
       this.installListeners.delete(handler);
+    };
+  }
+
+  override async onCatalogChanged(): Promise<UnlistenFn> {
+    return () => {
+      /* noop */
     };
   }
 

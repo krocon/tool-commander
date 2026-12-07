@@ -89,7 +89,7 @@ impl DiscoveryService {
         inspector: &mut dyn ProcessInspector,
         extra_search_dirs: Option<&[PathBuf]>,
     ) -> AppResult<Vec<ToolOverview>> {
-        let tools = CatalogService::builtin_tools()?;
+        let tools = CatalogService::all_tools(storage)?;
         Self::build_overviews(storage, &tools, inspector, extra_search_dirs)
     }
 

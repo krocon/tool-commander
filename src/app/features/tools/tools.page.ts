@@ -18,12 +18,18 @@ import { IconComponent } from '../../shared/icon.component';
 import { MarkdownViewComponent } from '../../shared/markdown-view.component';
 import { formatBytes } from '../activity/downloads-logic';
 import { CATEGORY_OPTIONS, CategoryFilter, categoryLabel } from './tools-logic';
+import { ToolSettingsPanelComponent } from './tool-settings-panel';
 import { ToolsStore } from './tools.store';
 
 @Component({
   selector: 'app-tools-page',
   standalone: true,
-  imports: [IconComponent, MarkdownViewComponent, ConfirmDialogComponent],
+  imports: [
+    IconComponent,
+    MarkdownViewComponent,
+    ConfirmDialogComponent,
+    ToolSettingsPanelComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(keydown)': 'onListKeydown($event)',
@@ -458,6 +464,8 @@ import { ToolsStore } from './tools.store';
               </ul>
             }
           </div>
+
+          <app-tool-settings-panel [overview]="detail" />
 
           <dl class="detail-meta">
             <dt>Kategorie</dt>

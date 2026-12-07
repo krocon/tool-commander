@@ -34,6 +34,9 @@ export interface ToolPreference {
   autoUpdate: boolean;
   customArgs: string[];
   localRepoPath: string | null;
+  customEnv?: [string, string][];
+  keepVersionsOverride?: number | null;
+  cliAlias?: string | null;
 }
 
 export interface InstalledVersion {

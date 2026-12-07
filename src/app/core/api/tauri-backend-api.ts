@@ -25,7 +25,13 @@ import {
 } from '../models/install.models';
 import { ProjectEntry, ProjectRoot } from '../models/project.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
-import { LaunchResult, ToolOverview } from '../models/tool.models';
+import {
+  AddCustomToolInput,
+  CleanupResult,
+  CustomToolProposal,
+  StorageBreakdown,
+} from '../models/storage.models';
+import { CatalogTool, LaunchResult, ToolOverview, ToolPreference } from '../models/tool.models';
 import { BackendApi } from './backend-api';
 
 @Injectable()
@@ -304,6 +310,54 @@ export class TauriBackendApi extends BackendApi {
     return callBackend<void>('notification_send_test');
   }
 
+  override updateToolPreference(pref: ToolPreference): Promise<ToolOverview> {
+    return callBackend<ToolOverview>('tool_preference_update', { pref });
+  }
+
+  override openToolAppDataDir(toolId: string): Promise<void> {
+    return callBackend<void>('tool_open_app_data_dir', { toolId });
+  }
+
+  override analyzeStorage(): Promise<StorageBreakdown> {
+    return callBackend<StorageBreakdown>('storage_analyze');
+  }
+
+  override clearDownloadCache(): Promise<CleanupResult> {
+    return callBackend<CleanupResult>('storage_clear_cache');
+  }
+
+  override pruneInactiveVersions(toolId?: string): Promise<CleanupResult> {
+    return callBackend<CleanupResult>('storage_prune_inactive', { toolId: toolId ?? null });
+  }
+
+  override addCustomTool(input: AddCustomToolInput): Promise<CatalogTool> {
+    return callBackend<CatalogTool>('custom_tool_add', {
+      owner: input.owner,
+      repo: input.repo,
+      name: input.name,
+      tagline: input.tagline,
+      category: input.category,
+      assetPrefix: input.assetPrefix,
+      macAppName: input.macAppName,
+    });
+  }
+
+  override deleteCustomTool(toolId: string): Promise<void> {
+    return callBackend<void>('custom_tool_delete', { toolId });
+  }
+
+  override probeCustomToolGithub(owner: string, repo: string): Promise<CustomToolProposal> {
+    return callBackend<CustomToolProposal>('custom_tool_probe_github', { owner, repo });
+  }
+
+  override exportCustomCatalogJson(): Promise<string> {
+    return callBackend<string>('catalog_export_custom_json');
+  }
+
+  override importCustomCatalogJson(rawJson: string): Promise<number> {
+    return callBackend<number>('catalog_import_custom_json', { rawJson });
+  }
+
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     return listenBackend<AppSettings>('settings://changed', handler);
   }
@@ -326,5 +380,9 @@ export class TauriBackendApi extends BackendApi {
 
   override onInstallProgress(handler: (event: InstallProgressEvent) => void): Promise<UnlistenFn> {
     return listenBackend<InstallProgressEvent>('install://progress', handler);
+  }
+
+  override onCatalogChanged(handler: () => void): Promise<UnlistenFn> {
+    return listenBackend<void>('catalog://changed', () => handler());
   }
 }
