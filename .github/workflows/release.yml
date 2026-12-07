@@ -169,13 +169,21 @@ jobs:
               tar -C "$(dirname "$app")" -czf "packages/Tool.Commander_${v}_universal.app.tar.gz" "$(basename "$app")"
             fi
           elif [ "${{ matrix.os }}" = "linux" ]; then
-            find src-tauri/target -path '*/release/bundle/appimage/*.AppImage' -exec cp {} packages/ \;
+            find src-tauri/target -path '*/release/bundle/appimage/*.AppImage' ! -name 'linuxdeploy*' -exec cp {} packages/ \;
             find src-tauri/target -path '*/release/bundle/deb/*.deb' -exec cp {} packages/ \;
             find src-tauri/target -path '*/release/bundle/rpm/*.rpm' -exec cp {} packages/ \;
           else
             find src-tauri/target -path '*/release/bundle/msi/*.msi' -exec cp {} packages/ \;
             find src-tauri/target -path '*/release/bundle/nsis/*.exe' -exec cp {} packages/ \;
           fi
+          # Normalize spaces to dots so local filenames match GitHub Release asset names and SHA256SUMS.txt.
+          for f in packages/*; do
+            base="$(basename "$f")"
+            clean="${base// /.}"
+            if [ "$base" != "$clean" ]; then
+              mv "$f" "packages/$clean"
+            fi
+          done
           ls -lh packages
       - uses: actions/upload-artifact@v4
         with:
