@@ -1,10 +1,12 @@
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const PORT = 4211;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const OUT_DIR = new URL('../docs/screenshots/', import.meta.url).pathname;
+const OUT_DIR = `${resolve(dirname(fileURLToPath(import.meta.url)), '../docs/screenshots')}/`;
 
 async function waitForServer(url, timeoutMs = 60_000) {
   const start = Date.now();

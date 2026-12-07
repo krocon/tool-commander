@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(new URL('..', import.meta.url).pathname);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = resolve(root, 'THIRD-PARTY-NOTICES.txt');
 const checkMode = process.argv.includes('--check');
 
@@ -94,7 +95,7 @@ if (checkMode) {
     console.error('THIRD-PARTY-NOTICES.txt is missing. Run `pnpm licenses:report`.');
     process.exit(1);
   }
-  const existing = readFileSync(outPath, 'utf8');
+  const existing = readFileSync(outPath, 'utf8').replace(/\r\n/g, '\n');
   if (existing !== content) {
     console.error('THIRD-PARTY-NOTICES.txt is out of date. Run `pnpm licenses:report`.');
     process.exit(1);

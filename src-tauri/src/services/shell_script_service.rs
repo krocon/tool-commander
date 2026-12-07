@@ -298,8 +298,13 @@ mod tests {
         assert!(script.contains(MARKER_PREFIX));
 
         let dir = tempdir().map_err(|e| AppError::internal("tempdir", e))?;
+        let foreign_name = if cfg!(target_os = "windows") {
+            "fnf.cmd"
+        } else {
+            "fnf"
+        };
         // Place a foreign script with same alias `fnf`
-        std::fs::write(dir.path().join("fnf"), "#!/bin/sh\necho foreign\n")
+        std::fs::write(dir.path().join(foreign_name), "#!/bin/sh\necho foreign\n")
             .map_err(|e| AppError::internal("write", e))?;
 
         let fnf = CatalogService::find_builtin("files-and-folders")?;
@@ -358,7 +363,7 @@ mod tests {
         assert_eq!(report.conflicts.len(), 1);
         assert_eq!(report.written.len(), 1);
         assert!(
-            std::fs::read_to_string(dir.path().join("fnf"))
+            std::fs::read_to_string(dir.path().join(foreign_name))
                 .unwrap_or_default()
                 .contains("foreign")
         );
@@ -366,7 +371,7 @@ mod tests {
         // Removing editlicious cleans up our generated script only
         let report2 = sync_shell_scripts(dir.path(), &overviews[..1])?;
         assert_eq!(report2.removed.len(), 1);
-        assert!(dir.path().join("fnf").exists());
+        assert!(dir.path().join(foreign_name).exists());
         Ok(())
     }
 }
