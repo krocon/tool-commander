@@ -47,11 +47,12 @@ export class ToolsStore {
 
   readonly runningCount = computed(() => this.tools().filter((t) => t.isRunning).length);
   readonly updatesAvailable = computed(() =>
-    this.tools().filter((t) => t.updateStatus.status === 'updateAvailable'),
+    this.grouped().installed.filter((t) => t.updateStatus.status === 'updateAvailable'),
   );
 
   private loadedOnce = false;
   private listenerAttached = false;
+  private initialReleaseCheckDone = false;
 
   async load(force = false): Promise<void> {
     if (!this.listenerAttached) {
@@ -70,6 +71,12 @@ export class ToolsStore {
       const unlistenCatalog = await this.api.onCatalogChanged(() => {
         void this.load(true);
       });
+      const unlistenReleases = await this.api.onReleasesUpdated((summary) => {
+        this.lastRefresh.set(summary);
+        if (!this.refreshingReleases()) {
+          void this.load(true);
+        }
+      });
       const unlistenVisibility = await this.api.onWindowVisibility((visible) => {
         if (visible && this.loadedOnce) {
           void this.load(true);
@@ -78,6 +85,7 @@ export class ToolsStore {
       this.destroyRef.onDestroy(() => {
         unlisten();
         unlistenCatalog();
+        unlistenReleases();
         unlistenVisibility();
       });
     }
@@ -98,6 +106,16 @@ export class ToolsStore {
       if (sel) {
         await this.loadReleasesForTool(sel.tool.id);
       }
+
+      if (!this.initialReleaseCheckDone) {
+        this.initialReleaseCheckDone = true;
+        const needsReleaseCheck =
+          list.some((t) => t.updateStatus.status === 'unknown') ||
+          this.settingsStore.settings().autoCheckUpdates;
+        if (needsReleaseCheck) {
+          void this.refreshReleases(false, true);
+        }
+      }
     } catch (err: unknown) {
       this.error.set(AppError.fromUnknown(err).message);
     } finally {
@@ -105,23 +123,32 @@ export class ToolsStore {
     }
   }
 
-  async refreshReleases(force = false): Promise<void> {
+  async refreshReleases(force = false, silent = false): Promise<void> {
+    if (this.refreshingReleases()) {
+      return;
+    }
     this.refreshingReleases.set(true);
-    this.error.set(null);
-    this.notice.set(null);
+    if (!silent) {
+      this.error.set(null);
+      this.notice.set(null);
+    }
     try {
       const summary = await this.api.refreshReleases(force);
       this.lastRefresh.set(summary);
       await this.load(true);
-      if (summary.errors.length > 0) {
-        this.error.set(summary.errors[0]);
-      } else {
-        this.notice.set(
-          `Releases geprüft: ${summary.checkedRepos} Repos (${summary.updatesAvailable} Updates verfügbar).`,
-        );
+      if (!silent) {
+        if (summary.errors.length > 0) {
+          this.error.set(summary.errors[0]);
+        } else {
+          this.notice.set(
+            `Releases geprüft: ${summary.checkedRepos} Repos (${summary.updatesAvailable} Updates verfügbar).`,
+          );
+        }
       }
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      if (!silent) {
+        this.error.set(AppError.fromUnknown(err).message);
+      }
     } finally {
       this.refreshingReleases.set(false);
     }

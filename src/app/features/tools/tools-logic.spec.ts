@@ -53,4 +53,43 @@ describe('tools-logic', () => {
     });
     expect(shownComp.flat.map((t) => t.tool.id)).toEqual(['dev-commander-shell']);
   });
+
+  it('orders the 8 suite apps in the canonical order', () => {
+    const sample = makeSampleTools()[0];
+    const shuffledIds = [
+      'editlicious',
+      'app-iconic',
+      'files-and-folders',
+      'schema-commander',
+      'network-commander',
+      'color-commander',
+      'log-commander',
+      'dev-commander',
+    ];
+    const items = shuffledIds.map((id) => {
+      const clone = structuredClone(sample);
+      clone.tool.id = id;
+      clone.tool.name = id;
+      clone.preference.toolId = id;
+      clone.preference.pinned = false;
+      return clone;
+    });
+
+    const grouped = filterAndGroupTools(items, {
+      query: '',
+      category: 'all',
+      showCompanions: false,
+    });
+
+    expect(grouped.installed.map((t) => t.tool.id)).toEqual([
+      'dev-commander',
+      'log-commander',
+      'schema-commander',
+      'color-commander',
+      'app-iconic',
+      'network-commander',
+      'files-and-folders',
+      'editlicious',
+    ]);
+  });
 });

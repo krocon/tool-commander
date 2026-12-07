@@ -6,6 +6,7 @@ use crate::AppState;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::models::activity::{ActivityLevel, NewActivityEvent};
 use crate::models::catalog::{LaunchResult, ToolOverview};
+use crate::models::release::UpdateStatus;
 use crate::services::catalog_service::CatalogService;
 use crate::services::discovery_service::{DiscoveryService, SysinfoProcessInspector};
 use crate::services::launcher_service::LauncherService;
@@ -16,12 +17,7 @@ pub fn sync_tray_tools(app: &AppHandle, overviews: &[ToolOverview], update_count
         .iter()
         .filter(|o| o.active_installation.is_some())
         .collect();
-    installed.sort_by(|a, b| {
-        b.preference
-            .pinned
-            .cmp(&a.preference.pinned)
-            .then_with(|| a.tool.name.cmp(&b.tool.name))
-    });
+    installed.sort_by_key(|a| std::cmp::Reverse(a.preference.pinned));
     let items: Vec<TrayToolItem> = installed
         .into_iter()
         .map(|o| {
@@ -113,7 +109,11 @@ pub async fn tools_list(
     .await
     .map_err(|e| AppError::internal("Discovery task failed", e))??;
 
-    sync_tray_tools(&app, &overviews, 0);
+    let updates_available = overviews
+        .iter()
+        .filter(|o| matches!(o.update_status, UpdateStatus::UpdateAvailable { .. }))
+        .count();
+    sync_tray_tools(&app, &overviews, updates_available);
     Ok(overviews)
 }
 

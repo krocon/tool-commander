@@ -27,6 +27,26 @@ export interface GroupedTools {
   flat: ToolOverview[];
 }
 
+export const CANONICAL_TOOL_ORDER: readonly string[] = [
+  'dev-commander',
+  'dev-commander-super-editor',
+  'dev-commander-file-compare',
+  'dev-commander-git-browser',
+  'dev-commander-shell',
+  'log-commander',
+  'schema-commander',
+  'color-commander',
+  'app-iconic',
+  'network-commander',
+  'files-and-folders',
+  'editlicious',
+];
+
+function toolOrderRank(toolId: string): number {
+  const idx = CANONICAL_TOOL_ORDER.indexOf(toolId);
+  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+}
+
 export function filterAndGroupTools(
   tools: readonly ToolOverview[],
   options: {
@@ -66,6 +86,10 @@ export function filterAndGroupTools(
   const sortTools = (a: ToolOverview, b: ToolOverview): number => {
     if (a.preference.pinned !== b.preference.pinned) {
       return a.preference.pinned ? -1 : 1;
+    }
+    const rankDiff = toolOrderRank(a.tool.id) - toolOrderRank(b.tool.id);
+    if (rankDiff !== 0) {
+      return rankDiff;
     }
     return a.tool.name.localeCompare(b.tool.name, 'de');
   };

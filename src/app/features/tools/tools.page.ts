@@ -313,8 +313,20 @@ import { ToolsStore } from './tools.store';
           <p class="detail-desc">{{ detail.tool.description }}</p>
 
           <div class="detail-actions">
+            @if (detail.updateStatus.status === 'updateAvailable') {
+              <button type="button" class="btn-primary" (click)="store.update(detail.tool.id)">
+                <app-icon name="download" [size]="14" />
+                <span>Auf v{{ detail.updateStatus.latest }} aktualisieren</span>
+              </button>
+            }
             @if (detail.activeInstallation) {
-              <button type="button" class="btn-primary" (click)="store.launch(detail.tool.id)">
+              <button
+                type="button"
+                [class]="
+                  detail.updateStatus.status === 'updateAvailable' ? 'btn-ghost' : 'btn-primary'
+                "
+                (click)="store.launch(detail.tool.id)"
+              >
                 <app-icon name="play" [size]="14" />
                 <span>Öffnen</span>
               </button>
