@@ -53,8 +53,22 @@ pub fn setup_tray(app: &AppHandle) -> AppResult<()> {
             }
         });
 
-    if let Some(icon) = app.default_window_icon().cloned() {
-        builder = builder.icon(icon);
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(icon) =
+            tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png"))
+        {
+            builder = builder.icon_templated(icon);
+        } else if let Some(icon) = app.default_window_icon().cloned() {
+            builder = builder.icon_templated(icon);
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        if let Some(icon) = app.default_window_icon().cloned() {
+            builder = builder.icon(icon);
+        }
     }
 
     builder
