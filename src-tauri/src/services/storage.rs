@@ -198,6 +198,23 @@ impl Storage {
         f(&guard)
     }
 
+    pub fn with_transaction<T>(
+        &self,
+        f: impl FnOnce(&rusqlite::Transaction<'_>) -> AppResult<T>,
+    ) -> AppResult<T> {
+        let mut guard = self
+            .conn
+            .lock()
+            .map_err(|e| AppError::storage("SQLite mutex poisoned", e))?;
+        let tx = guard
+            .transaction()
+            .map_err(|e| AppError::storage("Failed to begin SQLite transaction", e))?;
+        let result = f(&tx)?;
+        tx.commit()
+            .map_err(|e| AppError::storage("Failed to commit SQLite transaction", e))?;
+        Ok(result)
+    }
+
     pub fn schema_version(&self) -> AppResult<i32> {
         self.with_conn(|conn| {
             conn.query_row("PRAGMA user_version", [], |row| row.get(0))

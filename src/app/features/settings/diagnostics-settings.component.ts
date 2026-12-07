@@ -1,0 +1,405 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+
+import { BackendApi } from '../../core/api/backend-api';
+import { AppError } from '../../core/errors/app-error';
+import {
+  ConfigImportDialogSelection,
+  ConfigImportMode,
+  SelfUpdateInfo,
+  SystemDiagnostics,
+} from '../../core/models/diagnostics.models';
+import { SettingsStore } from '../../core/settings/settings.store';
+import { ToolsStore } from '../tools/tools.store';
+import { buildDiagnosticRows } from './diagnostics-logic';
+
+@Component({
+  selector: 'app-diagnostics-settings',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="card">
+      <div class="head-row">
+        <h2>Über Tool Commander & System-Diagnose</h2>
+        <button type="button" class="btn-ghost" [disabled]="checking()" (click)="checkSelfUpdate()">
+          {{ checking() ? 'Prüfe…' : 'Nach Update suchen' }}
+        </button>
+      </div>
+
+      @if (message(); as msg) {
+        <p class="status-msg" role="status">{{ msg }}</p>
+      }
+      @if (error(); as err) {
+        <p class="err-msg" role="alert">{{ err }}</p>
+      }
+
+      @if (selfUpdate(); as su) {
+        <div class="update-box">
+          @if (su.updateAvailable && su.latestVersion) {
+            <div>
+              <strong>Tool Commander v{{ su.latestVersion }} verfügbar</strong>
+              <span class="sub">Aktuell: v{{ su.currentVersion }}</span>
+            </div>
+            <div class="actions">
+              @if (su.assetDownloadUrl) {
+                <button type="button" class="btn-secondary" (click)="downloadSelfUpdate()">
+                  Herunterladen
+                </button>
+              }
+              @if (su.releaseUrl) {
+                <button type="button" class="btn-ghost" (click)="openUrl(su.releaseUrl)">
+                  Release öffnen
+                </button>
+              }
+            </div>
+          } @else {
+            <span>Tool Commander v{{ su.currentVersion }} ist auf dem neuesten Stand.</span>
+          }
+        </div>
+      }
+
+      @if (diagnostics(); as diag) {
+        <ul class="diag-list">
+          @for (row of rows(); track row.label) {
+            <li>
+              <span class="diag-left">
+                <span class="dot" [class]="'dot-' + row.severity" aria-hidden="true"></span>
+                <span>{{ row.label }}</span>
+              </span>
+              <span class="mono">{{ row.value }}</span>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="row">
+        <label for="anon-home-toggle">Benutzername im Pfad anonymisieren</label>
+        <input
+          id="anon-home-toggle"
+          type="checkbox"
+          [checked]="anonymizeHome()"
+          (change)="onAnonChange($event)"
+        />
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-ghost" (click)="copyDiagnostics()">
+          Diagnosebericht kopieren
+        </button>
+        <button type="button" class="btn-ghost" (click)="openLogsDir()">
+          Daten-/Log-Ordner öffnen
+        </button>
+        <button
+          type="button"
+          class="btn-ghost"
+          (click)="openUrl('https://github.com/krocon/tool-commander')"
+        >
+          GitHub (MIT-Lizenz)
+        </button>
+      </div>
+
+      <hr class="sep" />
+
+      <h3>Konfigurations-Backup (ohne Geheimnisse)</h3>
+      <div class="actions">
+        <button type="button" class="btn-ghost" (click)="exportConfig()">
+          Konfiguration exportieren…
+        </button>
+        <button type="button" class="btn-ghost" (click)="previewImport()">
+          Konfiguration importieren…
+        </button>
+      </div>
+
+      @if (importSelection(); as sel) {
+        <div class="import-preview" role="region" aria-label="Backup-Vorschau">
+          <p class="preview-title">
+            Backup v{{ sel.preview.appVersion }} (Schema v{{ sel.preview.schemaVersion }})
+          </p>
+          <p class="sub">
+            {{ sel.preview.toolPreferenceCount }} Tool-Einstellungen ·
+            {{ sel.preview.customToolCount }} Custom-Apps ·
+            {{ sel.preview.projectRootCount }} Projekt-Ordner
+          </p>
+          <div class="actions">
+            <button type="button" class="btn-secondary" (click)="applyImport('merge')">
+              Zusammenführen
+            </button>
+            <button type="button" class="btn-ghost danger" (click)="applyImport('replace')">
+              Bestehende ersetzen
+            </button>
+            <button type="button" class="btn-ghost" (click)="importSelection.set(null)">
+              Abbrechen
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  `,
+  styles: [
+    `
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      h2,
+      h3 {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .diag-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .diag-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 8px;
+        background: var(--bg-app);
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+      }
+      .diag-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+      .dot-ok {
+        background: var(--status-success);
+      }
+      .dot-warn {
+        background: var(--status-warning);
+      }
+      .dot-error {
+        background: var(--status-error);
+      }
+      .update-box,
+      .import-preview {
+        background: var(--bg-app);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+      }
+      .preview-title {
+        margin: 0;
+        font-weight: 600;
+      }
+      .sub {
+        margin: 0;
+        display: block;
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .btn-secondary,
+      .btn-ghost {
+        border-radius: var(--radius-sm);
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        border: 1px solid var(--border-strong);
+      }
+      .btn-secondary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: transparent;
+      }
+      .btn-ghost {
+        background: transparent;
+      }
+      .btn-ghost.danger {
+        color: var(--status-error);
+      }
+      .sep {
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+        margin: 2px 0;
+      }
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+      .status-msg {
+        margin: 0;
+        font-size: 12px;
+        color: var(--status-success);
+      }
+      .err-msg {
+        margin: 0;
+        font-size: 12px;
+        color: var(--status-error);
+      }
+    `,
+  ],
+})
+export class DiagnosticsSettingsComponent implements OnInit {
+  private readonly api = inject(BackendApi);
+  private readonly settingsStore = inject(SettingsStore);
+  private readonly toolsStore = inject(ToolsStore);
+
+  protected readonly diagnostics = signal<SystemDiagnostics | null>(null);
+  protected readonly selfUpdate = signal<SelfUpdateInfo | null>(null);
+  protected readonly checking = signal(false);
+  protected readonly anonymizeHome = signal(true);
+  protected readonly importSelection = signal<ConfigImportDialogSelection | null>(null);
+  protected readonly message = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly rows = computed(() => {
+    const diag = this.diagnostics();
+    return diag ? buildDiagnosticRows(diag) : [];
+  });
+
+  ngOnInit(): void {
+    void this.loadDiagnostics();
+  }
+
+  protected onAnonChange(event: Event): void {
+    this.anonymizeHome.set((event.target as HTMLInputElement).checked);
+  }
+
+  protected async loadDiagnostics(): Promise<void> {
+    try {
+      this.diagnostics.set(await this.api.collectDiagnostics());
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async checkSelfUpdate(): Promise<void> {
+    this.checking.set(true);
+    this.error.set(null);
+    this.message.set(null);
+    try {
+      const info = await this.api.checkSelfUpdate();
+      this.selfUpdate.set(info);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.checking.set(false);
+    }
+  }
+
+  protected async downloadSelfUpdate(): Promise<void> {
+    this.error.set(null);
+    try {
+      const job = await this.api.downloadSelfUpdate();
+      this.message.set(`Update-Paket heruntergeladen: ${job.assetName}.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async copyDiagnostics(): Promise<void> {
+    this.error.set(null);
+    try {
+      const md = await this.api.formatDiagnosticsMarkdown(this.anonymizeHome());
+      await navigator.clipboard?.writeText(md);
+      this.message.set('Diagnosebericht (ohne Geheimnisse) in die Zwischenablage kopiert.');
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async openLogsDir(): Promise<void> {
+    try {
+      await this.api.openLogsDir();
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async openUrl(url: string): Promise<void> {
+    try {
+      await this.api.openExternalUrl(url);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async exportConfig(): Promise<void> {
+    this.error.set(null);
+    try {
+      const target = await this.api.exportConfigDialog();
+      if (target) {
+        this.message.set(`Konfiguration exportiert: ${target}`);
+      }
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async previewImport(): Promise<void> {
+    this.error.set(null);
+    try {
+      const sel = await this.api.previewConfigImportDialog();
+      this.importSelection.set(sel);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  protected async applyImport(mode: ConfigImportMode): Promise<void> {
+    const sel = this.importSelection();
+    if (!sel) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      const res = await this.api.applyConfigImport(sel.path, mode);
+      this.importSelection.set(null);
+      await this.settingsStore.init();
+      await this.toolsStore.load(true);
+      this.message.set(
+        `Backup importiert: ${res.importedPreferences} Tool-Settings, ${res.importedCustomTools} Custom-Apps.`,
+      );
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+}

@@ -218,6 +218,14 @@ pub fn run() {
             commands::tool_settings::custom_tool_probe_github,
             commands::tool_settings::catalog_export_custom_json,
             commands::tool_settings::catalog_import_custom_json,
+            commands::diagnostics::self_update_check,
+            commands::diagnostics::self_update_download,
+            commands::diagnostics::diagnostics_collect,
+            commands::diagnostics::diagnostics_format_markdown,
+            commands::diagnostics::diagnostics_open_logs_dir,
+            commands::diagnostics::config_export_dialog,
+            commands::diagnostics::config_import_preview_dialog,
+            commands::diagnostics::config_import_apply,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

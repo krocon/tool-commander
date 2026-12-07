@@ -12,9 +12,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { ActionService } from './core/actions/action.service';
 import { BackendApi } from './core/api/backend-api';
 import { WindowMode } from './core/models/app.models';
+import { SelfUpdateInfo } from './core/models/diagnostics.models';
 import { SettingsStore } from './core/settings/settings.store';
 import { ThemeService } from './core/theme/theme.service';
 import { DownloadsStore } from './features/activity/downloads.store';
+import { shouldShowSelfUpdateBanner } from './features/settings/diagnostics-logic';
 import { DownloadQueueBarComponent } from './shared/download-queue-bar.component';
 import { IconComponent } from './shared/icon.component';
 
@@ -95,6 +97,31 @@ import { IconComponent } from './shared/icon.component';
           </a>
         </div>
       </header>
+
+      @if (showSelfUpdateBanner() && selfUpdate(); as su) {
+        <div class="self-update-bar" role="status">
+          <span>Tool Commander v{{ su.latestVersion }} verfügbar</span>
+          <div class="self-update-actions">
+            @if (su.assetDownloadUrl) {
+              <button type="button" class="su-btn primary" (click)="downloadSelfUpdate()">
+                Herunterladen
+              </button>
+            } @else if (su.releaseUrl) {
+              <button type="button" class="su-btn primary" (click)="openSelfRelease(su.releaseUrl)">
+                Was ist neu
+              </button>
+            }
+            <button
+              type="button"
+              class="su-btn"
+              aria-label="Update-Hinweis ausblenden"
+              (click)="dismissSelfUpdate(su.latestVersion!)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      }
 
       <main class="content">
         <router-outlet />
@@ -187,6 +214,35 @@ import { IconComponent } from './shared/icon.component';
         background: var(--accent-soft);
         color: var(--accent);
       }
+      .self-update-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 12px;
+        background: var(--accent-soft);
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .self-update-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .su-btn {
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        border-radius: var(--radius-sm);
+        padding: 3px 8px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .su-btn.primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: transparent;
+      }
       .content {
         flex: 1;
         overflow-y: auto;
@@ -210,11 +266,22 @@ export class App implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly popoverPinned = signal(false);
+  readonly selfUpdate = signal<SelfUpdateInfo | null>(null);
+  readonly dismissedSelfUpdateVersion = signal<string | null>(null);
   readonly isWindowMode = computed(() => this.settingsStore.settings().windowMode === 'window');
+  readonly showSelfUpdateBanner = computed(() =>
+    shouldShowSelfUpdateBanner(this.selfUpdate(), this.dismissedSelfUpdateVersion()),
+  );
 
   ngOnInit(): void {
     void this.settingsStore.init();
     void this.downloadsStore.init();
+    void this.api
+      .checkSelfUpdate()
+      .then((info) => this.selfUpdate.set(info))
+      .catch(() => {
+        /* ignore offline check */
+      });
 
     const cleanups = [
       this.actions.register('NAV_TOOLS', () => {
@@ -249,6 +316,18 @@ export class App implements OnInit {
     const next = !this.popoverPinned();
     const result = await this.api.setPopoverPinned(next);
     this.popoverPinned.set(result);
+  }
+
+  dismissSelfUpdate(version: string): void {
+    this.dismissedSelfUpdateVersion.set(version);
+  }
+
+  async downloadSelfUpdate(): Promise<void> {
+    await this.api.downloadSelfUpdate();
+  }
+
+  async openSelfRelease(url: string): Promise<void> {
+    await this.api.openExternalUrl(url);
   }
 
   private async handleEscape(): Promise<void> {

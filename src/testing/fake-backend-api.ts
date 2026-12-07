@@ -16,6 +16,12 @@ import {
   ShellScriptsStatus,
   ShellSyncReport,
 } from '../app/core/models/developer.models';
+import {
+  ConfigImportDialogSelection,
+  ConfigImportResult,
+  SelfUpdateInfo,
+  SystemDiagnostics,
+} from '../app/core/models/diagnostics.models';
 import { DownloadJob } from '../app/core/models/download.models';
 import {
   BatchUpdateResult,
@@ -823,6 +829,73 @@ export class FakeBackendApi extends BackendApi {
   override async importCustomCatalogJson(rawJson: string): Promise<number> {
     const parsed = JSON.parse(rawJson) as CatalogTool[];
     return parsed.length;
+  }
+
+  override async checkSelfUpdate(): Promise<SelfUpdateInfo> {
+    return {
+      currentVersion: this.appInfo.version,
+      latestVersion: null,
+      updateAvailable: false,
+      releaseNotesAst: [],
+      assetName: null,
+      assetDownloadUrl: null,
+      assetSize: 0,
+      checksumUrl: null,
+      hasChecksum: false,
+      releaseUrl: null,
+    };
+  }
+
+  override async downloadSelfUpdate(): Promise<DownloadJob> {
+    return this.enqueueDownload('tool-commander', '0.2.0', 'Tool.Commander_0.2.0.dmg');
+  }
+
+  override async collectDiagnostics(): Promise<SystemDiagnostics> {
+    return {
+      appVersion: this.appInfo.version,
+      os: this.appInfo.os,
+      arch: this.appInfo.arch,
+      sqliteSchemaVersion: 6,
+      dbSizeBytes: 65_536,
+      githubRateLimit: this.rateLimit,
+      githubTokenConfigured: this.tokenConfigured,
+      managedPaths: [
+        { label: 'App-Daten', path: this.appInfo.appDataDir, exists: true, writable: true },
+        { label: 'Installationsordner', path: '/tmp/tc/apps', exists: true, writable: true },
+      ],
+      shellDirInPath: true,
+      recentErrors: [],
+    };
+  }
+
+  override async formatDiagnosticsMarkdown(anonymizeHome: boolean): Promise<string> {
+    return `# Tool Commander – System-Diagnose\n\n- Version: v${this.appInfo.version}\n- Anonymisiert: ${anonymizeHome}`;
+  }
+
+  override async openLogsDir(): Promise<void> {
+    return;
+  }
+
+  override async exportConfigDialog(): Promise<string | null> {
+    return '/tmp/tool-commander-backup.json';
+  }
+
+  override async previewConfigImportDialog(): Promise<ConfigImportDialogSelection | null> {
+    return {
+      path: '/tmp/tool-commander-backup.json',
+      preview: {
+        schemaVersion: 1,
+        exportedAt: '2026-12-07T12:00:00Z',
+        appVersion: this.appInfo.version,
+        toolPreferenceCount: 2,
+        customToolCount: 1,
+        projectRootCount: 1,
+      },
+    };
+  }
+
+  override async applyConfigImport(): Promise<ConfigImportResult> {
+    return { importedPreferences: 2, importedCustomTools: 1, importedProjectRoots: 1 };
   }
 
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

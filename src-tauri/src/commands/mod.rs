@@ -1,5 +1,6 @@
 pub mod activity;
 pub mod developer;
+pub mod diagnostics;
 pub mod downloads;
 pub mod install;
 pub mod projects;

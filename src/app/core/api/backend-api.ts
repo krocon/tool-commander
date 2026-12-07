@@ -14,6 +14,13 @@ import {
   ShellScriptsStatus,
   ShellSyncReport,
 } from '../models/developer.models';
+import {
+  ConfigImportDialogSelection,
+  ConfigImportMode,
+  ConfigImportResult,
+  SelfUpdateInfo,
+  SystemDiagnostics,
+} from '../models/diagnostics.models';
 import { DownloadJob } from '../models/download.models';
 import {
   BatchUpdateResult,
@@ -128,6 +135,15 @@ export abstract class BackendApi {
   abstract probeCustomToolGithub(owner: string, repo: string): Promise<CustomToolProposal>;
   abstract exportCustomCatalogJson(): Promise<string>;
   abstract importCustomCatalogJson(rawJson: string): Promise<number>;
+
+  abstract checkSelfUpdate(): Promise<SelfUpdateInfo>;
+  abstract downloadSelfUpdate(): Promise<DownloadJob>;
+  abstract collectDiagnostics(): Promise<SystemDiagnostics>;
+  abstract formatDiagnosticsMarkdown(anonymizeHome: boolean): Promise<string>;
+  abstract openLogsDir(): Promise<void>;
+  abstract exportConfigDialog(): Promise<string | null>;
+  abstract previewConfigImportDialog(): Promise<ConfigImportDialogSelection | null>;
+  abstract applyConfigImport(path: string, mode: ConfigImportMode): Promise<ConfigImportResult>;
 
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;

@@ -7,12 +7,13 @@ import { ShellScriptsStatus } from '../../core/models/developer.models';
 import { TokenStatus } from '../../core/models/release.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { CustomAppsComponent } from './custom-apps.component';
+import { DiagnosticsSettingsComponent } from './diagnostics-settings.component';
 import { StorageSettingsComponent } from './storage-settings.component';
 
 @Component({
   selector: 'app-settings-page',
   standalone: true,
-  imports: [StorageSettingsComponent, CustomAppsComponent],
+  imports: [StorageSettingsComponent, CustomAppsComponent, DiagnosticsSettingsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="settings-page" aria-labelledby="settings-heading">
@@ -276,6 +277,8 @@ import { StorageSettingsComponent } from './storage-settings.component';
       <app-storage-settings />
 
       <app-custom-apps />
+
+      <app-diagnostics-settings />
 
       @if (store.appInfo(); as info) {
         <div class="card meta">

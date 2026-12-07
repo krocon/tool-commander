@@ -17,6 +17,13 @@ import {
   ShellScriptsStatus,
   ShellSyncReport,
 } from '../models/developer.models';
+import {
+  ConfigImportDialogSelection,
+  ConfigImportMode,
+  ConfigImportResult,
+  SelfUpdateInfo,
+  SystemDiagnostics,
+} from '../models/diagnostics.models';
 import { DownloadJob } from '../models/download.models';
 import {
   BatchUpdateResult,
@@ -356,6 +363,38 @@ export class TauriBackendApi extends BackendApi {
 
   override importCustomCatalogJson(rawJson: string): Promise<number> {
     return callBackend<number>('catalog_import_custom_json', { rawJson });
+  }
+
+  override checkSelfUpdate(): Promise<SelfUpdateInfo> {
+    return callBackend<SelfUpdateInfo>('self_update_check');
+  }
+
+  override downloadSelfUpdate(): Promise<DownloadJob> {
+    return callBackend<DownloadJob>('self_update_download');
+  }
+
+  override collectDiagnostics(): Promise<SystemDiagnostics> {
+    return callBackend<SystemDiagnostics>('diagnostics_collect');
+  }
+
+  override formatDiagnosticsMarkdown(anonymizeHome: boolean): Promise<string> {
+    return callBackend<string>('diagnostics_format_markdown', { anonymizeHome });
+  }
+
+  override openLogsDir(): Promise<void> {
+    return callBackend<void>('diagnostics_open_logs_dir');
+  }
+
+  override exportConfigDialog(): Promise<string | null> {
+    return callBackend<string | null>('config_export_dialog');
+  }
+
+  override previewConfigImportDialog(): Promise<ConfigImportDialogSelection | null> {
+    return callBackend<ConfigImportDialogSelection | null>('config_import_preview_dialog');
+  }
+
+  override applyConfigImport(path: string, mode: ConfigImportMode): Promise<ConfigImportResult> {
+    return callBackend<ConfigImportResult>('config_import_apply', { path, mode });
   }
 
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
