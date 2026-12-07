@@ -14,12 +14,14 @@ import { BackendApi } from './core/api/backend-api';
 import { WindowMode } from './core/models/app.models';
 import { SettingsStore } from './core/settings/settings.store';
 import { ThemeService } from './core/theme/theme.service';
+import { DownloadsStore } from './features/activity/downloads.store';
+import { DownloadQueueBarComponent } from './shared/download-queue-bar.component';
 import { IconComponent } from './shared/icon.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, DownloadQueueBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shell" [class.mode-window]="isWindowMode()" [class.mode-popover]="!isWindowMode()">
@@ -97,6 +99,7 @@ import { IconComponent } from './shared/icon.component';
       <main class="content">
         <router-outlet />
       </main>
+      <app-download-queue-bar />
     </div>
   `,
   styles: [
@@ -200,6 +203,7 @@ import { IconComponent } from './shared/icon.component';
 export class App implements OnInit {
   readonly settingsStore = inject(SettingsStore);
   readonly theme = inject(ThemeService);
+  private readonly downloadsStore = inject(DownloadsStore);
   private readonly api = inject(BackendApi);
   private readonly actions = inject(ActionService);
   private readonly router = inject(Router);
@@ -210,6 +214,7 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     void this.settingsStore.init();
+    void this.downloadsStore.init();
 
     const cleanups = [
       this.actions.register('NAV_TOOLS', () => {

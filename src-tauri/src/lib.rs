@@ -13,6 +13,7 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 use crate::models::activity::{ActivityLevel, NewActivityEvent};
 use crate::models::settings::WindowMode;
+use crate::services::download_service::DownloadService;
 use crate::services::github_service::GithubService;
 use crate::services::settings_service::SettingsService;
 use crate::services::storage::Storage;
@@ -23,6 +24,7 @@ use crate::tray::{
 pub struct AppState {
     pub storage: Storage,
     pub github: GithubService,
+    pub downloads: DownloadService,
     pub app_data_dir: PathBuf,
     pub default_install_dir: PathBuf,
     pub is_quitting: AtomicBool,
@@ -59,6 +61,8 @@ pub fn run() {
                 Storage::open(&db_path).map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
             let github =
                 GithubService::new().map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
+            let downloads = DownloadService::new(app_data_dir.join("cache").join("downloads"))
+                .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
 
             let settings = SettingsService::load(&storage).unwrap_or_default();
 
@@ -73,6 +77,7 @@ pub fn run() {
             app.manage(AppState {
                 storage,
                 github,
+                downloads,
                 app_data_dir,
                 default_install_dir,
                 is_quitting: AtomicBool::new(false),
@@ -161,6 +166,11 @@ pub fn run() {
             commands::releases::github_token_status,
             commands::releases::github_token_set,
             commands::releases::github_token_clear,
+            commands::downloads::download_enqueue,
+            commands::downloads::download_cancel,
+            commands::downloads::download_retry,
+            commands::downloads::download_list,
+            commands::downloads::download_clear_finished,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

@@ -9,6 +9,7 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
+import { DownloadJob } from '../models/download.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 import { BackendApi } from './backend-api';
@@ -111,6 +112,34 @@ export class TauriBackendApi extends BackendApi {
     return callBackend<TokenStatus>('github_token_clear');
   }
 
+  override enqueueDownload(
+    toolId: string,
+    version: string,
+    assetName?: string,
+  ): Promise<DownloadJob> {
+    return callBackend<DownloadJob>('download_enqueue', {
+      toolId,
+      version,
+      assetName: assetName ?? null,
+    });
+  }
+
+  override cancelDownload(jobId: string): Promise<void> {
+    return callBackend<void>('download_cancel', { jobId });
+  }
+
+  override retryDownload(jobId: string): Promise<DownloadJob> {
+    return callBackend<DownloadJob>('download_retry', { jobId });
+  }
+
+  override listDownloads(): Promise<DownloadJob[]> {
+    return callBackend<DownloadJob[]>('download_list');
+  }
+
+  override clearFinishedDownloads(): Promise<void> {
+    return callBackend<void>('download_clear_finished');
+  }
+
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     return listenBackend<AppSettings>('settings://changed', handler);
   }
@@ -125,5 +154,9 @@ export class TauriBackendApi extends BackendApi {
 
   override onReleasesUpdated(handler: (summary: RefreshSummary) => void): Promise<UnlistenFn> {
     return listenBackend<RefreshSummary>('releases://updated', handler);
+  }
+
+  override onDownloadProgress(handler: (job: DownloadJob) => void): Promise<UnlistenFn> {
+    return listenBackend<DownloadJob>('downloads://progress', handler);
   }
 }

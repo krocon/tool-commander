@@ -6,6 +6,7 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
+import { DownloadJob } from '../models/download.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 
@@ -37,8 +38,19 @@ export abstract class BackendApi {
   abstract setGithubToken(token: string): Promise<TokenStatus>;
   abstract clearGithubToken(): Promise<TokenStatus>;
 
+  abstract enqueueDownload(
+    toolId: string,
+    version: string,
+    assetName?: string,
+  ): Promise<DownloadJob>;
+  abstract cancelDownload(jobId: string): Promise<void>;
+  abstract retryDownload(jobId: string): Promise<DownloadJob>;
+  abstract listDownloads(): Promise<DownloadJob[]>;
+  abstract clearFinishedDownloads(): Promise<void>;
+
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;
   abstract onTrayCheckUpdates(handler: () => void): Promise<UnlistenFn>;
   abstract onReleasesUpdated(handler: (summary: RefreshSummary) => void): Promise<UnlistenFn>;
+  abstract onDownloadProgress(handler: (job: DownloadJob) => void): Promise<UnlistenFn>;
 }

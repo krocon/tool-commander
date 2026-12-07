@@ -8,6 +8,7 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../app/core/models/app.models';
+import { DownloadJob } from '../app/core/models/download.models';
 import {
   RateLimitInfo,
   RefreshSummary,
@@ -176,6 +177,7 @@ export class FakeBackendApi extends BackendApi {
 
   settings: AppSettings = { ...DEFAULT_SETTINGS };
   activity: ActivityEvent[] = [];
+  downloads: DownloadJob[] = [];
   tools: ToolOverview[] = makeSampleTools();
   rateLimit: RateLimitInfo | null = {
     limitTotal: 60,
@@ -196,6 +198,7 @@ export class FakeBackendApi extends BackendApi {
   private visibilityListeners = new Set<(visible: boolean) => void>();
   private trayCheckListeners = new Set<() => void>();
   private releasesListeners = new Set<(summary: RefreshSummary) => void>();
+  private downloadListeners = new Set<(job: DownloadJob) => void>();
 
   override async getAppInfo(): Promise<AppInfo> {
     return { ...this.appInfo };
@@ -358,6 +361,63 @@ export class FakeBackendApi extends BackendApi {
     return this.getGithubTokenStatus();
   }
 
+  override async enqueueDownload(
+    toolId: string,
+    version: string,
+    assetName?: string,
+  ): Promise<DownloadJob> {
+    const job: DownloadJob = {
+      id: `dl-${this.downloads.length + 1}`,
+      toolId,
+      version,
+      assetName: assetName ?? `${toolId}-${version}.tar.gz`,
+      url: `https://github.com/krocon/${toolId}/releases/download/v${version}/${assetName ?? 'app.tar.gz'}`,
+      checksumUrl: null,
+      expectedSize: 10_000_000,
+      downloadedBytes: 10_000_000,
+      speedBytesPerSec: 5_000_000,
+      etaSeconds: 0,
+      status: 'completed',
+      verification: { state: 'verified', sha256: 'a'.repeat(64) },
+      cachedPath: `/tmp/${toolId}-${version}.tar.gz`,
+      error: null,
+    };
+    this.downloads.unshift(job);
+    for (const listener of this.downloadListeners) {
+      listener(structuredClone(job));
+    }
+    return structuredClone(job);
+  }
+
+  override async cancelDownload(jobId: string): Promise<void> {
+    const found = this.downloads.find((j) => j.id === jobId);
+    if (found) {
+      found.status = 'cancelled';
+      for (const listener of this.downloadListeners) {
+        listener(structuredClone(found));
+      }
+    }
+  }
+
+  override async retryDownload(jobId: string): Promise<DownloadJob> {
+    const existing = this.downloads.find((j) => j.id === jobId);
+    return this.enqueueDownload(
+      existing?.toolId ?? 'editlicious',
+      existing?.version ?? '1.3.0',
+      existing?.assetName,
+    );
+  }
+
+  override async listDownloads(): Promise<DownloadJob[]> {
+    return structuredClone(this.downloads);
+  }
+
+  override async clearFinishedDownloads(): Promise<void> {
+    this.downloads = this.downloads.filter(
+      (j) => j.status === 'queued' || j.status === 'downloading' || j.status === 'verifying',
+    );
+  }
+
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     this.settingsListeners.add(handler);
     return () => {
@@ -385,6 +445,13 @@ export class FakeBackendApi extends BackendApi {
     this.releasesListeners.add(handler);
     return () => {
       this.releasesListeners.delete(handler);
+    };
+  }
+
+  override async onDownloadProgress(handler: (job: DownloadJob) => void): Promise<UnlistenFn> {
+    this.downloadListeners.add(handler);
+    return () => {
+      this.downloadListeners.delete(handler);
     };
   }
 
