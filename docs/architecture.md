@@ -16,3 +16,8 @@
 ## SQLite-Schema
 
 - **v1:** `settings`, `activity_events`
+- **v2:** `tool_preferences`, `installed_versions`
+
+## App-Icons
+
+Die Icons unter `public/app-icons/` stammen aus den jeweiligen Schwester-Repositories von Marc Kronberg (MIT-Lizenz).

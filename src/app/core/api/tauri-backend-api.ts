@@ -9,6 +9,7 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
+import { LaunchResult, ToolOverview } from '../models/tool.models';
 import { BackendApi } from './backend-api';
 
 @Injectable()
@@ -55,6 +56,34 @@ export class TauriBackendApi extends BackendApi {
 
   override setGlobalShortcut(shortcut: string | null): Promise<ShortcutStatus> {
     return callBackend<ShortcutStatus>('shortcut_set', { shortcut });
+  }
+
+  override listTools(): Promise<ToolOverview[]> {
+    return callBackend<ToolOverview[]>('tools_list');
+  }
+
+  override rescanTools(): Promise<ToolOverview[]> {
+    return callBackend<ToolOverview[]>('tools_rescan');
+  }
+
+  override launchTool(toolId: string, version?: string): Promise<LaunchResult> {
+    return callBackend<LaunchResult>('tool_launch', { toolId, version: version ?? null });
+  }
+
+  override toggleToolPin(toolId: string, pinned: boolean): Promise<ToolOverview> {
+    return callBackend<ToolOverview>('tool_toggle_pin', { toolId, pinned });
+  }
+
+  override revealToolLocation(toolId: string, version?: string): Promise<void> {
+    return callBackend<void>('tool_reveal_location', { toolId, version: version ?? null });
+  }
+
+  override openToolRepo(toolId: string): Promise<void> {
+    return callBackend<void>('tool_open_repo', { toolId });
+  }
+
+  override openExternalUrl(url: string): Promise<void> {
+    return callBackend<void>('open_external_url', { url });
   }
 
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

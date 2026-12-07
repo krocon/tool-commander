@@ -6,12 +6,14 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::error::{AppError, AppResult};
 use crate::models::activity::{ActivityEvent, ActivityLevel, NewActivityEvent};
+use crate::models::catalog::{InstallSource, InstalledVersion, ReleaseChannel, ToolPreference};
 
 const SETTINGS_KEY: &str = "app_settings";
 
-const MIGRATIONS: &[(i32, &str)] = &[(
-    1,
-    r#"
+const MIGRATIONS: &[(i32, &str)] = &[
+    (
+        1,
+        r#"
     CREATE TABLE IF NOT EXISTS settings (
         key TEXT PRIMARY KEY,
         value_json TEXT NOT NULL,
@@ -30,7 +32,40 @@ const MIGRATIONS: &[(i32, &str)] = &[(
 
     CREATE INDEX IF NOT EXISTS idx_activity_events_ts ON activity_events (ts DESC);
     "#,
-)];
+    ),
+    (
+        2,
+        r#"
+    CREATE TABLE IF NOT EXISTS tool_preferences (
+        tool_id TEXT PRIMARY KEY,
+        pinned INTEGER NOT NULL DEFAULT 0,
+        sort_order INTEGER,
+        hidden INTEGER NOT NULL DEFAULT 0,
+        channel TEXT NOT NULL DEFAULT 'stable',
+        auto_update INTEGER NOT NULL DEFAULT 0,
+        custom_args_json TEXT,
+        local_repo_path TEXT,
+        updated_at TEXT NOT NULL
+    ) STRICT;
+
+    CREATE TABLE IF NOT EXISTS installed_versions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        tool_id TEXT NOT NULL,
+        version TEXT NOT NULL,
+        install_path TEXT NOT NULL,
+        executable_path TEXT NOT NULL,
+        source TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        installed_at TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL DEFAULT 0,
+        sha256 TEXT,
+        UNIQUE(tool_id, version, install_path)
+    ) STRICT;
+
+    CREATE INDEX IF NOT EXISTS idx_installed_versions_tool ON installed_versions (tool_id);
+    "#,
+    ),
+];
 
 #[derive(Clone)]
 pub struct Storage {
@@ -185,6 +220,207 @@ impl Storage {
             Ok(out)
         })
     }
+
+    pub fn list_tool_preferences(&self) -> AppResult<Vec<ToolPreference>> {
+        self.with_conn(|conn| {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path
+                     FROM tool_preferences",
+                )
+                .map_err(|e| AppError::storage("Failed to prepare tool_preferences query", e))?;
+
+            let rows = stmt
+                .query_map([], |row| {
+                    let channel_str: String = row.get(3)?;
+                    let args_json: Option<String> = row.get(5)?;
+                    let custom_args = args_json
+                        .as_deref()
+                        .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok())
+                        .unwrap_or_default();
+                    Ok(ToolPreference {
+                        tool_id: row.get(0)?,
+                        pinned: row.get::<_, i64>(1)? != 0,
+                        hidden: row.get::<_, i64>(2)? != 0,
+                        channel: ReleaseChannel::parse(&channel_str),
+                        auto_update: row.get::<_, i64>(4)? != 0,
+                        custom_args,
+                        local_repo_path: row.get(6)?,
+                    })
+                })
+                .map_err(|e| AppError::storage("Failed to execute tool_preferences query", e))?;
+
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(
+                    row.map_err(|e| AppError::storage("Failed to decode tool preference", e))?,
+                );
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn get_tool_preference(&self, tool_id: &str) -> AppResult<ToolPreference> {
+        self.with_conn(|conn| {
+            let pref = conn
+                .query_row(
+                    "SELECT tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path
+                     FROM tool_preferences WHERE tool_id = ?1",
+                    params![tool_id],
+                    |row| {
+                        let channel_str: String = row.get(3)?;
+                        let args_json: Option<String> = row.get(5)?;
+                        let custom_args = args_json
+                            .as_deref()
+                            .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok())
+                            .unwrap_or_default();
+                        Ok(ToolPreference {
+                            tool_id: row.get(0)?,
+                            pinned: row.get::<_, i64>(1)? != 0,
+                            hidden: row.get::<_, i64>(2)? != 0,
+                            channel: ReleaseChannel::parse(&channel_str),
+                            auto_update: row.get::<_, i64>(4)? != 0,
+                            custom_args,
+                            local_repo_path: row.get(6)?,
+                        })
+                    },
+                )
+                .optional()
+                .map_err(|e| AppError::storage("Failed to read tool preference", e))?;
+
+            Ok(pref.unwrap_or_else(|| ToolPreference::default_for(tool_id)))
+        })
+    }
+
+    pub fn upsert_tool_preference(&self, pref: &ToolPreference) -> AppResult<()> {
+        let now = Utc::now().to_rfc3339();
+        let args_json = serde_json::to_string(&pref.custom_args)
+            .map_err(|e| AppError::internal("Failed to serialize custom_args", e))?;
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT INTO tool_preferences (tool_id, pinned, hidden, channel, auto_update, custom_args_json, local_repo_path, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                 ON CONFLICT(tool_id) DO UPDATE SET
+                   pinned = excluded.pinned,
+                   hidden = excluded.hidden,
+                   channel = excluded.channel,
+                   auto_update = excluded.auto_update,
+                   custom_args_json = excluded.custom_args_json,
+                   local_repo_path = excluded.local_repo_path,
+                   updated_at = excluded.updated_at",
+                params![
+                    pref.tool_id,
+                    i64::from(pref.pinned),
+                    i64::from(pref.hidden),
+                    pref.channel.as_str(),
+                    i64::from(pref.auto_update),
+                    args_json,
+                    pref.local_repo_path,
+                    now
+                ],
+            )
+            .map_err(|e| AppError::storage("Failed to upsert tool preference", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn list_installed_versions(&self, tool_id: &str) -> AppResult<Vec<InstalledVersion>> {
+        self.with_conn(|conn| {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT tool_id, version, install_path, executable_path, source, is_active, installed_at, size_bytes, sha256
+                     FROM installed_versions
+                     WHERE tool_id = ?1
+                     ORDER BY is_active DESC, id DESC",
+                )
+                .map_err(|e| AppError::storage("Failed to prepare installed_versions query", e))?;
+
+            let rows = stmt
+                .query_map(params![tool_id], |row| {
+                    let source_str: String = row.get(4)?;
+                    let size_i64: i64 = row.get(7)?;
+                    Ok(InstalledVersion {
+                        tool_id: row.get(0)?,
+                        version: row.get(1)?,
+                        install_path: row.get(2)?,
+                        executable_path: row.get(3)?,
+                        source: InstallSource::parse(&source_str),
+                        is_active: row.get::<_, i64>(5)? != 0,
+                        installed_at: row.get(6)?,
+                        size_bytes: u64::try_from(size_i64).unwrap_or(0),
+                        sha256: row.get(8)?,
+                    })
+                })
+                .map_err(|e| AppError::storage("Failed to execute installed_versions query", e))?;
+
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(
+                    row.map_err(|e| AppError::storage("Failed to decode installed version", e))?,
+                );
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn upsert_installed_version(&self, inst: &InstalledVersion) -> AppResult<()> {
+        let size_i64 = i64::try_from(inst.size_bytes).unwrap_or(i64::MAX);
+        self.with_conn(|conn| {
+            if inst.is_active {
+                conn.execute(
+                    "UPDATE installed_versions SET is_active = 0 WHERE tool_id = ?1",
+                    params![inst.tool_id],
+                )
+                .map_err(|e| AppError::storage("Failed to clear active flag", e))?;
+            }
+            conn.execute(
+                "INSERT INTO installed_versions (tool_id, version, install_path, executable_path, source, is_active, installed_at, size_bytes, sha256)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                 ON CONFLICT(tool_id, version, install_path) DO UPDATE SET
+                   executable_path = excluded.executable_path,
+                   source = excluded.source,
+                   is_active = excluded.is_active,
+                   installed_at = excluded.installed_at,
+                   size_bytes = excluded.size_bytes,
+                   sha256 = excluded.sha256",
+                params![
+                    inst.tool_id,
+                    inst.version,
+                    inst.install_path,
+                    inst.executable_path,
+                    inst.source.as_str(),
+                    i64::from(inst.is_active),
+                    inst.installed_at,
+                    size_i64,
+                    inst.sha256
+                ],
+            )
+            .map_err(|e| AppError::storage("Failed to upsert installed version", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn set_active_installed_version(&self, tool_id: &str, version: &str) -> AppResult<()> {
+        self.with_conn(|conn| {
+            conn.execute(
+                "UPDATE installed_versions SET is_active = CASE WHEN version = ?2 THEN 1 ELSE 0 END WHERE tool_id = ?1",
+                params![tool_id, version],
+            )
+            .map_err(|e| AppError::storage("Failed to switch active version", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn delete_installed_version(&self, tool_id: &str, version: &str) -> AppResult<()> {
+        self.with_conn(|conn| {
+            conn.execute(
+                "DELETE FROM installed_versions WHERE tool_id = ?1 AND version = ?2",
+                params![tool_id, version],
+            )
+            .map_err(|e| AppError::storage("Failed to delete installed version", e))?;
+            Ok(())
+        })
+    }
 }
 
 #[cfg(test)]
@@ -198,11 +434,11 @@ mod tests {
         let db_path = dir.path().join("tc.sqlite");
 
         let s1 = Storage::open(&db_path)?;
-        assert_eq!(s1.schema_version()?, 1);
+        assert_eq!(s1.schema_version()?, 2);
         s1.save_settings_json(r#"{"theme":"dark"}"#)?;
 
         let s2 = Storage::open(&db_path)?;
-        assert_eq!(s2.schema_version()?, 1);
+        assert_eq!(s2.schema_version()?, 2);
         assert_eq!(
             s2.get_settings_json()?.as_deref(),
             Some(r#"{"theme":"dark"}"#)
@@ -233,6 +469,38 @@ mod tests {
         assert_eq!(events[0].kind, "settings_saved");
         assert_eq!(events[0].level, ActivityLevel::Success);
         assert_eq!(events[1].kind, "app_started");
+        Ok(())
+    }
+
+    #[test]
+    fn roundtrips_tool_preferences_and_installed_versions() -> AppResult<()> {
+        let storage = Storage::open_in_memory()?;
+        let mut pref = storage.get_tool_preference("editlicious")?;
+        assert!(!pref.pinned);
+
+        pref.pinned = true;
+        pref.channel = ReleaseChannel::Prerelease;
+        storage.upsert_tool_preference(&pref)?;
+
+        let loaded = storage.get_tool_preference("editlicious")?;
+        assert!(loaded.pinned);
+        assert_eq!(loaded.channel, ReleaseChannel::Prerelease);
+
+        storage.upsert_installed_version(&InstalledVersion {
+            tool_id: "editlicious".to_string(),
+            version: "1.3.0".to_string(),
+            install_path: "/tmp/editlicious.app".to_string(),
+            executable_path: "/tmp/editlicious.app/Contents/MacOS/editlicious".to_string(),
+            source: InstallSource::Managed,
+            is_active: true,
+            installed_at: "2026-12-07T12:00:00Z".to_string(),
+            size_bytes: 12_345,
+            sha256: Some("abc".to_string()),
+        })?;
+
+        let versions = storage.list_installed_versions("editlicious")?;
+        assert_eq!(versions.len(), 1);
+        assert_eq!(versions[0].version, "1.3.0");
         Ok(())
     }
 }

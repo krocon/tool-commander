@@ -193,6 +193,9 @@ fn handle_tray_menu_event(app: &AppHandle, id: &str) {
         }
         other if other.starts_with("tray_launch:") => {
             if let Some(tool_id) = other.strip_prefix("tray_launch:") {
+                if let Some(state) = app.try_state::<AppState>() {
+                    let _ = crate::commands::tools::launch_tool_internal(&state, tool_id, None);
+                }
                 let _ = app.emit("tray://launch-tool", tool_id.to_string());
             }
         }

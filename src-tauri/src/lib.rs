@@ -143,6 +143,13 @@ pub fn run() {
             commands::window::autostart_status,
             commands::window::autostart_set,
             commands::window::shortcut_set,
+            commands::tools::tools_list,
+            commands::tools::tools_rescan,
+            commands::tools::tool_launch,
+            commands::tools::tool_toggle_pin,
+            commands::tools::tool_reveal_location,
+            commands::tools::tool_open_repo,
+            commands::tools::open_external_url,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {
