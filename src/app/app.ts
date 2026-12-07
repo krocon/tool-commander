@@ -11,6 +11,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 
 import { ActionService } from './core/actions/action.service';
 import { BackendApi } from './core/api/backend-api';
+import { I18nService } from './core/i18n/i18n.service';
 import { WindowMode } from './core/models/app.models';
 import { SelfUpdateInfo } from './core/models/diagnostics.models';
 import { SettingsStore } from './core/settings/settings.store';
@@ -33,18 +34,18 @@ import { IconComponent } from './shared/icon.component';
           <span class="brand-name">Tool Commander</span>
         </div>
 
-        <nav class="tabs" aria-label="Hauptbereiche">
+        <nav class="tabs" [attr.aria-label]="i18n.t('nav.mainAria')">
           <a routerLink="/tools" routerLinkActive="active" class="tab-link">
             <app-icon name="wrench" [size]="14" />
-            <span>Tools</span>
+            <span>{{ i18n.t('nav.tools') }}</span>
           </a>
           <a routerLink="/projects" routerLinkActive="active" class="tab-link">
             <app-icon name="folder-git" [size]="14" />
-            <span>Projekte</span>
+            <span>{{ i18n.t('nav.projects') }}</span>
           </a>
           <a routerLink="/activity" routerLinkActive="active" class="tab-link">
             <app-icon name="activity" [size]="14" />
-            <span>Aktivität</span>
+            <span>{{ i18n.t('nav.activity') }}</span>
           </a>
         </nav>
 
@@ -56,7 +57,7 @@ import { IconComponent } from './shared/icon.component';
               [class.active]="popoverPinned()"
               [attr.aria-pressed]="popoverPinned()"
               [attr.aria-label]="
-                popoverPinned() ? 'Popover lösen' : 'Popover im Vordergrund anheften'
+                popoverPinned() ? i18n.t('shell.unpinPopover') : i18n.t('shell.pinPopover')
               "
               (click)="togglePopoverPin()"
             >
@@ -69,7 +70,7 @@ import { IconComponent } from './shared/icon.component';
             class="icon-btn"
             [attr.aria-pressed]="isWindowMode()"
             [attr.aria-label]="
-              isWindowMode() ? 'In Popover-Modus wechseln' : 'In Vollfenster-Modus wechseln'
+              isWindowMode() ? i18n.t('shell.switchToPopover') : i18n.t('shell.switchToWindow')
             "
             (click)="toggleWindowMode()"
           >
@@ -80,7 +81,9 @@ import { IconComponent } from './shared/icon.component';
             type="button"
             class="icon-btn"
             [attr.aria-label]="
-              theme.resolved() === 'dark' ? 'Helles Farbschema wählen' : 'Dunkles Farbschema wählen'
+              theme.resolved() === 'dark'
+                ? i18n.t('shell.switchToLight')
+                : i18n.t('shell.switchToDark')
             "
             (click)="theme.cycleTheme()"
           >
@@ -91,7 +94,7 @@ import { IconComponent } from './shared/icon.component';
             routerLink="/settings"
             routerLinkActive="active"
             class="icon-btn"
-            aria-label="Einstellungen öffnen"
+            [attr.aria-label]="i18n.t('nav.openSettings')"
           >
             <app-icon name="settings" [size]="15" />
           </a>
@@ -100,21 +103,23 @@ import { IconComponent } from './shared/icon.component';
 
       @if (showSelfUpdateBanner() && selfUpdate(); as su) {
         <div class="self-update-bar" role="status">
-          <span>Tool Commander v{{ su.latestVersion }} verfügbar</span>
+          <span>{{
+            i18n.t('shell.selfUpdateAvailable', { version: su.latestVersion ?? '' })
+          }}</span>
           <div class="self-update-actions">
             @if (su.assetDownloadUrl) {
               <button type="button" class="su-btn primary" (click)="downloadSelfUpdate()">
-                Herunterladen
+                {{ i18n.t('shell.download') }}
               </button>
             } @else if (su.releaseUrl) {
               <button type="button" class="su-btn primary" (click)="openSelfRelease(su.releaseUrl)">
-                Was ist neu
+                {{ i18n.t('shell.whatsNew') }}
               </button>
             }
             <button
               type="button"
               class="su-btn"
-              aria-label="Update-Hinweis ausblenden"
+              [attr.aria-label]="i18n.t('shell.dismissUpdate')"
               (click)="dismissSelfUpdate(su.latestVersion!)"
             >
               ×
@@ -259,6 +264,7 @@ import { IconComponent } from './shared/icon.component';
 export class App implements OnInit {
   readonly settingsStore = inject(SettingsStore);
   readonly theme = inject(ThemeService);
+  readonly i18n = inject(I18nService);
   private readonly downloadsStore = inject(DownloadsStore);
   private readonly api = inject(BackendApi);
   private readonly actions = inject(ActionService);

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { I18nService, LANGUAGE_OPTIONS, LanguageSetting } from '../../core/i18n/i18n.service';
 import { ThemeMode, WindowMode } from '../../core/models/app.models';
 import { ShellScriptsStatus } from '../../core/models/developer.models';
 import { TokenStatus } from '../../core/models/release.models';
@@ -17,7 +18,7 @@ import { StorageSettingsComponent } from './storage-settings.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="settings-page" aria-labelledby="settings-heading">
-      <h1 id="settings-heading">Einstellungen</h1>
+      <h1 id="settings-heading">{{ i18n.t('settings.title') }}</h1>
 
       @if (store.error(); as err) {
         <div class="alert" role="alert">{{ err }}</div>
@@ -28,35 +29,50 @@ import { StorageSettingsComponent } from './storage-settings.component';
       }
 
       <div class="card">
-        <h2>System & Fenster</h2>
+        <h2>{{ i18n.t('settings.systemWindow') }}</h2>
 
         <div class="row">
-          <label for="theme-select">Farbschema</label>
+          <label for="language-select">{{ i18n.t('settings.language') }}</label>
+          <select
+            id="language-select"
+            [value]="i18n.languageSetting()"
+            (change)="onLanguageChange($event)"
+          >
+            @for (lang of languageOptions; track lang.code) {
+              <option [value]="lang.code">
+                {{ lang.code === 'system' ? i18n.t('settings.languageSystem') : lang.nativeLabel }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="row">
+          <label for="theme-select">{{ i18n.t('settings.theme') }}</label>
           <select
             id="theme-select"
             [value]="store.settings().theme"
             (change)="onThemeChange($event)"
           >
-            <option value="system">System</option>
-            <option value="dark">Dunkel</option>
-            <option value="light">Hell</option>
+            <option value="system">{{ i18n.t('settings.themeSystem') }}</option>
+            <option value="dark">{{ i18n.t('settings.themeDark') }}</option>
+            <option value="light">{{ i18n.t('settings.themeLight') }}</option>
           </select>
         </div>
 
         <div class="row">
-          <label for="window-mode-select">Fenster-Modus</label>
+          <label for="window-mode-select">{{ i18n.t('settings.windowMode') }}</label>
           <select
             id="window-mode-select"
             [value]="store.settings().windowMode"
             (change)="onWindowModeChange($event)"
           >
-            <option value="popover">Menüleisten-Popover</option>
-            <option value="window">Vollfenster</option>
+            <option value="popover">{{ i18n.t('settings.modePopover') }}</option>
+            <option value="window">{{ i18n.t('settings.modeWindow') }}</option>
           </select>
         </div>
 
         <div class="row">
-          <label for="blur-hide-toggle">Popover bei Fokusverlust ausblenden</label>
+          <label for="blur-hide-toggle">{{ i18n.t('settings.hideOnBlur') }}</label>
           <input
             id="blur-hide-toggle"
             type="checkbox"
@@ -66,7 +82,7 @@ import { StorageSettingsComponent } from './storage-settings.component';
         </div>
 
         <div class="row">
-          <label for="autostart-toggle">Beim Systemstart automatisch starten</label>
+          <label for="autostart-toggle">{{ i18n.t('settings.autostart') }}</label>
           <input
             id="autostart-toggle"
             type="checkbox"
@@ -76,7 +92,7 @@ import { StorageSettingsComponent } from './storage-settings.component';
         </div>
 
         <div class="row-stack">
-          <label for="global-shortcut-input">Globales Tastenkürzel (z. B. CmdOrCtrl+Shift+T)</label>
+          <label for="global-shortcut-input">{{ i18n.t('settings.globalShortcut') }}</label>
           <div class="shortcut-controls">
             <input
               id="global-shortcut-input"
@@ -86,8 +102,12 @@ import { StorageSettingsComponent } from './storage-settings.component';
               placeholder="CmdOrCtrl+Shift+T"
               (input)="onShortcutInput($event)"
             />
-            <button type="button" class="btn-secondary" (click)="saveShortcut()">Übernehmen</button>
-            <button type="button" class="btn-ghost" (click)="clearShortcut()">Löschen</button>
+            <button type="button" class="btn-secondary" (click)="saveShortcut()">
+              {{ i18n.t('settings.apply') }}
+            </button>
+            <button type="button" class="btn-ghost" (click)="clearShortcut()">
+              {{ i18n.t('settings.clear') }}
+            </button>
           </div>
           @if (shortcutError(); as scErr) {
             <p class="field-error" role="alert">{{ scErr }}</p>
@@ -96,10 +116,10 @@ import { StorageSettingsComponent } from './storage-settings.component';
       </div>
 
       <div class="card">
-        <h2>Katalog & Updates</h2>
+        <h2>{{ i18n.t('settings.catalogUpdates') }}</h2>
 
         <div class="row">
-          <label for="auto-check-toggle">Automatisch nach Updates suchen</label>
+          <label for="auto-check-toggle">{{ i18n.t('settings.autoCheckUpdates') }}</label>
           <input
             id="auto-check-toggle"
             type="checkbox"
@@ -109,9 +129,7 @@ import { StorageSettingsComponent } from './storage-settings.component';
         </div>
 
         <div class="row">
-          <label for="auto-update-toggle"
-            >Hintergrund-Auto-Updates erlauben (nur wenn App nicht läuft)</label
-          >
+          <label for="auto-update-toggle">{{ i18n.t('settings.autoUpdateBg') }}</label>
           <input
             id="auto-update-toggle"
             type="checkbox"
@@ -121,7 +139,7 @@ import { StorageSettingsComponent } from './storage-settings.component';
         </div>
 
         <div class="row">
-          <label for="notifications-toggle">System-Benachrichtigungen anzeigen</label>
+          <label for="notifications-toggle">{{ i18n.t('settings.notifications') }}</label>
           <input
             id="notifications-toggle"
             type="checkbox"
@@ -132,26 +150,26 @@ import { StorageSettingsComponent } from './storage-settings.component';
 
         <div class="shortcut-controls">
           <button type="button" class="btn-ghost" (click)="sendTestNotification()">
-            Test-Benachrichtigung senden
+            {{ i18n.t('settings.testNotification') }}
           </button>
         </div>
 
         <div class="row">
-          <label for="interval-select">Prüfintervall</label>
+          <label for="interval-select">{{ i18n.t('settings.checkInterval') }}</label>
           <select
             id="interval-select"
             [value]="store.settings().updateCheckIntervalMinutes"
             (change)="onIntervalChange($event)"
           >
-            <option value="30">Alle 30 Minuten</option>
-            <option value="60">Stündlich</option>
-            <option value="240">Alle 4 Stunden</option>
-            <option value="1440">Täglich</option>
+            <option value="30">{{ i18n.t('settings.interval30m') }}</option>
+            <option value="60">{{ i18n.t('settings.interval1h') }}</option>
+            <option value="240">{{ i18n.t('settings.interval4h') }}</option>
+            <option value="1440">{{ i18n.t('settings.interval24h') }}</option>
           </select>
         </div>
 
         <div class="row">
-          <label for="companion-toggle">Dev-Commander-Begleit-Apps anzeigen</label>
+          <label for="companion-toggle">{{ i18n.t('settings.showCompanions') }}</label>
           <input
             id="companion-toggle"
             type="checkbox"
@@ -161,38 +179,35 @@ import { StorageSettingsComponent } from './storage-settings.component';
         </div>
 
         <div class="row">
-          <label for="keep-versions-select">Vorversionen für Rollback behalten</label>
+          <label for="keep-versions-select">{{ i18n.t('settings.keepVersions') }}</label>
           <select
             id="keep-versions-select"
             [value]="store.settings().keepPreviousVersions"
             (change)="onKeepVersionsChange($event)"
           >
-            <option value="0">Keine</option>
-            <option value="1">1 Version</option>
-            <option value="2">2 Versionen</option>
-            <option value="3">3 Versionen</option>
-            <option value="5">5 Versionen</option>
+            <option value="0">{{ i18n.t('settings.keepNone') }}</option>
+            <option value="1">{{ i18n.t('toolSettings.oneVersion') }}</option>
+            <option value="2">{{ i18n.t('toolSettings.nVersions', { count: 2 }) }}</option>
+            <option value="3">{{ i18n.t('toolSettings.nVersions', { count: 3 }) }}</option>
+            <option value="5">{{ i18n.t('toolSettings.nVersions', { count: 5 }) }}</option>
           </select>
         </div>
       </div>
 
       <div class="card">
-        <h2>GitHub & API-Rate-Limit</h2>
-        <p class="hint">
-          Für öffentliche Repos optional – ein Personal Access Token (gespeichert im
-          OS-Schlüsselbund) erhöht das Limit von 60 auf 5.000 Anfragen/Stunde.
-        </p>
+        <h2>{{ i18n.t('settings.githubRateLimit') }}</h2>
+        <p class="hint">{{ i18n.t('settings.githubHint') }}</p>
 
         @if (tokenStatus(); as ts) {
           <div class="row">
-            <span>Token-Status</span>
+            <span>{{ i18n.t('settings.tokenStatus') }}</span>
             <strong>{{
-              ts.configured ? 'Im Schlüsselbund hinterlegt' : 'Nicht konfiguriert'
+              ts.configured ? i18n.t('settings.tokenConfigured') : i18n.t('settings.tokenMissing')
             }}</strong>
           </div>
           @if (ts.rateLimit; as rl) {
             <div class="row">
-              <span>API-Kontingent</span>
+              <span>{{ i18n.t('settings.apiQuota') }}</span>
               <span class="mono">{{ rl.remaining }} / {{ rl.limitTotal }}</span>
             </div>
           }
@@ -208,18 +223,22 @@ import { StorageSettingsComponent } from './storage-settings.component';
             [value]="tokenDraft()"
             (input)="onTokenInput($event)"
           />
-          <button type="button" class="btn-secondary" (click)="saveGithubToken()">Speichern</button>
+          <button type="button" class="btn-secondary" (click)="saveGithubToken()">
+            {{ i18n.t('toolSettings.save') }}
+          </button>
           @if (tokenStatus()?.configured) {
-            <button type="button" class="btn-ghost" (click)="clearGithubToken()">Entfernen</button>
+            <button type="button" class="btn-ghost" (click)="clearGithubToken()">
+              {{ i18n.t('tools.remove') }}
+            </button>
           }
         </div>
       </div>
 
       <div class="card">
-        <h2>Shell-Scripts & CLI</h2>
+        <h2>{{ i18n.t('settings.shellScripts') }}</h2>
         @if (shellStatus(); as ss) {
           <div class="row">
-            <label for="shell-scripts-toggle">Shell-Scripts automatisch generieren</label>
+            <label for="shell-scripts-toggle">{{ i18n.t('settings.shellAutoGen') }}</label>
             <input
               id="shell-scripts-toggle"
               type="checkbox"
@@ -228,32 +247,38 @@ import { StorageSettingsComponent } from './storage-settings.component';
             />
           </div>
           <div class="row">
-            <span>Zielordner</span>
+            <span>{{ i18n.t('settings.targetDir') }}</span>
             <span class="mono">{{ ss.dir }}</span>
           </div>
           <div class="row">
-            <span>PATH-Status</span>
-            <strong>{{ ss.inPath ? 'Im PATH enthalten' : 'Noch nicht im PATH' }}</strong>
+            <span>{{ i18n.t('settings.pathStatus') }}</span>
+            <strong>{{
+              ss.inPath ? i18n.t('settings.inPath') : i18n.t('settings.notInPath')
+            }}</strong>
           </div>
           @if (!ss.inPath) {
             <p class="hint mono">{{ ss.shellHint }}</p>
           }
           <div class="shortcut-controls">
-            <button type="button" class="btn-ghost" (click)="pickShellDir()">Ordner wählen</button>
+            <button type="button" class="btn-ghost" (click)="pickShellDir()">
+              {{ i18n.t('settings.pickDir') }}
+            </button>
             <button type="button" class="btn-secondary" (click)="syncShellScripts()">
-              Jetzt synchronisieren
+              {{ i18n.t('settings.syncNow') }}
             </button>
             <button type="button" class="btn-ghost" (click)="installDcCli()">
-              {{ ss.dcCliInstalled ? 'dc CLI aktualisieren' : 'dc CLI installieren' }}
+              {{
+                ss.dcCliInstalled ? i18n.t('settings.updateDcCli') : i18n.t('settings.installDcCli')
+              }}
             </button>
           </div>
         }
       </div>
 
       <div class="card">
-        <h2>Entwickler-Modus (Lokale Repos)</h2>
+        <h2>{{ i18n.t('settings.devMode') }}</h2>
         <div class="row">
-          <label for="dev-mode-toggle">Lokale Dev-Workspaces anzeigen</label>
+          <label for="dev-mode-toggle">{{ i18n.t('settings.showDevWorkspaces') }}</label>
           <input
             id="dev-mode-toggle"
             type="checkbox"
@@ -263,13 +288,13 @@ import { StorageSettingsComponent } from './storage-settings.component';
         </div>
         @if (store.settings().devBaseDir; as baseDir) {
           <div class="row">
-            <span>Repo-Basisordner</span>
+            <span>{{ i18n.t('settings.repoBaseDir') }}</span>
             <span class="mono">{{ baseDir }}</span>
           </div>
         }
         <div class="shortcut-controls">
           <button type="button" class="btn-secondary" (click)="scanDevBaseDir()">
-            Lokale Repos automatisch zuordnen…
+            {{ i18n.t('settings.scanDevRepos') }}
           </button>
         </div>
       </div>
@@ -282,11 +307,11 @@ import { StorageSettingsComponent } from './storage-settings.component';
 
       @if (store.appInfo(); as info) {
         <div class="card meta">
-          <h2>System</h2>
+          <h2>{{ i18n.t('settings.systemInfo') }}</h2>
           <dl>
-            <dt>Version</dt>
+            <dt>{{ i18n.t('settings.version') }}</dt>
             <dd>v{{ info.version }} ({{ info.os }}/{{ info.arch }})</dd>
-            <dt>Datenverzeichnis</dt>
+            <dt>{{ i18n.t('settings.dataDir') }}</dt>
             <dd class="mono">{{ info.appDataDir }}</dd>
           </dl>
         </div>
@@ -417,8 +442,10 @@ import { StorageSettingsComponent } from './storage-settings.component';
 })
 export class SettingsPage implements OnInit {
   readonly store = inject(SettingsStore);
+  readonly i18n = inject(I18nService);
   private readonly api = inject(BackendApi);
 
+  readonly languageOptions = LANGUAGE_OPTIONS;
   readonly autostartEnabled = signal(false);
   readonly shortcutDraft = signal('');
   readonly shortcutError = signal<string | null>(null);
@@ -432,6 +459,11 @@ export class SettingsPage implements OnInit {
     void this.loadAutostart();
     void this.loadTokenStatus();
     void this.loadShellStatus();
+  }
+
+  onLanguageChange(event: Event): void {
+    const language = (event.target as HTMLSelectElement).value as LanguageSetting;
+    void this.i18n.setLanguage(language);
   }
 
   private async loadShellStatus(): Promise<void> {

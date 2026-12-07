@@ -234,7 +234,7 @@ function buildInitialTools(): ToolOverview[] {
     {
       tool: {
         id: 'editlicious',
-        name: 'editlicious',
+        name: 'Editlicious',
         tagline: 'Minimalistischer Texteditor für riesige Dateien',
         description: 'Blitzschneller Text- & Code-Editor für Multi-Gigabyte-Dateien.',
         category: 'files',

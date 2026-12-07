@@ -157,7 +157,7 @@ export function makeSampleTools(): ToolOverview[] {
     {
       tool: {
         id: 'editlicious',
-        name: 'editlicious',
+        name: 'Editlicious',
         tagline: 'Texteditor für riesige Dateien',
         description: 'Minimalistischer Texteditor.',
         category: 'files',

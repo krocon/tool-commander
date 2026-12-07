@@ -39,7 +39,7 @@ Tool Commander bringt einen vorkonfigurierten Katalog aller 8 Commander-/Krocon-
 | **AppIconic**         | [`krocon/app-iconic`](https://github.com/krocon/app-iconic)                           | Design           | Apple-`.icon`-Komposer (inkl. lokalem Dev-Workspace-Modus)                                                       |
 | **Network Commander** | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Netzwerk         | LAN-Scanner, Speedtest & Packet Analyzer                                                                         |
 | **Files and Folders** | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Dateien & Editor | Dual-Pane-Dateimanager (FnF) mit Tastaturfokus                                                                   |
-| **editlicious**       | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Dateien & Editor | Minimalistischer Texteditor für riesige Dateien                                                                  |
+| **Editlicious**       | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Dateien & Editor | Minimalistischer Texteditor für riesige Dateien                                                                  |
 
 ---
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
+import { I18nService } from '../../core/i18n/i18n.service';
 import { ReleaseChannel, ToolOverview, ToolPreference } from '../../core/models/tool.models';
 import { validateEnvEntry } from '../settings/storage-logic';
 import { ToolsStore } from './tools.store';
@@ -10,11 +11,11 @@ import { ToolsStore } from './tools.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <details class="tool-settings">
-      <summary>Tool-Einstellungen & Wartung</summary>
+      <summary>{{ i18n.t('toolSettings.summary') }}</summary>
 
       <div class="ts-body">
         <div class="ts-row">
-          <label [for]="'ch-' + overview().tool.id">Release-Channel</label>
+          <label [for]="'ch-' + overview().tool.id">{{ i18n.t('toolSettings.channel') }}</label>
           <select
             [id]="'ch-' + overview().tool.id"
             [value]="overview().preference.channel"
@@ -26,7 +27,7 @@ import { ToolsStore } from './tools.store';
         </div>
 
         <div class="ts-row">
-          <label [for]="'au-' + overview().tool.id">Auto-Update aktivieren</label>
+          <label [for]="'au-' + overview().tool.id">{{ i18n.t('toolSettings.autoUpdate') }}</label>
           <input
             [id]="'au-' + overview().tool.id"
             type="checkbox"
@@ -36,23 +37,25 @@ import { ToolsStore } from './tools.store';
         </div>
 
         <div class="ts-row">
-          <label [for]="'kv-' + overview().tool.id">Rollback-Tiefe</label>
+          <label [for]="'kv-' + overview().tool.id">{{
+            i18n.t('toolSettings.rollbackDepth')
+          }}</label>
           <select
             [id]="'kv-' + overview().tool.id"
             [value]="keepValue()"
             (change)="onKeepChange($event)"
           >
-            <option value="default">Globaler Standard</option>
-            <option value="0">0 (keine)</option>
-            <option value="1">1 Version</option>
-            <option value="2">2 Versionen</option>
-            <option value="3">3 Versionen</option>
-            <option value="5">5 Versionen</option>
+            <option value="default">{{ i18n.t('toolSettings.globalDefault') }}</option>
+            <option value="0">{{ i18n.t('toolSettings.none') }}</option>
+            <option value="1">{{ i18n.t('toolSettings.oneVersion') }}</option>
+            <option value="2">{{ i18n.t('toolSettings.nVersions', { count: 2 }) }}</option>
+            <option value="3">{{ i18n.t('toolSettings.nVersions', { count: 3 }) }}</option>
+            <option value="5">{{ i18n.t('toolSettings.nVersions', { count: 5 }) }}</option>
           </select>
         </div>
 
         <div class="ts-stack">
-          <label [for]="'alias-' + overview().tool.id">Shell-Script-Alias</label>
+          <label [for]="'alias-' + overview().tool.id">{{ i18n.t('toolSettings.cliAlias') }}</label>
           <div class="ts-inline">
             <input
               [id]="'alias-' + overview().tool.id"
@@ -62,22 +65,26 @@ import { ToolsStore } from './tools.store';
               [placeholder]="overview().tool.defaultCliAlias"
               (input)="onAliasInput($event)"
             />
-            <button type="button" class="ts-btn" (click)="saveAlias()">Speichern</button>
+            <button type="button" class="ts-btn" (click)="saveAlias()">
+              {{ i18n.t('toolSettings.save') }}
+            </button>
           </div>
         </div>
 
         <div class="ts-stack">
-          <label [for]="'arg-' + overview().tool.id">Zusätzliche Start-Argumente</label>
+          <label [for]="'arg-' + overview().tool.id">{{ i18n.t('toolSettings.customArgs') }}</label>
           <div class="ts-inline">
             <input
               [id]="'arg-' + overview().tool.id"
               type="text"
               class="ts-input"
-              placeholder="z. B. --new-window"
+              [placeholder]="i18n.t('toolSettings.argPlaceholder')"
               [value]="argDraft()"
               (input)="onArgInput($event)"
             />
-            <button type="button" class="ts-btn" (click)="addArg()">Hinzufügen</button>
+            <button type="button" class="ts-btn" (click)="addArg()">
+              {{ i18n.t('toolSettings.add') }}
+            </button>
           </div>
           @if (overview().preference.customArgs.length > 0) {
             <ul class="chip-list">
@@ -87,7 +94,7 @@ import { ToolsStore } from './tools.store';
                   <button
                     type="button"
                     class="chip-rm"
-                    [attr.aria-label]="'Argument ' + arg + ' entfernen'"
+                    [attr.aria-label]="arg"
                     (click)="removeArg($index)"
                   >
                     ×
@@ -99,12 +106,12 @@ import { ToolsStore } from './tools.store';
         </div>
 
         <div class="ts-stack">
-          <span class="ts-label">Umgebungsvariablen</span>
+          <span class="ts-label">{{ i18n.t('toolSettings.envVars') }}</span>
           <div class="ts-inline">
             <input
               type="text"
               class="ts-input"
-              aria-label="Variablenname"
+              [attr.aria-label]="i18n.t('toolSettings.envKeyAria')"
               placeholder="KEY"
               [value]="envKeyDraft()"
               (input)="onEnvKeyInput($event)"
@@ -112,7 +119,7 @@ import { ToolsStore } from './tools.store';
             <input
               type="text"
               class="ts-input"
-              aria-label="Variablenwert"
+              [attr.aria-label]="i18n.t('toolSettings.envValAria')"
               placeholder="VALUE"
               [value]="envValDraft()"
               (input)="onEnvValInput($event)"
@@ -130,7 +137,7 @@ import { ToolsStore } from './tools.store';
                   <button
                     type="button"
                     class="chip-rm"
-                    [attr.aria-label]="'Variable ' + pair[0] + ' entfernen'"
+                    [attr.aria-label]="pair[0]"
                     (click)="removeEnv(pair[0])"
                   >
                     ×
@@ -143,14 +150,14 @@ import { ToolsStore } from './tools.store';
 
         <div class="ts-actions">
           <button type="button" class="ts-btn" (click)="store.openAppDataDir(overview().tool.id)">
-            App-Datenordner öffnen
+            {{ i18n.t('toolSettings.openAppData') }}
           </button>
           <button
             type="button"
             class="ts-btn"
             (click)="store.pruneInactiveForTool(overview().tool.id)"
           >
-            Alte Versionen bereinigen
+            {{ i18n.t('toolSettings.pruneOld') }}
           </button>
           @if (overview().tool.isCustom) {
             <button
@@ -158,7 +165,7 @@ import { ToolsStore } from './tools.store';
               class="ts-btn danger"
               (click)="store.deleteCustomTool(overview().tool.id)"
             >
-              Custom-App löschen
+              {{ i18n.t('toolSettings.deleteCustom') }}
             </button>
           }
         </div>
@@ -273,6 +280,7 @@ import { ToolsStore } from './tools.store';
 export class ToolSettingsPanelComponent {
   readonly overview = input.required<ToolOverview>();
   protected readonly store = inject(ToolsStore);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly argDraft = signal('');
   protected readonly envKeyDraft = signal('');

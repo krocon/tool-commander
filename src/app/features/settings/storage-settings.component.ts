@@ -9,6 +9,7 @@ import {
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { StorageBreakdown } from '../../core/models/storage.models';
 import { formatBytes } from '../activity/downloads-logic';
 import { computeStorageShares } from './storage-logic';
@@ -20,9 +21,9 @@ import { computeStorageShares } from './storage-logic';
   template: `
     <div class="card">
       <div class="head-row">
-        <h2>Speicher & Cache-Manager</h2>
+        <h2>{{ i18n.t('storage.title') }}</h2>
         <button type="button" class="btn-ghost" [disabled]="loading()" (click)="refresh()">
-          {{ loading() ? 'Analysiere…' : 'Neu berechnen' }}
+          {{ loading() ? i18n.t('storage.analyzing') : i18n.t('storage.recalculate') }}
         </button>
       </div>
 
@@ -36,25 +37,27 @@ import { computeStorageShares } from './storage-logic';
       @if (breakdown(); as b) {
         <div class="summary-grid">
           <div class="stat">
-            <span class="stat-label">Aktive Apps</span>
+            <span class="stat-label">{{ i18n.t('storage.activeApps') }}</span>
             <strong>{{ fmtBytes(b.activeAppsBytes) }}</strong>
           </div>
           <div class="stat">
-            <span class="stat-label">Rollback-Versionen</span>
+            <span class="stat-label">{{ i18n.t('storage.rollbackVersions') }}</span>
             <strong>{{ fmtBytes(b.inactiveVersionsBytes) }}</strong>
           </div>
           <div class="stat">
-            <span class="stat-label">Download-Cache ({{ b.downloadCacheFileCount }})</span>
+            <span class="stat-label"
+              >{{ i18n.t('storage.downloadCache') }} ({{ b.downloadCacheFileCount }})</span
+            >
             <strong>{{ fmtBytes(b.downloadCacheBytes) }}</strong>
           </div>
           <div class="stat">
-            <span class="stat-label">Verwaltet gesamt</span>
+            <span class="stat-label">{{ i18n.t('storage.totalManaged') }}</span>
             <strong>{{ fmtBytes(b.totalManagedBytes) }}</strong>
           </div>
         </div>
 
         @if (b.totalManagedBytes > 0) {
-          <div class="bar" role="img" aria-label="Speicheraufteilung">
+          <div class="bar" role="img" [attr.aria-label]="i18n.t('storage.title')">
             <span class="seg active" [style.width.%]="shares().activePercent"></span>
             <span class="seg inactive" [style.width.%]="shares().inactivePercent"></span>
             <span class="seg cache" [style.width.%]="shares().cachePercent"></span>
@@ -68,7 +71,7 @@ import { computeStorageShares } from './storage-logic';
             [disabled]="b.downloadCacheBytes === 0"
             (click)="clearCache()"
           >
-            Download-Cache leeren
+            {{ i18n.t('storage.clearCache') }}
           </button>
           <button
             type="button"
@@ -76,7 +79,7 @@ import { computeStorageShares } from './storage-logic';
             [disabled]="b.inactiveVersionsBytes === 0"
             (click)="pruneAll()"
           >
-            Alle alten Rollback-Versionen entfernen
+            {{ i18n.t('storage.pruneAll') }}
           </button>
         </div>
 
@@ -87,16 +90,16 @@ import { computeStorageShares } from './storage-logic';
                 <div>
                   <strong>{{ item.toolName }}</strong>
                   <span class="sub">
-                    Aktiv {{ fmtBytes(item.activeBytes) }} · Alt
+                    {{ i18n.t('tools.active') }} {{ fmtBytes(item.activeBytes) }} ·
                     {{ fmtBytes(item.inactiveBytes) }} ({{ item.inactiveVersionCount }})
                     @if (item.appDataBytes > 0) {
-                      · App-Daten {{ fmtBytes(item.appDataBytes) }}
+                      · {{ fmtBytes(item.appDataBytes) }}
                     }
                   </span>
                 </div>
                 @if (item.inactiveVersionCount > 0) {
                   <button type="button" class="btn-link" (click)="pruneTool(item.toolId)">
-                    Bereinigen
+                    {{ i18n.t('storage.clean') }}
                   </button>
                 }
               </li>
@@ -226,6 +229,7 @@ import { computeStorageShares } from './storage-logic';
 })
 export class StorageSettingsComponent implements OnInit {
   private readonly api = inject(BackendApi);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly loading = signal(false);
   protected readonly breakdown = signal<StorageBreakdown | null>(null);

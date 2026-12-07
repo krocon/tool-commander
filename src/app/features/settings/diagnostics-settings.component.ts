@@ -9,6 +9,7 @@ import {
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   ConfigImportDialogSelection,
   ConfigImportMode,
@@ -26,9 +27,9 @@ import { buildDiagnosticRows } from './diagnostics-logic';
   template: `
     <div class="card">
       <div class="head-row">
-        <h2>Über Tool Commander & System-Diagnose</h2>
+        <h2>{{ i18n.t('diag.title') }}</h2>
         <button type="button" class="btn-ghost" [disabled]="checking()" (click)="checkSelfUpdate()">
-          {{ checking() ? 'Prüfe…' : 'Nach Update suchen' }}
+          {{ checking() ? i18n.t('tools.checking') : i18n.t('diag.checkUpdate') }}
         </button>
       </div>
 
@@ -43,23 +44,25 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         <div class="update-box">
           @if (su.updateAvailable && su.latestVersion) {
             <div>
-              <strong>Tool Commander v{{ su.latestVersion }} verfügbar</strong>
-              <span class="sub">Aktuell: v{{ su.currentVersion }}</span>
+              <strong>{{
+                i18n.t('shell.selfUpdateAvailable', { version: su.latestVersion })
+              }}</strong>
+              <span class="sub">v{{ su.currentVersion }}</span>
             </div>
             <div class="actions">
               @if (su.assetDownloadUrl) {
                 <button type="button" class="btn-secondary" (click)="downloadSelfUpdate()">
-                  Herunterladen
+                  {{ i18n.t('shell.download') }}
                 </button>
               }
               @if (su.releaseUrl) {
                 <button type="button" class="btn-ghost" (click)="openUrl(su.releaseUrl)">
-                  Release öffnen
+                  {{ i18n.t('diag.openRelease') }}
                 </button>
               }
             </div>
           } @else {
-            <span>Tool Commander v{{ su.currentVersion }} ist auf dem neuesten Stand.</span>
+            <span>{{ i18n.t('diag.upToDate', { version: su.currentVersion }) }}</span>
           }
         </div>
       }
@@ -79,7 +82,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
       }
 
       <div class="row">
-        <label for="anon-home-toggle">Benutzername im Pfad anonymisieren</label>
+        <label for="anon-home-toggle">{{ i18n.t('diag.anonymizeHome') }}</label>
         <input
           id="anon-home-toggle"
           type="checkbox"
@@ -90,51 +93,50 @@ import { buildDiagnosticRows } from './diagnostics-logic';
 
       <div class="actions">
         <button type="button" class="btn-ghost" (click)="copyDiagnostics()">
-          Diagnosebericht kopieren
+          {{ i18n.t('diag.copyReport') }}
         </button>
         <button type="button" class="btn-ghost" (click)="openLogsDir()">
-          Daten-/Log-Ordner öffnen
+          {{ i18n.t('diag.openLogs') }}
         </button>
         <button
           type="button"
           class="btn-ghost"
           (click)="openUrl('https://github.com/krocon/tool-commander')"
         >
-          GitHub (MIT-Lizenz)
+          GitHub (MIT)
         </button>
       </div>
 
       <hr class="sep" />
 
-      <h3>Konfigurations-Backup (ohne Geheimnisse)</h3>
+      <h3>{{ i18n.t('diag.backupTitle') }}</h3>
       <div class="actions">
         <button type="button" class="btn-ghost" (click)="exportConfig()">
-          Konfiguration exportieren…
+          {{ i18n.t('diag.exportConfig') }}
         </button>
         <button type="button" class="btn-ghost" (click)="previewImport()">
-          Konfiguration importieren…
+          {{ i18n.t('diag.importConfig') }}
         </button>
       </div>
 
       @if (importSelection(); as sel) {
-        <div class="import-preview" role="region" aria-label="Backup-Vorschau">
+        <div class="import-preview" role="region" aria-label="Backup">
           <p class="preview-title">
             Backup v{{ sel.preview.appVersion }} (Schema v{{ sel.preview.schemaVersion }})
           </p>
           <p class="sub">
-            {{ sel.preview.toolPreferenceCount }} Tool-Einstellungen ·
-            {{ sel.preview.customToolCount }} Custom-Apps ·
-            {{ sel.preview.projectRootCount }} Projekt-Ordner
+            {{ sel.preview.toolPreferenceCount }} · {{ sel.preview.customToolCount }} ·
+            {{ sel.preview.projectRootCount }}
           </p>
           <div class="actions">
             <button type="button" class="btn-secondary" (click)="applyImport('merge')">
-              Zusammenführen
+              {{ i18n.t('diag.merge') }}
             </button>
             <button type="button" class="btn-ghost danger" (click)="applyImport('replace')">
-              Bestehende ersetzen
+              {{ i18n.t('diag.replace') }}
             </button>
             <button type="button" class="btn-ghost" (click)="importSelection.set(null)">
-              Abbrechen
+              {{ i18n.t('common.cancel') }}
             </button>
           </div>
         </div>
@@ -281,6 +283,7 @@ export class DiagnosticsSettingsComponent implements OnInit {
   private readonly api = inject(BackendApi);
   private readonly settingsStore = inject(SettingsStore);
   private readonly toolsStore = inject(ToolsStore);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly diagnostics = signal<SystemDiagnostics | null>(null);
   protected readonly selfUpdate = signal<SelfUpdateInfo | null>(null);

@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  inject,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+
+import { I18nService } from '../core/i18n/i18n.service';
 
 export interface ConfirmDialogConfig {
   title: string;
@@ -45,7 +48,7 @@ export interface ConfirmDialogResult {
 
           <div class="confirm-actions">
             <button type="button" class="btn-ghost" autofocus (click)="resolve(false)">
-              Abbrechen
+              {{ i18n.t('common.cancel') }}
             </button>
             <button
               type="button"
@@ -118,6 +121,7 @@ export interface ConfirmDialogResult {
   ],
 })
 export class ConfirmDialogComponent {
+  protected readonly i18n = inject(I18nService);
   readonly dialogEl = viewChild<ElementRef<HTMLDialogElement>>('dialogEl');
   readonly config = signal<ConfirmDialogConfig | null>(null);
   readonly checked = signal(false);

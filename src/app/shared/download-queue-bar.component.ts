@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { I18nService } from '../core/i18n/i18n.service';
 import {
   calcProgressPercent,
   formatBytes,
@@ -31,7 +32,7 @@ import { IconComponent } from './icon.component';
             </span>
             <span class="queue-meta">
               @if (current.status === 'verifying') {
-                Prüfe SHA-256…
+                {{ i18n.t('activity.verifyingSha') }}
               } @else {
                 {{ fmtBytes(current.downloadedBytes) }}
                 @if (current.expectedSize > 0) {
@@ -55,7 +56,7 @@ import { IconComponent } from './icon.component';
           <button
             type="button"
             class="icon-btn"
-            aria-label="Download abbrechen"
+            [attr.aria-label]="i18n.t('activity.cancelDownloadAria')"
             (click)="downloads.cancel(current.id)"
           >
             <app-icon name="x" [size]="14" />
@@ -128,6 +129,7 @@ import { IconComponent } from './icon.component';
 })
 export class DownloadQueueBarComponent {
   readonly downloads = inject(DownloadsStore);
+  protected readonly i18n = inject(I18nService);
 
   getPercent = calcProgressPercent;
   fmtBytes = formatBytes;

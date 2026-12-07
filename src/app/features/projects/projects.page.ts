@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { ActionService } from '../../core/actions/action.service';
+import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { IconComponent } from '../../shared/icon.component';
 import { ToolsStore } from '../tools/tools.store';
 import { ProjectFilterMode, shortenHomePath } from './projects-logic';
@@ -21,7 +22,7 @@ import { ProjectsStore } from './projects.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="projects-page" aria-labelledby="projects-heading">
-      <h1 id="projects-heading" class="visually-hidden">Projekte</h1>
+      <h1 id="projects-heading" class="visually-hidden">{{ i18n.t('nav.projects') }}</h1>
 
       <div class="toolbar">
         <div class="search-box">
@@ -30,27 +31,27 @@ import { ProjectsStore } from './projects.store';
             #searchInput
             type="search"
             class="search-input"
-            aria-label="Projekte durchsuchen"
-            placeholder="Projekte & Repos suchen… (⌘K)"
+            [attr.aria-label]="i18n.t('projects.searchAria')"
+            [placeholder]="i18n.t('projects.searchPlaceholder')"
             [value]="store.searchQuery()"
             (input)="onSearch($event)"
           />
         </div>
         <button type="button" class="btn-secondary" (click)="store.addRootViaPicker()">
           <app-icon name="plus" [size]="14" />
-          <span>Ordner</span>
+          <span>{{ i18n.t('projects.addFolder') }}</span>
         </button>
         <button
           type="button"
           class="icon-btn"
-          aria-label="Projekte neu scannen"
+          [attr.aria-label]="i18n.t('projects.rescanAria')"
           (click)="store.load(true)"
         >
           <app-icon name="refresh" [size]="14" />
         </button>
       </div>
 
-      <div class="filter-bar" role="group" aria-label="Projektfilter">
+      <div class="filter-bar" role="group" [attr.aria-label]="i18n.t('projects.filterAria')">
         @for (mode of filterModes; track mode.id) {
           <button
             type="button"
@@ -59,7 +60,7 @@ import { ProjectsStore } from './projects.store';
             [attr.aria-pressed]="store.filterMode() === mode.id"
             (click)="store.filterMode.set(mode.id)"
           >
-            {{ mode.label }}
+            {{ i18n.t(mode.labelKey) }}
           </button>
         }
       </div>
@@ -73,7 +74,7 @@ import { ProjectsStore } from './projects.store';
               <button
                 type="button"
                 class="chip-close"
-                [attr.aria-label]="'Projekt-Ordner ' + root.path + ' entfernen'"
+                [attr.aria-label]="root.path"
                 (click)="store.removeRoot(root.id)"
               >
                 <app-icon name="x" [size]="11" />
@@ -91,16 +92,13 @@ import { ProjectsStore } from './projects.store';
       }
 
       @if (store.loading() && store.entries().length === 0) {
-        <p class="empty-msg">Suche Projekte und Workspaces…</p>
+        <p class="empty-msg">{{ i18n.t('projects.scanning') }}</p>
       } @else if (store.filtered().length === 0) {
         <div class="empty-card">
-          <p>
-            Keine Projekte gefunden. Füge einen Projekt-Ordner (z. B. <code>~/dev.nosync</code>)
-            hinzu.
-          </p>
+          <p>{{ i18n.t('projects.emptyHint') }}</p>
           <button type="button" class="btn-primary" (click)="store.addRootViaPicker()">
             <app-icon name="plus" [size]="14" />
-            <span>Projekt-Ordner hinzufügen</span>
+            <span>{{ i18n.t('projects.addRootBtn') }}</span>
           </button>
         </div>
       } @else {
@@ -130,7 +128,7 @@ import { ProjectsStore } from './projects.store';
               <div class="row-actions">
                 <select
                   class="tool-select"
-                  [attr.aria-label]="'Standard-Tool für ' + entry.name"
+                  [attr.aria-label]="i18n.t('projects.defaultToolFor', { name: entry.name })"
                   [value]="entry.defaultToolId"
                   (change)="onToolSelect(entry.path, $event)"
                 >
@@ -146,7 +144,9 @@ import { ProjectsStore } from './projects.store';
                   [class.pinned]="entry.pinned"
                   [attr.aria-pressed]="entry.pinned"
                   [attr.aria-label]="
-                    entry.pinned ? entry.name + ' lösen' : entry.name + ' anheften'
+                    entry.pinned
+                      ? entry.name + ' ' + i18n.t('tools.unpin')
+                      : entry.name + ' ' + i18n.t('tools.pin')
                   "
                   (click)="store.togglePin(entry)"
                 >
@@ -155,7 +155,7 @@ import { ProjectsStore } from './projects.store';
                 <button
                   type="button"
                   class="icon-btn"
-                  [attr.aria-label]="entry.name + ' im Finder zeigen'"
+                  [attr.aria-label]="i18n.t('projects.revealInFinder', { name: entry.name })"
                   (click)="store.reveal(entry.path)"
                 >
                   <app-icon name="folder-open" [size]="14" />
@@ -406,14 +406,15 @@ import { ProjectsStore } from './projects.store';
 export class ProjectsPage implements OnInit {
   readonly store = inject(ProjectsStore);
   readonly toolsStore = inject(ToolsStore);
+  readonly i18n = inject(I18nService);
   private readonly actions = inject(ActionService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
-  readonly filterModes: readonly { id: ProjectFilterMode; label: string }[] = [
-    { id: 'all', label: 'Alle' },
-    { id: 'pinned', label: 'Angeheftet' },
-    { id: 'git', label: 'Git-Repos' },
+  readonly filterModes: readonly { id: ProjectFilterMode; labelKey: TranslationKey }[] = [
+    { id: 'all', labelKey: 'projects.filterAll' },
+    { id: 'pinned', labelKey: 'projects.filterPinned' },
+    { id: 'git', labelKey: 'projects.filterGit' },
   ];
 
   ngOnInit(): void {

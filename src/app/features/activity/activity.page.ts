@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { ActivityEvent, SchedulerStatus } from '../../core/models/app.models';
 import { IconComponent } from '../../shared/icon.component';
 import { calcProgressPercent, formatBytes, formatSpeed } from './downloads-logic';
@@ -15,13 +16,17 @@ import { DownloadsStore } from './downloads.store';
   template: `
     <section class="activity-page" aria-labelledby="activity-heading">
       <div class="page-head">
-        <h1 id="activity-heading">Aktivitäten</h1>
+        <h1 id="activity-heading">{{ i18n.t('activity.title') }}</h1>
         <div class="head-actions">
-          <button type="button" class="btn-ghost" (click)="exportJson()">Export JSON</button>
-          <button type="button" class="btn-ghost" (click)="pruneOld()">&gt;30d leeren</button>
+          <button type="button" class="btn-ghost" (click)="exportJson()">
+            {{ i18n.t('activity.exportJson') }}
+          </button>
+          <button type="button" class="btn-ghost" (click)="pruneOld()">
+            {{ i18n.t('activity.prune30d') }}
+          </button>
           <button type="button" class="btn-ghost" (click)="reload()">
             <app-icon name="refresh" [size]="14" />
-            <span>Laden</span>
+            <span>{{ i18n.t('activity.reload') }}</span>
           </button>
         </div>
       </div>
@@ -31,10 +36,13 @@ import { DownloadsStore } from './downloads.store';
           <div class="sched-text">
             <app-icon name="clock" [size]="14" />
             <span>
-              Auto-Prüfung:
-              <strong>{{ sched.running ? 'Aktiv' : 'Pausiert' }}</strong>
+              {{ i18n.t('activity.autoCheck') }}
+              <strong>{{
+                sched.running ? i18n.t('activity.active') : i18n.t('activity.paused')
+              }}</strong>
               @if (sched.lastCheckAt) {
-                · Zuletzt: <span class="mono">{{ sched.lastCheckAt }}</span>
+                · {{ i18n.t('activity.lastCheck') }}
+                <span class="mono">{{ sched.lastCheckAt }}</span>
               }
             </span>
           </div>
@@ -44,7 +52,7 @@ import { DownloadsStore } from './downloads.store';
             [disabled]="triggering()"
             (click)="triggerNow()"
           >
-            {{ triggering() ? 'Prüfe…' : 'Jetzt prüfen' }}
+            {{ triggering() ? i18n.t('tools.checking') : i18n.t('activity.checkNow') }}
           </button>
         </div>
       }
@@ -53,12 +61,12 @@ import { DownloadsStore } from './downloads.store';
         <input
           type="search"
           class="search-input"
-          aria-label="Aktivitäten durchsuchen"
-          placeholder="Ereignisse filtern…"
+          [attr.aria-label]="i18n.t('activity.searchAria')"
+          [placeholder]="i18n.t('activity.searchPlaceholder')"
           [value]="searchQuery()"
           (input)="onSearch($event)"
         />
-        <div class="pills" role="group" aria-label="Level-Filter">
+        <div class="pills" role="group" [attr.aria-label]="i18n.t('activity.levelFilterAria')">
           @for (lvl of levels; track lvl.id) {
             <button
               type="button"
@@ -67,7 +75,7 @@ import { DownloadsStore } from './downloads.store';
               [attr.aria-pressed]="levelFilter() === lvl.id"
               (click)="setLevel(lvl.id)"
             >
-              {{ lvl.label }}
+              {{ i18n.t(lvl.labelKey) }}
             </button>
           }
         </div>
@@ -83,9 +91,9 @@ import { DownloadsStore } from './downloads.store';
       @if (downloads.jobs().length > 0) {
         <div class="downloads-box">
           <div class="box-head">
-            <h2>Downloads ({{ downloads.jobs().length }})</h2>
+            <h2>{{ i18n.t('activity.downloads') }} ({{ downloads.jobs().length }})</h2>
             <button type="button" class="btn-ghost" (click)="downloads.clearFinished()">
-              Abgeschlossene leeren
+              {{ i18n.t('activity.clearFinished') }}
             </button>
           </div>
           <ul class="event-list">
@@ -111,11 +119,11 @@ import { DownloadsStore } from './downloads.store';
                       · {{ fmtSpeed(job.speedBytesPerSec) }} ({{ getPercent(job) ?? 0 }} %)
                     }
                     @if (job.verification.state === 'verified') {
-                      · SHA-256 verifiziert
+                      · {{ i18n.t('activity.shaVerified') }}
                     } @else if (job.verification.state === 'unverified') {
-                      · Ungeprüft (keine SHA256SUMS.txt)
+                      · {{ i18n.t('activity.shaUnverified') }}
                     } @else if (job.verification.state === 'mismatch') {
-                      · SHA-256-Fehler!
+                      · {{ i18n.t('activity.shaMismatch') }}
                     }
                     @if (job.error) {
                       · {{ job.error }}
@@ -125,11 +133,11 @@ import { DownloadsStore } from './downloads.store';
                 <div class="dl-actions">
                   @if (job.status === 'downloading' || job.status === 'queued') {
                     <button type="button" class="btn-ghost" (click)="downloads.cancel(job.id)">
-                      Abbrechen
+                      {{ i18n.t('activity.cancel') }}
                     </button>
                   } @else if (job.status === 'failed' || job.status === 'cancelled') {
                     <button type="button" class="btn-ghost" (click)="downloads.retry(job.id)">
-                      Wiederholen
+                      {{ i18n.t('activity.retry') }}
                     </button>
                   }
                 </div>
@@ -140,7 +148,7 @@ import { DownloadsStore } from './downloads.store';
       }
 
       @if (events().length === 0) {
-        <p class="empty">Keine passenden Einträge im Aktivitätsprotokoll.</p>
+        <p class="empty">{{ i18n.t('activity.empty') }}</p>
       } @else {
         <ul class="event-list">
           @for (item of events(); track item.id) {
@@ -330,6 +338,7 @@ import { DownloadsStore } from './downloads.store';
 export class ActivityPage implements OnInit {
   private readonly api = inject(BackendApi);
   readonly downloads = inject(DownloadsStore);
+  readonly i18n = inject(I18nService);
 
   readonly events = signal<ActivityEvent[]>([]);
   readonly scheduler = signal<SchedulerStatus | null>(null);
@@ -339,11 +348,11 @@ export class ActivityPage implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
 
-  readonly levels = [
-    { id: '', label: 'Alle' },
-    { id: 'success', label: 'Erfolg' },
-    { id: 'warning', label: 'Warnung' },
-    { id: 'error', label: 'Fehler' },
+  readonly levels: readonly { id: string; labelKey: TranslationKey }[] = [
+    { id: '', labelKey: 'activity.levelAll' },
+    { id: 'success', labelKey: 'activity.levelSuccess' },
+    { id: 'warning', labelKey: 'activity.levelWarning' },
+    { id: 'error', labelKey: 'activity.levelError' },
   ];
 
   fmtBytes = formatBytes;

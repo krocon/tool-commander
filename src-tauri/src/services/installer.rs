@@ -821,7 +821,7 @@ mod tests {
         let tool = CatalogService::find_builtin("editlicious")?;
         let desktop =
             render_linux_desktop_entry(&tool, Path::new("/opt/editlicious.AppImage"), None);
-        assert!(desktop.contains("Name=editlicious"));
+        assert!(desktop.contains("Name=Editlicious"));
         assert!(desktop.contains("Exec=\"/opt/editlicious.AppImage\" %U"));
 
         let (prog, args) = build_windows_installer_args(

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { ToolCategory } from '../../core/models/tool.models';
 import { ToolsStore } from '../tools/tools.store';
 
@@ -11,11 +12,8 @@ import { ToolsStore } from '../tools/tools.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card">
-      <h2>Eigene GitHub-Apps</h2>
-      <p class="hint">
-        Füge beliebige weitere GitHub-basierte Desktop-Apps (z. B.
-        <code>krocon/comic-commander</code>) zum Katalog hinzu.
-      </p>
+      <h2>{{ i18n.t('customApps.title') }}</h2>
+      <p class="hint">{{ i18n.t('customApps.hint') }}</p>
 
       @if (message(); as msg) {
         <p class="status-msg" role="status">{{ msg }}</p>
@@ -29,7 +27,7 @@ import { ToolsStore } from '../tools/tools.store';
           type="text"
           class="text-input"
           aria-label="GitHub Owner"
-          placeholder="Owner (z. B. krocon)"
+          placeholder="Owner (krocon)"
           [value]="owner()"
           (input)="owner.set(val($event))"
         />
@@ -37,12 +35,12 @@ import { ToolsStore } from '../tools/tools.store';
           type="text"
           class="text-input"
           aria-label="GitHub Repo"
-          placeholder="Repo (z. B. comic-commander)"
+          placeholder="Repo (comic-commander)"
           [value]="repo()"
           (input)="repo.set(val($event))"
         />
         <button type="button" class="btn-ghost" [disabled]="probing()" (click)="probe()">
-          {{ probing() ? 'Prüfe…' : 'Von GitHub erkennen' }}
+          {{ probing() ? i18n.t('tools.checking') : i18n.t('customApps.detectGithub') }}
         </button>
       </div>
 
@@ -50,30 +48,30 @@ import { ToolsStore } from '../tools/tools.store';
         <input
           type="text"
           class="text-input"
-          aria-label="App-Name"
-          placeholder="App-Name"
+          [attr.aria-label]="i18n.t('customApps.appName')"
+          [placeholder]="i18n.t('customApps.appName')"
           [value]="name()"
           (input)="name.set(val($event))"
         />
         <input
           type="text"
           class="text-input"
-          aria-label="Kurzbeschreibung"
-          placeholder="Kurzbeschreibung"
+          [attr.aria-label]="i18n.t('customApps.tagline')"
+          [placeholder]="i18n.t('customApps.tagline')"
           [value]="tagline()"
           (input)="tagline.set(val($event))"
         />
         <select
-          aria-label="Kategorie"
+          [attr.aria-label]="i18n.t('tools.category')"
           [value]="category()"
           (change)="category.set($any($event.target).value)"
         >
-          <option value="ide">Entwicklung</option>
-          <option value="diagnostics">Diagnose</option>
-          <option value="database">Datenbanken</option>
-          <option value="design">Design</option>
-          <option value="network">Netzwerk</option>
-          <option value="files">Dateien & Editor</option>
+          <option value="ide">{{ i18n.t('cat.ide') }}</option>
+          <option value="diagnostics">{{ i18n.t('cat.diagnostics') }}</option>
+          <option value="database">{{ i18n.t('cat.database') }}</option>
+          <option value="design">{{ i18n.t('cat.design') }}</option>
+          <option value="network">{{ i18n.t('cat.network') }}</option>
+          <option value="files">{{ i18n.t('cat.files') }}</option>
         </select>
       </div>
 
@@ -81,25 +79,27 @@ import { ToolsStore } from '../tools/tools.store';
         <input
           type="text"
           class="text-input"
-          aria-label="Asset-Präfix"
-          placeholder="Asset-Präfix (z. B. Comic.Commander)"
+          [attr.aria-label]="i18n.t('customApps.assetPrefix')"
+          [placeholder]="i18n.t('customApps.assetPrefix')"
           [value]="assetPrefix()"
           (input)="assetPrefix.set(val($event))"
         />
         <input
           type="text"
           class="text-input"
-          aria-label="macOS App-Name"
-          placeholder="macOS .app (z. B. Comic Commander.app)"
+          [attr.aria-label]="i18n.t('customApps.macAppName')"
+          [placeholder]="i18n.t('customApps.macAppName')"
           [value]="macAppName()"
           (input)="macAppName.set(val($event))"
         />
-        <button type="button" class="btn-secondary" (click)="addCustomApp()">Hinzufügen</button>
+        <button type="button" class="btn-secondary" (click)="addCustomApp()">
+          {{ i18n.t('toolSettings.add') }}
+        </button>
       </div>
 
       <div class="actions">
         <button type="button" class="btn-ghost" (click)="exportJson()">
-          Custom-Katalog als JSON kopieren
+          {{ i18n.t('customApps.copyJson') }}
         </button>
       </div>
     </div>
@@ -177,6 +177,7 @@ import { ToolsStore } from '../tools/tools.store';
 export class CustomAppsComponent {
   private readonly api = inject(BackendApi);
   private readonly toolsStore = inject(ToolsStore);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly owner = signal('krocon');
   protected readonly repo = signal('');

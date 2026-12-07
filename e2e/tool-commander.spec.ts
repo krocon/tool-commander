@@ -25,7 +25,7 @@ test.describe('Tool Commander E2E Suite', () => {
 
     for (const appName of [
       'Dev Commander',
-      'editlicious',
+      'Editlicious',
       'Schema Commander',
       'Files and Folders',
       'Log Commander',
@@ -48,8 +48,8 @@ test.describe('Tool Commander E2E Suite', () => {
     await expect(page.getByText('Schema Commander').first()).toBeVisible();
     await page.getByRole('button', { name: 'Alle', exact: true }).click();
 
-    await page.getByLabel('editlicious anheften').click();
-    await expect(page.getByLabel('editlicious lösen')).toBeVisible();
+    await page.getByLabel('Editlicious anheften').click();
+    await expect(page.getByLabel('Editlicious lösen')).toBeVisible();
   });
 
   test('Scenario 2: Update all, Release Notes XSS safety, rollback & uninstall dialog', async ({
@@ -116,6 +116,20 @@ test.describe('Tool Commander E2E Suite', () => {
 
     await page.getByLabel('Farbschema', { exact: true }).selectOption('light');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    const langSelect = page.locator('#language-select');
+    await langSelect.selectOption('en');
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await langSelect.selectOption('fr');
+    await expect(page.getByRole('heading', { name: 'Paramètres' })).toBeVisible();
+    await langSelect.selectOption('es');
+    await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+    await langSelect.selectOption('pl');
+    await expect(page.getByRole('heading', { name: 'Ustawienia' })).toBeVisible();
+    await langSelect.selectOption('ru');
+    await expect(page.getByRole('heading', { name: 'Настройки' })).toBeVisible();
+    await langSelect.selectOption('de');
+    await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Download-Cache leeren' }).click();
     await expect(page.getByText(/Cache geleert/i)).toBeVisible();
