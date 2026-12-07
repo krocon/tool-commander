@@ -1,3 +1,5 @@
+import { ToolRelease, UpdateStatus } from './release.models';
+
 export type ToolCategory = 'ide' | 'diagnostics' | 'database' | 'design' | 'network' | 'files';
 export type ReleaseChannel = 'stable' | 'prerelease';
 export type InstallSource = 'managed' | 'external';
@@ -53,6 +55,10 @@ export interface ToolOverview {
   activeInstallation: InstalledVersion | null;
   isRunning: boolean;
   runningPids: number[];
+  latestRelease: ToolRelease | null;
+  updateStatus: UpdateStatus;
+  availableReleaseCount: number;
+  hasChecksum: boolean;
 }
 
 export interface LaunchResult {

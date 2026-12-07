@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::models::release::{ToolRelease, UpdateStatus};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ToolCategory {
@@ -145,6 +147,10 @@ pub struct ToolOverview {
     pub active_installation: Option<InstalledVersion>,
     pub is_running: bool,
     pub running_pids: Vec<u32>,
+    pub latest_release: Option<ToolRelease>,
+    pub update_status: UpdateStatus,
+    pub available_release_count: usize,
+    pub has_checksum: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -7,6 +7,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{AppError, AppResult};
 use crate::models::activity::{ActivityEvent, ActivityLevel, NewActivityEvent};
 use crate::models::catalog::{InstallSource, InstalledVersion, ReleaseChannel, ToolPreference};
+use crate::models::release::{GithubRelease, RateLimitInfo};
+use crate::services::github_service::CachedRepoReleases;
 
 const SETTINGS_KEY: &str = "app_settings";
 
@@ -63,6 +65,26 @@ const MIGRATIONS: &[(i32, &str)] = &[
     ) STRICT;
 
     CREATE INDEX IF NOT EXISTS idx_installed_versions_tool ON installed_versions (tool_id);
+    "#,
+    ),
+    (
+        3,
+        r#"
+    CREATE TABLE IF NOT EXISTS release_cache (
+        repo TEXT PRIMARY KEY,
+        etag TEXT,
+        payload_json TEXT NOT NULL,
+        fetched_at TEXT NOT NULL,
+        last_status INTEGER NOT NULL
+    ) STRICT;
+
+    CREATE TABLE IF NOT EXISTS github_rate_limit (
+        id INTEGER PRIMARY KEY CHECK(id = 1),
+        limit_total INTEGER NOT NULL,
+        remaining INTEGER NOT NULL,
+        reset_at TEXT NOT NULL,
+        authenticated INTEGER NOT NULL
+    ) STRICT;
     "#,
     ),
 ];
@@ -421,6 +443,119 @@ impl Storage {
             Ok(())
         })
     }
+
+    pub fn get_release_cache(&self, repo: &str) -> AppResult<Option<CachedRepoReleases>> {
+        self.with_conn(|conn| {
+            let row = conn
+                .query_row(
+                    "SELECT repo, etag, payload_json, fetched_at, last_status FROM release_cache WHERE repo = ?1",
+                    params![repo],
+                    |row| {
+                        Ok((
+                            row.get::<_, String>(0)?,
+                            row.get::<_, Option<String>>(1)?,
+                            row.get::<_, String>(2)?,
+                            row.get::<_, String>(3)?,
+                            row.get::<_, i64>(4)?,
+                        ))
+                    },
+                )
+                .optional()
+                .map_err(|e| AppError::storage("Failed to read release_cache", e))?;
+
+            match row {
+                Some((repo, etag, payload_json, fetched_at, status_i64)) => {
+                    let releases = serde_json::from_str::<Vec<GithubRelease>>(&payload_json)
+                        .unwrap_or_default();
+                    Ok(Some(CachedRepoReleases {
+                        repo,
+                        etag,
+                        releases,
+                        fetched_at,
+                        last_status: u16::try_from(status_i64).unwrap_or(200),
+                    }))
+                }
+                None => Ok(None),
+            }
+        })
+    }
+
+    pub fn upsert_release_cache(
+        &self,
+        repo: &str,
+        etag: Option<&str>,
+        payload_json: &str,
+        status: u16,
+    ) -> AppResult<()> {
+        let now = Utc::now().to_rfc3339();
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT INTO release_cache (repo, etag, payload_json, fetched_at, last_status)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(repo) DO UPDATE SET
+                   etag = excluded.etag,
+                   payload_json = excluded.payload_json,
+                   fetched_at = excluded.fetched_at,
+                   last_status = excluded.last_status",
+                params![repo, etag, payload_json, now, i64::from(status)],
+            )
+            .map_err(|e| AppError::storage("Failed to upsert release_cache", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn touch_release_cache(&self, repo: &str, status: u16) -> AppResult<()> {
+        let now = Utc::now().to_rfc3339();
+        self.with_conn(|conn| {
+            conn.execute(
+                "UPDATE release_cache SET fetched_at = ?2, last_status = ?3 WHERE repo = ?1",
+                params![repo, now, i64::from(status)],
+            )
+            .map_err(|e| AppError::storage("Failed to update release_cache timestamp", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn save_rate_limit(&self, info: &RateLimitInfo) -> AppResult<()> {
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT INTO github_rate_limit (id, limit_total, remaining, reset_at, authenticated)
+                 VALUES (1, ?1, ?2, ?3, ?4)
+                 ON CONFLICT(id) DO UPDATE SET
+                   limit_total = excluded.limit_total,
+                   remaining = excluded.remaining,
+                   reset_at = excluded.reset_at,
+                   authenticated = excluded.authenticated",
+                params![
+                    i64::from(info.limit_total),
+                    i64::from(info.remaining),
+                    info.reset_at,
+                    i64::from(info.authenticated)
+                ],
+            )
+            .map_err(|e| AppError::storage("Failed to save rate limit", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn get_rate_limit(&self) -> AppResult<Option<RateLimitInfo>> {
+        self.with_conn(|conn| {
+            conn.query_row(
+                "SELECT limit_total, remaining, reset_at, authenticated FROM github_rate_limit WHERE id = 1",
+                [],
+                |row| {
+                    Ok(RateLimitInfo {
+                        limit_total: u32::try_from(row.get::<_, i64>(0)?).unwrap_or(60),
+                        remaining: u32::try_from(row.get::<_, i64>(1)?).unwrap_or(0),
+                        reset_at: row.get(2)?,
+                        authenticated: row.get::<_, i64>(3)? != 0,
+                    })
+                },
+            )
+            .optional()
+            .map_err(|e| AppError::storage("Failed to query rate limit", e))
+        })
+    }
 }
 
 #[cfg(test)]
@@ -434,11 +569,11 @@ mod tests {
         let db_path = dir.path().join("tc.sqlite");
 
         let s1 = Storage::open(&db_path)?;
-        assert_eq!(s1.schema_version()?, 2);
+        assert_eq!(s1.schema_version()?, 3);
         s1.save_settings_json(r#"{"theme":"dark"}"#)?;
 
         let s2 = Storage::open(&db_path)?;
-        assert_eq!(s2.schema_version()?, 2);
+        assert_eq!(s2.schema_version()?, 3);
         assert_eq!(
             s2.get_settings_json()?.as_deref(),
             Some(r#"{"theme":"dark"}"#)

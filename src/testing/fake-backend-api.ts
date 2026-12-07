@@ -1,6 +1,6 @@
 import { BackendApi } from '../app/core/api/backend-api';
-import { AppError } from '../app/core/errors/app-error';
 import { UnlistenFn } from '../app/core/backend/events';
+import { AppError } from '../app/core/errors/app-error';
 import {
   ActivityEvent,
   AppInfo,
@@ -8,10 +8,58 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../app/core/models/app.models';
+import {
+  RateLimitInfo,
+  RefreshSummary,
+  TokenStatus,
+  ToolRelease,
+} from '../app/core/models/release.models';
 import { LaunchResult, ToolOverview } from '../app/core/models/tool.models';
 import { DEFAULT_SETTINGS, mergeSettings } from '../app/core/settings/settings.models';
 
+export function makeSampleRelease(
+  tagName: string,
+  version: string,
+  assetName: string,
+): ToolRelease {
+  return {
+    tagName,
+    version,
+    title: `Release ${tagName}`,
+    publishedAt: '2026-12-06T12:00:00Z',
+    htmlUrl: `https://github.com/krocon/editlicious/releases/tag/${tagName}`,
+    isPrerelease: false,
+    assets: {
+      primaryAsset: {
+        name: assetName,
+        size: 18_500_000,
+        downloadUrl: `https://github.com/krocon/editlicious/releases/download/${tagName}/${assetName}`,
+        kind: 'macAppTarGz',
+      },
+      alternativeAssets: [],
+      checksumAsset: {
+        name: 'SHA256SUMS.txt',
+        size: 512,
+        downloadUrl: `https://github.com/krocon/editlicious/releases/download/${tagName}/SHA256SUMS.txt`,
+        kind: 'checksum',
+      },
+      cliAsset: null,
+      compatibilityStatus: 'compatible',
+    },
+    releaseNotesAst: [
+      { kind: 'heading', level: 2, inlines: [{ kind: 'text', text: 'Neuerungen' }] },
+      {
+        kind: 'list',
+        ordered: false,
+        items: [[{ kind: 'text', text: 'Stabilitäts- und Performance-Verbesserungen.' }]],
+      },
+    ],
+  };
+}
+
 export function makeSampleTools(): ToolOverview[] {
+  const dcRelease = makeSampleRelease('v1.0.0', '1.0.0', 'Dev.Commander_1.0.0_universal.dmg');
+  const edRelease = makeSampleRelease('v1.3.0', '1.3.0', 'editlicious_universal.app.tar.gz');
   return [
     {
       tool: {
@@ -69,6 +117,10 @@ export function makeSampleTools(): ToolOverview[] {
       },
       isRunning: true,
       runningPids: [1010],
+      latestRelease: dcRelease,
+      updateStatus: { status: 'upToDate' },
+      availableReleaseCount: 1,
+      hasChecksum: true,
     },
     {
       tool: {
@@ -104,6 +156,10 @@ export function makeSampleTools(): ToolOverview[] {
       activeInstallation: null,
       isRunning: false,
       runningPids: [],
+      latestRelease: edRelease,
+      updateStatus: { status: 'notInstalled', latest: '1.3.0' },
+      availableReleaseCount: 2,
+      hasChecksum: true,
     },
   ];
 }
@@ -121,6 +177,13 @@ export class FakeBackendApi extends BackendApi {
   settings: AppSettings = { ...DEFAULT_SETTINGS };
   activity: ActivityEvent[] = [];
   tools: ToolOverview[] = makeSampleTools();
+  rateLimit: RateLimitInfo | null = {
+    limitTotal: 60,
+    remaining: 54,
+    resetAt: '2026-12-07T14:00:00Z',
+    authenticated: false,
+  };
+  tokenConfigured = false;
   popoverPinned = false;
   windowHiddenCount = 0;
   quitCount = 0;
@@ -132,6 +195,7 @@ export class FakeBackendApi extends BackendApi {
   private settingsListeners = new Set<(settings: AppSettings) => void>();
   private visibilityListeners = new Set<(visible: boolean) => void>();
   private trayCheckListeners = new Set<() => void>();
+  private releasesListeners = new Set<(summary: RefreshSummary) => void>();
 
   override async getAppInfo(): Promise<AppInfo> {
     return { ...this.appInfo };
@@ -243,6 +307,57 @@ export class FakeBackendApi extends BackendApi {
     this.openedUrls.push(url);
   }
 
+  override async refreshReleases(): Promise<RefreshSummary> {
+    const updates = this.tools.filter((t) => t.updateStatus.status === 'updateAvailable').length;
+    const summary: RefreshSummary = {
+      checkedRepos: this.tools.length,
+      updatedRepos: this.tools.length,
+      cachedRepos: 0,
+      updatesAvailable: updates,
+      errors: [],
+      checkedAt: new Date().toISOString(),
+    };
+    for (const listener of this.releasesListeners) {
+      listener(summary);
+    }
+    return summary;
+  }
+
+  override async listToolReleases(toolId: string): Promise<ToolRelease[]> {
+    const found = this.tools.find((t) => t.tool.id === toolId);
+    return found?.latestRelease ? [structuredClone(found.latestRelease)] : [];
+  }
+
+  override async getGithubRateLimit(): Promise<RateLimitInfo | null> {
+    return this.rateLimit ? { ...this.rateLimit } : null;
+  }
+
+  override async getGithubTokenStatus(): Promise<TokenStatus> {
+    return {
+      configured: this.tokenConfigured,
+      rateLimit: this.rateLimit ? { ...this.rateLimit } : null,
+    };
+  }
+
+  override async setGithubToken(token: string): Promise<TokenStatus> {
+    if (!token.trim()) {
+      throw new AppError('INVALID_INPUT', 'Token darf nicht leer sein.');
+    }
+    this.tokenConfigured = true;
+    this.rateLimit = {
+      limitTotal: 5000,
+      remaining: 4999,
+      resetAt: '2026-12-07T14:00:00Z',
+      authenticated: true,
+    };
+    return this.getGithubTokenStatus();
+  }
+
+  override async clearGithubToken(): Promise<TokenStatus> {
+    this.tokenConfigured = false;
+    return this.getGithubTokenStatus();
+  }
+
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     this.settingsListeners.add(handler);
     return () => {
@@ -261,6 +376,15 @@ export class FakeBackendApi extends BackendApi {
     this.trayCheckListeners.add(handler);
     return () => {
       this.trayCheckListeners.delete(handler);
+    };
+  }
+
+  override async onReleasesUpdated(
+    handler: (summary: RefreshSummary) => void,
+  ): Promise<UnlistenFn> {
+    this.releasesListeners.add(handler);
+    return () => {
+      this.releasesListeners.delete(handler);
     };
   }
 

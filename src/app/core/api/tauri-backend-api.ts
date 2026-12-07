@@ -9,6 +9,7 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
+import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 import { BackendApi } from './backend-api';
 
@@ -86,6 +87,30 @@ export class TauriBackendApi extends BackendApi {
     return callBackend<void>('open_external_url', { url });
   }
 
+  override refreshReleases(force = false): Promise<RefreshSummary> {
+    return callBackend<RefreshSummary>('releases_refresh', { force });
+  }
+
+  override listToolReleases(toolId: string): Promise<ToolRelease[]> {
+    return callBackend<ToolRelease[]>('tool_releases_list', { toolId });
+  }
+
+  override getGithubRateLimit(): Promise<RateLimitInfo | null> {
+    return callBackend<RateLimitInfo | null>('github_rate_limit_get');
+  }
+
+  override getGithubTokenStatus(): Promise<TokenStatus> {
+    return callBackend<TokenStatus>('github_token_status');
+  }
+
+  override setGithubToken(token: string): Promise<TokenStatus> {
+    return callBackend<TokenStatus>('github_token_set', { token });
+  }
+
+  override clearGithubToken(): Promise<TokenStatus> {
+    return callBackend<TokenStatus>('github_token_clear');
+  }
+
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     return listenBackend<AppSettings>('settings://changed', handler);
   }
@@ -96,5 +121,9 @@ export class TauriBackendApi extends BackendApi {
 
   override onTrayCheckUpdates(handler: () => void): Promise<UnlistenFn> {
     return listenBackend<void>('tray://check-updates', () => handler());
+  }
+
+  override onReleasesUpdated(handler: (summary: RefreshSummary) => void): Promise<UnlistenFn> {
+    return listenBackend<RefreshSummary>('releases://updated', handler);
   }
 }

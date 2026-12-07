@@ -10,15 +10,18 @@ import {
 } from '@angular/core';
 
 import { ActionService } from '../../core/actions/action.service';
+import { BackendApi } from '../../core/api/backend-api';
+import { ToolRelease } from '../../core/models/release.models';
 import { ToolOverview } from '../../core/models/tool.models';
 import { IconComponent } from '../../shared/icon.component';
+import { MarkdownViewComponent } from '../../shared/markdown-view.component';
 import { CATEGORY_OPTIONS, CategoryFilter, categoryLabel } from './tools-logic';
 import { ToolsStore } from './tools.store';
 
 @Component({
   selector: 'app-tools-page',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, MarkdownViewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(keydown)': 'onListKeydown($event)',
@@ -43,12 +46,12 @@ import { ToolsStore } from './tools.store';
           </div>
           <button
             type="button"
-            class="icon-btn"
-            aria-label="Lokale Installationen neu scannen"
-            [disabled]="store.loading()"
-            (click)="store.load(true)"
+            class="btn-secondary"
+            [disabled]="store.refreshingReleases()"
+            (click)="store.refreshReleases(false)"
           >
-            <app-icon name="refresh" [size]="15" />
+            <app-icon name="refresh" [size]="14" />
+            <span>{{ store.refreshingReleases() ? 'Prüfe…' : 'Releases prüfen' }}</span>
           </button>
         </div>
 
@@ -65,6 +68,15 @@ import { ToolsStore } from './tools.store';
             </button>
           }
         </div>
+
+        @if (store.updatesAvailable().length > 0) {
+          <div class="banner update" role="status">
+            <span>
+              <strong>{{ store.updatesAvailable().length }}</strong>
+              {{ store.updatesAvailable().length === 1 ? 'Update verfügbar' : 'Updates verfügbar' }}
+            </span>
+          </div>
+        }
 
         @if (store.error(); as err) {
           <div class="banner error" role="alert">{{ err }}</div>
@@ -102,11 +114,12 @@ import { ToolsStore } from './tools.store';
                     <span class="row-text">
                       <span class="row-top">
                         <span class="tool-name">{{ entry.tool.name }}</span>
-                        @if (entry.activeInstallation; as active) {
-                          <span class="ver-badge">v{{ active.version }}</span>
-                          <span class="source-tag">
-                            {{ active.source === 'managed' ? 'Verwaltet' : 'Lokal' }}
+                        @if (entry.updateStatus.status === 'updateAvailable') {
+                          <span class="ver-badge update-badge">
+                            v{{ entry.updateStatus.current }} → v{{ entry.updateStatus.latest }}
                           </span>
+                        } @else if (entry.activeInstallation; as active) {
+                          <span class="ver-badge">v{{ active.version }}</span>
                         }
                       </span>
                       <span class="tool-tagline">{{ entry.tool.tagline }}</span>
@@ -165,7 +178,13 @@ import { ToolsStore } from './tools.store';
                     <span class="row-text">
                       <span class="row-top">
                         <span class="tool-name">{{ entry.tool.name }}</span>
-                        <span class="cat-tag">{{ getCategoryLabel(entry.tool.category) }}</span>
+                        @if (entry.updateStatus.status === 'notInstalled') {
+                          <span class="ver-badge">v{{ entry.updateStatus.latest }}</span>
+                        } @else if (entry.updateStatus.status === 'noReleasePublished') {
+                          <span class="muted-tag">Noch kein Release</span>
+                        } @else {
+                          <span class="cat-tag">{{ getCategoryLabel(entry.tool.category) }}</span>
+                        }
                       </span>
                       <span class="tool-tagline">{{ entry.tool.tagline }}</span>
                     </span>
@@ -248,6 +267,12 @@ import { ToolsStore } from './tools.store';
                 <span>Im Finder zeigen</span>
               </button>
             }
+            @if (detail.latestRelease; as latest) {
+              <button type="button" class="btn-ghost" (click)="openReleaseNotes(latest)">
+                <app-icon name="info" [size]="14" />
+                <span>Was ist neu?</span>
+              </button>
+            }
             <button type="button" class="btn-ghost" (click)="store.openRepo(detail.tool.id)">
               <app-icon name="external-link" [size]="14" />
               <span>GitHub</span>
@@ -257,6 +282,8 @@ import { ToolsStore } from './tools.store';
           <dl class="detail-meta">
             <dt>Kategorie</dt>
             <dd>{{ getCategoryLabel(detail.tool.category) }}</dd>
+            <dt>Kanal</dt>
+            <dd>{{ detail.preference.channel === 'prerelease' ? 'Pre-release' : 'Stable' }}</dd>
             <dt>Bundle-ID</dt>
             <dd class="mono">{{ detail.tool.bundleIdentifier }}</dd>
             <dt>Status</dt>
@@ -265,6 +292,8 @@ import { ToolsStore } from './tools.store';
                 Läuft (PID {{ detail.runningPids.join(', ') }})
               } @else if (detail.activeInstallation) {
                 Installiert (v{{ detail.activeInstallation.version }})
+              } @else if (detail.updateStatus.status === 'noReleasePublished') {
+                Noch kein GitHub-Release veröffentlicht
               } @else {
                 Nicht lokal installiert
               }
@@ -274,9 +303,80 @@ import { ToolsStore } from './tools.store';
               <dd class="mono">{{ active.installPath }}</dd>
             }
           </dl>
+
+          <div class="releases-block">
+            <h3>Verfügbare Releases ({{ store.selectedToolReleases().length }})</h3>
+            @if (store.selectedToolReleases().length === 0) {
+              <p class="empty-inline">
+                @if (detail.updateStatus.status === 'noReleasePublished') {
+                  Noch kein Release auf GitHub veröffentlicht.
+                } @else {
+                  Noch keine Releases im Cache – klicke auf „Releases prüfen“.
+                }
+              </p>
+            } @else {
+              <ul class="release-list">
+                @for (rel of store.selectedToolReleases(); track rel.tagName) {
+                  <li class="release-item">
+                    <div class="release-main">
+                      <span class="ver-badge">v{{ rel.version }}</span>
+                      @if (rel.isPrerelease) {
+                        <span class="pre-tag">Pre-release</span>
+                      }
+                      @if (rel.assets.checksumAsset) {
+                        <span class="check-tag" title="SHA256SUMS.txt vorhanden">
+                          <app-icon name="shield-check" [size]="12" />
+                          <span>SHA-256</span>
+                        </span>
+                      }
+                    </div>
+                    <div class="release-sub">
+                      @if (rel.assets.primaryAsset; as asset) {
+                        <span class="mono">{{ asset.name }} ({{ formatMb(asset.size) }})</span>
+                      } @else {
+                        <span class="muted-tag">Kein passendes Plattform-Paket</span>
+                      }
+                      <button type="button" class="btn-link" (click)="openReleaseNotes(rel)">
+                        Notes
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
         </aside>
       }
     </div>
+
+    <dialog #notesDialog aria-labelledby="notes-dialog-title">
+      @if (activeNotes(); as rel) {
+        <div class="dialog-inner">
+          <div class="dialog-head">
+            <h1 id="notes-dialog-title">{{ rel.title }} (v{{ rel.version }})</h1>
+            <button
+              type="button"
+              class="icon-btn"
+              aria-label="Dialog schließen"
+              (click)="closeReleaseNotes()"
+            >
+              <app-icon name="x" [size]="16" />
+            </button>
+          </div>
+          <div class="dialog-body">
+            <app-markdown-view [blocks]="rel.releaseNotesAst" />
+          </div>
+          <div class="dialog-foot">
+            <button type="button" class="btn-ghost" (click)="openReleaseUrl(rel.htmlUrl)">
+              Auf GitHub öffnen
+            </button>
+            <button type="button" class="btn-primary" (click)="closeReleaseNotes()">
+              Schließen
+            </button>
+          </div>
+        </div>
+      }
+    </dialog>
   `,
   styles: [
     `
@@ -288,7 +388,7 @@ import { ToolsStore } from './tools.store';
       }
       @media (min-width: 820px) {
         .tools-layout {
-          grid-template-columns: minmax(380px, 1.3fr) minmax(300px, 0.9fr);
+          grid-template-columns: minmax(380px, 1.3fr) minmax(320px, 0.95fr);
         }
       }
       .list-pane {
@@ -350,6 +450,9 @@ import { ToolsStore } from './tools.store';
         padding: 8px 10px;
         border-radius: var(--radius-sm);
         font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
       .banner.error {
         background: var(--status-danger-bg);
@@ -358,6 +461,10 @@ import { ToolsStore } from './tools.store';
       .banner.info {
         background: var(--status-info-bg);
         color: var(--status-info);
+      }
+      .banner.update {
+        background: var(--status-success-bg);
+        color: var(--status-success);
       }
       .group-title {
         margin: 6px 2px 2px;
@@ -448,10 +555,28 @@ import { ToolsStore } from './tools.store';
         background: var(--accent-soft);
         color: var(--accent);
       }
-      .source-tag,
-      .cat-tag {
+      .update-badge {
+        background: var(--status-success-bg);
+        color: var(--status-success);
+      }
+      .cat-tag,
+      .muted-tag {
         font-size: 11px;
         color: var(--text-muted);
+      }
+      .pre-tag {
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--status-warning-bg);
+        color: var(--status-warning);
+      }
+      .check-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        color: var(--status-success);
       }
       .tool-tagline {
         font-size: 12px;
@@ -502,6 +627,14 @@ import { ToolsStore } from './tools.store';
       .btn-ghost:hover {
         background: var(--bg-surface-hover);
         color: var(--text-primary);
+      }
+      .btn-link {
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        font-size: 12px;
+        padding: 2px 4px;
       }
       .icon-btn {
         display: inline-flex;
@@ -602,21 +735,91 @@ import { ToolsStore } from './tools.store';
         margin: 0;
         word-break: break-word;
       }
+      .releases-block {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .releases-block h3 {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+      .empty-inline {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .release-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .release-item {
+        padding: 8px 10px;
+        background: var(--bg-app);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .release-main,
+      .release-sub {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
       .mono {
         font-family: var(--font-mono);
         font-size: 11px;
+      }
+      .dialog-inner {
+        display: flex;
+        flex-direction: column;
+        max-height: 76vh;
+      }
+      .dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .dialog-head h1 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .dialog-body {
+        padding: 14px 16px;
+        overflow-y: auto;
+      }
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--border-subtle);
       }
     `,
   ],
 })
 export class ToolsPage implements OnInit {
   readonly store = inject(ToolsStore);
+  private readonly api = inject(BackendApi);
   private readonly actions = inject(ActionService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly categories = CATEGORY_OPTIONS;
   readonly mobileDetailOpen = signal(false);
+  readonly activeNotes = signal<ToolRelease | null>(null);
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  readonly notesDialog = viewChild<ElementRef<HTMLDialogElement>>('notesDialog');
 
   ngOnInit(): void {
     void this.store.load();
@@ -625,8 +828,11 @@ export class ToolsPage implements OnInit {
       this.actions.register('FOCUS_SEARCH', () => {
         this.searchInput()?.nativeElement.focus();
       }),
-      this.actions.register('REFRESH_ALL', () => this.store.load(true)),
+      this.actions.register('REFRESH_ALL', () => this.store.refreshReleases(false)),
     ];
+    void this.api.onTrayCheckUpdates(() => {
+      void this.store.refreshReleases(false);
+    });
     this.destroyRef.onDestroy(() => {
       for (const cleanup of cleanups) {
         cleanup();
@@ -643,12 +849,36 @@ export class ToolsPage implements OnInit {
   }
 
   selectTool(entry: ToolOverview): void {
-    this.store.selectedToolId.set(entry.tool.id);
+    void this.store.selectTool(entry.tool.id);
   }
 
   openDetail(entry: ToolOverview): void {
-    this.store.selectedToolId.set(entry.tool.id);
+    void this.store.selectTool(entry.tool.id);
     this.mobileDetailOpen.set(true);
+  }
+
+  openReleaseNotes(release: ToolRelease): void {
+    this.activeNotes.set(release);
+    const dialog = this.notesDialog()?.nativeElement;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }
+
+  closeReleaseNotes(): void {
+    const dialog = this.notesDialog()?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
+    this.activeNotes.set(null);
+  }
+
+  openReleaseUrl(url: string): void {
+    void this.api.openExternalUrl(url);
+  }
+
+  formatMb(bytes: number): string {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
   getCategoryLabel = categoryLabel;

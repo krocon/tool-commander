@@ -1,6 +1,11 @@
+pub mod asset_matcher;
 pub mod catalog_service;
+pub mod credentials_service;
 pub mod discovery_service;
+pub mod github_service;
 pub mod launcher_service;
+pub mod markdown_ast;
 pub mod settings_service;
 pub mod storage;
+pub mod version_resolver;
 pub mod window_layout;

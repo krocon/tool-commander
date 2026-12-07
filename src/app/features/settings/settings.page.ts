@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
 import { ThemeMode, WindowMode } from '../../core/models/app.models';
+import { TokenStatus } from '../../core/models/release.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 
 @Component({
@@ -142,6 +143,45 @@ import { SettingsStore } from '../../core/settings/settings.store';
         </div>
       </div>
 
+      <div class="card">
+        <h2>GitHub & API-Rate-Limit</h2>
+        <p class="hint">
+          Für öffentliche Repos optional – ein Personal Access Token (gespeichert im
+          OS-Schlüsselbund) erhöht das Limit von 60 auf 5.000 Anfragen/Stunde.
+        </p>
+
+        @if (tokenStatus(); as ts) {
+          <div class="row">
+            <span>Token-Status</span>
+            <strong>{{
+              ts.configured ? 'Im Schlüsselbund hinterlegt' : 'Nicht konfiguriert'
+            }}</strong>
+          </div>
+          @if (ts.rateLimit; as rl) {
+            <div class="row">
+              <span>API-Kontingent</span>
+              <span class="mono">{{ rl.remaining }} / {{ rl.limitTotal }}</span>
+            </div>
+          }
+        }
+
+        <div class="shortcut-controls">
+          <input
+            id="github-pat-input"
+            type="password"
+            class="text-input"
+            aria-label="GitHub Personal Access Token"
+            placeholder="github_pat_…"
+            [value]="tokenDraft()"
+            (input)="onTokenInput($event)"
+          />
+          <button type="button" class="btn-secondary" (click)="saveGithubToken()">Speichern</button>
+          @if (tokenStatus()?.configured) {
+            <button type="button" class="btn-ghost" (click)="clearGithubToken()">Entfernen</button>
+          }
+        </div>
+      </div>
+
       @if (store.appInfo(); as info) {
         <div class="card meta">
           <h2>System</h2>
@@ -269,6 +309,11 @@ import { SettingsStore } from '../../core/settings/settings.store';
         font-family: var(--font-mono);
         font-size: 11px;
       }
+      .hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
     `,
   ],
 })
@@ -280,10 +325,52 @@ export class SettingsPage implements OnInit {
   readonly shortcutDraft = signal('');
   readonly shortcutError = signal<string | null>(null);
   readonly statusMessage = signal<string | null>(null);
+  readonly tokenStatus = signal<TokenStatus | null>(null);
+  readonly tokenDraft = signal('');
 
   ngOnInit(): void {
     this.shortcutDraft.set(this.store.settings().globalShortcut ?? '');
     void this.loadAutostart();
+    void this.loadTokenStatus();
+  }
+
+  private async loadTokenStatus(): Promise<void> {
+    try {
+      this.tokenStatus.set(await this.api.getGithubTokenStatus());
+    } catch {
+      this.tokenStatus.set(null);
+    }
+  }
+
+  onTokenInput(event: Event): void {
+    this.tokenDraft.set((event.target as HTMLInputElement).value);
+  }
+
+  async saveGithubToken(): Promise<void> {
+    this.shortcutError.set(null);
+    const raw = this.tokenDraft().trim();
+    if (!raw) {
+      return;
+    }
+    try {
+      const updated = await this.api.setGithubToken(raw);
+      this.tokenDraft.set('');
+      this.tokenStatus.set(updated);
+      this.statusMessage.set('GitHub-Token sicher im Schlüsselbund gespeichert.');
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async clearGithubToken(): Promise<void> {
+    this.shortcutError.set(null);
+    try {
+      const updated = await this.api.clearGithubToken();
+      this.tokenStatus.set(updated);
+      this.statusMessage.set('GitHub-Token entfernt.');
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
   }
 
   private async loadAutostart(): Promise<void> {

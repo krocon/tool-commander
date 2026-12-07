@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { RefreshSummary, ToolRelease } from '../../core/models/release.models';
 import { ToolOverview } from '../../core/models/tool.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { CategoryFilter, filterAndGroupTools } from './tools-logic';
@@ -13,6 +14,9 @@ export class ToolsStore {
 
   readonly tools = signal<ToolOverview[]>([]);
   readonly loading = signal(false);
+  readonly refreshingReleases = signal(false);
+  readonly lastRefresh = signal<RefreshSummary | null>(null);
+  readonly selectedToolReleases = signal<ToolRelease[]>([]);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly searchQuery = signal('');
@@ -36,6 +40,9 @@ export class ToolsStore {
   });
 
   readonly runningCount = computed(() => this.tools().filter((t) => t.isRunning).length);
+  readonly updatesAvailable = computed(() =>
+    this.tools().filter((t) => t.updateStatus.status === 'updateAvailable'),
+  );
 
   private loadedOnce = false;
 
@@ -49,10 +56,50 @@ export class ToolsStore {
       const list = force ? await this.api.rescanTools() : await this.api.listTools();
       this.tools.set(list);
       this.loadedOnce = true;
+      const sel = this.selectedTool();
+      if (sel) {
+        await this.loadReleasesForTool(sel.tool.id);
+      }
     } catch (err: unknown) {
       this.error.set(AppError.fromUnknown(err).message);
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async refreshReleases(force = false): Promise<void> {
+    this.refreshingReleases.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      const summary = await this.api.refreshReleases(force);
+      this.lastRefresh.set(summary);
+      await this.load(true);
+      if (summary.errors.length > 0) {
+        this.error.set(summary.errors[0]);
+      } else {
+        this.notice.set(
+          `Releases geprüft: ${summary.checkedRepos} Repos (${summary.updatesAvailable} Updates verfügbar).`,
+        );
+      }
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.refreshingReleases.set(false);
+    }
+  }
+
+  async selectTool(toolId: string): Promise<void> {
+    this.selectedToolId.set(toolId);
+    await this.loadReleasesForTool(toolId);
+  }
+
+  async loadReleasesForTool(toolId: string): Promise<void> {
+    try {
+      const list = await this.api.listToolReleases(toolId);
+      this.selectedToolReleases.set(list);
+    } catch {
+      this.selectedToolReleases.set([]);
     }
   }
 
@@ -107,6 +154,6 @@ export class ToolsStore {
       flat.findIndex((t) => t.tool.id === currentId),
     );
     const nextIdx = (idx + delta + flat.length) % flat.length;
-    this.selectedToolId.set(flat[nextIdx].tool.id);
+    void this.selectTool(flat[nextIdx].tool.id);
   }
 }

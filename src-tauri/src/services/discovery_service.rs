@@ -7,8 +7,10 @@ use crate::error::AppResult;
 use crate::models::catalog::{
     CatalogTool, InstallSource, InstalledVersion, ToolOverview, ToolPreference,
 };
+use crate::models::release::TargetPlatform;
 use crate::services::catalog_service::CatalogService;
 use crate::services::storage::Storage;
+use crate::services::version_resolver::{compute_update_status, resolve_tool_releases};
 
 pub trait ProcessInspector {
     fn running_pids(&mut self, tool: &CatalogTool, installations: &[InstalledVersion]) -> Vec<u32>;
@@ -133,6 +135,31 @@ impl DiscoveryService {
             let running_pids = inspector.running_pids(tool, &installations);
             let is_running = !running_pids.is_empty();
 
+            let cached = storage.get_release_cache(&tool.repo_slug())?;
+            let (latest_release, available_release_count, has_fetched_cache) = match cached {
+                Some(entry) => {
+                    let resolved = resolve_tool_releases(
+                        tool,
+                        &entry.releases,
+                        preference.channel,
+                        TargetPlatform::current(),
+                    );
+                    let count = resolved.len();
+                    let latest = resolved.into_iter().next();
+                    (latest, count, true)
+                }
+                None => (None, 0, false),
+            };
+            let has_checksum = latest_release
+                .as_ref()
+                .and_then(|r| r.assets.checksum_asset.as_ref())
+                .is_some();
+            let update_status = compute_update_status(
+                active_installation.as_ref(),
+                latest_release.as_ref(),
+                has_fetched_cache,
+            );
+
             overviews.push(ToolOverview {
                 tool: tool.clone(),
                 preference,
@@ -140,6 +167,10 @@ impl DiscoveryService {
                 active_installation,
                 is_running,
                 running_pids,
+                latest_release,
+                update_status,
+                available_release_count,
+                has_checksum,
             });
         }
 
