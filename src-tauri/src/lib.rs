@@ -171,6 +171,11 @@ pub fn run() {
             commands::downloads::download_retry,
             commands::downloads::download_list,
             commands::downloads::download_clear_finished,
+            commands::install::tool_install,
+            commands::install::tool_update,
+            commands::install::tools_update_all,
+            commands::install::tool_switch_version,
+            commands::install::tool_uninstall,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

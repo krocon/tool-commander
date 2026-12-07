@@ -10,6 +10,11 @@ import {
   WindowMode,
 } from '../models/app.models';
 import { DownloadJob } from '../models/download.models';
+import {
+  BatchUpdateResult,
+  InstallJobResult,
+  InstallProgressEvent,
+} from '../models/install.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 import { BackendApi } from './backend-api';
@@ -140,6 +145,42 @@ export class TauriBackendApi extends BackendApi {
     return callBackend<void>('download_clear_finished');
   }
 
+  override installTool(
+    toolId: string,
+    version?: string,
+    makeActive = true,
+  ): Promise<InstallJobResult> {
+    return callBackend<InstallJobResult>('tool_install', {
+      toolId,
+      version: version ?? null,
+      makeActive,
+    });
+  }
+
+  override updateTool(toolId: string): Promise<InstallJobResult> {
+    return callBackend<InstallJobResult>('tool_update', { toolId });
+  }
+
+  override updateAllTools(): Promise<BatchUpdateResult> {
+    return callBackend<BatchUpdateResult>('tools_update_all');
+  }
+
+  override switchToolVersion(toolId: string, version: string): Promise<ToolOverview> {
+    return callBackend<ToolOverview>('tool_switch_version', { toolId, version });
+  }
+
+  override uninstallTool(
+    toolId: string,
+    version?: string,
+    removeAppData = false,
+  ): Promise<ToolOverview> {
+    return callBackend<ToolOverview>('tool_uninstall', {
+      toolId,
+      version: version ?? null,
+      removeAppData,
+    });
+  }
+
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     return listenBackend<AppSettings>('settings://changed', handler);
   }
@@ -158,5 +199,9 @@ export class TauriBackendApi extends BackendApi {
 
   override onDownloadProgress(handler: (job: DownloadJob) => void): Promise<UnlistenFn> {
     return listenBackend<DownloadJob>('downloads://progress', handler);
+  }
+
+  override onInstallProgress(handler: (event: InstallProgressEvent) => void): Promise<UnlistenFn> {
+    return listenBackend<InstallProgressEvent>('install://progress', handler);
   }
 }

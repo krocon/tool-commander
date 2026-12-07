@@ -10,6 +10,11 @@ import {
 } from '../app/core/models/app.models';
 import { DownloadJob } from '../app/core/models/download.models';
 import {
+  BatchUpdateResult,
+  InstallJobResult,
+  InstallProgressEvent,
+} from '../app/core/models/install.models';
+import {
   RateLimitInfo,
   RefreshSummary,
   TokenStatus,
@@ -199,6 +204,7 @@ export class FakeBackendApi extends BackendApi {
   private trayCheckListeners = new Set<() => void>();
   private releasesListeners = new Set<(summary: RefreshSummary) => void>();
   private downloadListeners = new Set<(job: DownloadJob) => void>();
+  private installListeners = new Set<(event: InstallProgressEvent) => void>();
 
   override async getAppInfo(): Promise<AppInfo> {
     return { ...this.appInfo };
@@ -418,6 +424,95 @@ export class FakeBackendApi extends BackendApi {
     );
   }
 
+  override async installTool(
+    toolId: string,
+    version?: string,
+    makeActive = true,
+  ): Promise<InstallJobResult> {
+    const found = this.tools.find((t) => t.tool.id === toolId);
+    if (!found) {
+      throw new AppError('NOT_FOUND', `Tool ${toolId} nicht gefunden.`);
+    }
+    const ver = version ?? found.latestRelease?.version ?? '1.0.0';
+    const inst = {
+      toolId,
+      version: ver,
+      installPath: `/tmp/tool-commander/apps/${toolId}/${ver}/${found.tool.macAppName}`,
+      executablePath: `/tmp/tool-commander/apps/${toolId}/${ver}/${found.tool.macAppName}/Contents/MacOS/app`,
+      source: 'managed' as const,
+      isActive: makeActive,
+      installedAt: new Date().toISOString(),
+      sizeBytes: 25_000_000,
+      sha256: 'a'.repeat(64),
+    };
+    if (makeActive) {
+      for (const existing of found.installations) {
+        existing.isActive = false;
+      }
+      found.activeInstallation = inst;
+      found.updateStatus = { status: 'upToDate' };
+    }
+    found.installations = [inst, ...found.installations.filter((i) => i.version !== ver)];
+    return {
+      toolId,
+      version: ver,
+      installPath: inst.installPath,
+      executablePath: inst.executablePath,
+      sha256: inst.sha256,
+      activated: makeActive,
+    };
+  }
+
+  override async updateTool(toolId: string): Promise<InstallJobResult> {
+    return this.installTool(toolId, undefined, true);
+  }
+
+  override async updateAllTools(): Promise<BatchUpdateResult> {
+    const updated = [];
+    for (const item of this.tools) {
+      if (item.updateStatus.status === 'updateAvailable') {
+        const res = await this.installTool(item.tool.id, item.updateStatus.latest, true);
+        updated.push({
+          toolId: item.tool.id,
+          toolName: item.tool.name,
+          version: res.version,
+          reason: null,
+        });
+      }
+    }
+    return { updated, skippedRunning: [], failed: [] };
+  }
+
+  override async switchToolVersion(toolId: string, version: string): Promise<ToolOverview> {
+    const found = this.tools.find((t) => t.tool.id === toolId);
+    if (!found) {
+      throw new AppError('NOT_FOUND', `Tool ${toolId} nicht gefunden.`);
+    }
+    for (const inst of found.installations) {
+      inst.isActive = inst.version === version;
+      if (inst.isActive) {
+        found.activeInstallation = inst;
+      }
+    }
+    return structuredClone(found);
+  }
+
+  override async uninstallTool(toolId: string, version?: string): Promise<ToolOverview> {
+    const found = this.tools.find((t) => t.tool.id === toolId);
+    if (!found) {
+      throw new AppError('NOT_FOUND', `Tool ${toolId} nicht gefunden.`);
+    }
+    const targetVer = version ?? found.activeInstallation?.version;
+    found.installations = found.installations.filter((i) => i.version !== targetVer);
+    found.activeInstallation = found.installations[0] ?? null;
+    if (found.activeInstallation) {
+      found.activeInstallation.isActive = true;
+    } else if (found.latestRelease) {
+      found.updateStatus = { status: 'notInstalled', latest: found.latestRelease.version };
+    }
+    return structuredClone(found);
+  }
+
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {
     this.settingsListeners.add(handler);
     return () => {
@@ -452,6 +547,15 @@ export class FakeBackendApi extends BackendApi {
     this.downloadListeners.add(handler);
     return () => {
       this.downloadListeners.delete(handler);
+    };
+  }
+
+  override async onInstallProgress(
+    handler: (event: InstallProgressEvent) => void,
+  ): Promise<UnlistenFn> {
+    this.installListeners.add(handler);
+    return () => {
+      this.installListeners.delete(handler);
     };
   }
 

@@ -12,16 +12,18 @@ import {
 import { ActionService } from '../../core/actions/action.service';
 import { BackendApi } from '../../core/api/backend-api';
 import { ToolRelease } from '../../core/models/release.models';
-import { ToolOverview } from '../../core/models/tool.models';
+import { InstalledVersion, ToolOverview } from '../../core/models/tool.models';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
 import { IconComponent } from '../../shared/icon.component';
 import { MarkdownViewComponent } from '../../shared/markdown-view.component';
+import { formatBytes } from '../activity/downloads-logic';
 import { CATEGORY_OPTIONS, CategoryFilter, categoryLabel } from './tools-logic';
 import { ToolsStore } from './tools.store';
 
 @Component({
   selector: 'app-tools-page',
   standalone: true,
-  imports: [IconComponent, MarkdownViewComponent],
+  imports: [IconComponent, MarkdownViewComponent, ConfirmDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(keydown)': 'onListKeydown($event)',
@@ -75,6 +77,14 @@ import { ToolsStore } from './tools.store';
               <strong>{{ store.updatesAvailable().length }}</strong>
               {{ store.updatesAvailable().length === 1 ? 'Update verfügbar' : 'Updates verfügbar' }}
             </span>
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="store.updatingAll()"
+              (click)="store.updateAll()"
+            >
+              {{ store.updatingAll() ? 'Aktualisiere…' : 'Alle aktualisieren' }}
+            </button>
           </div>
         }
 
@@ -94,6 +104,7 @@ import { ToolsStore } from './tools.store';
             <h2 class="group-title">Installiert ({{ store.grouped().installed.length }})</h2>
             <ul class="tool-list">
               @for (entry of store.grouped().installed; track entry.tool.id) {
+                @let busy = store.activeInstallByTool()[entry.tool.id];
                 <li
                   class="tool-row"
                   [class.selected]="store.selectedTool()?.tool.id === entry.tool.id"
@@ -122,19 +133,42 @@ import { ToolsStore } from './tools.store';
                           <span class="ver-badge">v{{ active.version }}</span>
                         }
                       </span>
-                      <span class="tool-tagline">{{ entry.tool.tagline }}</span>
+                      <span class="tool-tagline">
+                        {{ busy ? busy.message : entry.tool.tagline }}
+                      </span>
                     </span>
                   </button>
 
                   <div class="row-actions">
-                    <button
-                      type="button"
-                      class="btn-primary"
-                      [attr.aria-label]="entry.tool.name + ' öffnen'"
-                      (click)="store.launch(entry.tool.id)"
-                    >
-                      Öffnen
-                    </button>
+                    @if (busy) {
+                      <span class="busy-tag">{{ busy.phase }}</span>
+                    } @else if (entry.updateStatus.status === 'updateAvailable') {
+                      <button
+                        type="button"
+                        class="btn-primary"
+                        [attr.aria-label]="entry.tool.name + ' aktualisieren'"
+                        (click)="store.update(entry.tool.id)"
+                      >
+                        Aktualisieren
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        [attr.aria-label]="entry.tool.name + ' öffnen'"
+                        (click)="store.launch(entry.tool.id)"
+                      >
+                        <app-icon name="play" [size]="14" />
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-primary"
+                        [attr.aria-label]="entry.tool.name + ' öffnen'"
+                        (click)="store.launch(entry.tool.id)"
+                      >
+                        Öffnen
+                      </button>
+                    }
                     <button
                       type="button"
                       class="icon-btn"
@@ -167,6 +201,7 @@ import { ToolsStore } from './tools.store';
             <h2 class="group-title">Verfügbar ({{ store.grouped().available.length }})</h2>
             <ul class="tool-list">
               @for (entry of store.grouped().available; track entry.tool.id) {
+                @let busy = store.activeInstallByTool()[entry.tool.id];
                 <li
                   class="tool-row"
                   [class.selected]="store.selectedTool()?.tool.id === entry.tool.id"
@@ -186,19 +221,34 @@ import { ToolsStore } from './tools.store';
                           <span class="cat-tag">{{ getCategoryLabel(entry.tool.category) }}</span>
                         }
                       </span>
-                      <span class="tool-tagline">{{ entry.tool.tagline }}</span>
+                      <span class="tool-tagline">
+                        {{ busy ? busy.message : entry.tool.tagline }}
+                      </span>
                     </span>
                   </button>
 
                   <div class="row-actions">
-                    <button
-                      type="button"
-                      class="btn-secondary"
-                      [attr.aria-label]="'GitHub-Repository von ' + entry.tool.name + ' öffnen'"
-                      (click)="store.openRepo(entry.tool.id)"
-                    >
-                      GitHub
-                    </button>
+                    @if (busy) {
+                      <span class="busy-tag">{{ busy.phase }}</span>
+                    } @else if (entry.latestRelease?.assets?.primaryAsset) {
+                      <button
+                        type="button"
+                        class="btn-primary"
+                        [attr.aria-label]="entry.tool.name + ' installieren'"
+                        (click)="store.install(entry.tool.id)"
+                      >
+                        Installieren
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-secondary"
+                        [attr.aria-label]="'GitHub-Repository von ' + entry.tool.name + ' öffnen'"
+                        (click)="store.openRepo(entry.tool.id)"
+                      >
+                        GitHub
+                      </button>
+                    }
                     <button
                       type="button"
                       class="icon-btn"
@@ -264,7 +314,12 @@ import { ToolsStore } from './tools.store';
               </button>
               <button type="button" class="btn-ghost" (click)="store.reveal(detail.tool.id)">
                 <app-icon name="folder-open" [size]="14" />
-                <span>Im Finder zeigen</span>
+                <span>Im Finder</span>
+              </button>
+            } @else if (detail.latestRelease?.assets?.primaryAsset) {
+              <button type="button" class="btn-primary" (click)="store.install(detail.tool.id)">
+                <app-icon name="download" [size]="14" />
+                <span>Installieren</span>
               </button>
             }
             @if (detail.latestRelease; as latest) {
@@ -279,30 +334,56 @@ import { ToolsStore } from './tools.store';
             </button>
           </div>
 
-          <dl class="detail-meta">
-            <dt>Kategorie</dt>
-            <dd>{{ getCategoryLabel(detail.tool.category) }}</dd>
-            <dt>Kanal</dt>
-            <dd>{{ detail.preference.channel === 'prerelease' ? 'Pre-release' : 'Stable' }}</dd>
-            <dt>Bundle-ID</dt>
-            <dd class="mono">{{ detail.tool.bundleIdentifier }}</dd>
-            <dt>Status</dt>
-            <dd>
-              @if (detail.isRunning) {
-                Läuft (PID {{ detail.runningPids.join(', ') }})
-              } @else if (detail.activeInstallation) {
-                Installiert (v{{ detail.activeInstallation.version }})
-              } @else if (detail.updateStatus.status === 'noReleasePublished') {
-                Noch kein GitHub-Release veröffentlicht
-              } @else {
-                Nicht lokal installiert
-              }
-            </dd>
-            @if (detail.activeInstallation; as active) {
-              <dt>Pfad</dt>
-              <dd class="mono">{{ active.installPath }}</dd>
-            }
-          </dl>
+          @if (detail.installations.length > 0) {
+            <div class="releases-block">
+              <h3>Installierte Versionen ({{ detail.installations.length }})</h3>
+              <ul class="release-list">
+                @for (inst of detail.installations; track inst.installPath + inst.version) {
+                  <li class="release-item">
+                    <div class="release-main">
+                      <span class="ver-badge">v{{ inst.version }}</span>
+                      @if (inst.isActive) {
+                        <span class="active-tag">Aktiv</span>
+                      }
+                      <span class="muted-tag">
+                        {{ inst.source === 'managed' ? 'Verwaltet' : 'Lokal erkannt' }}
+                        @if (inst.sizeBytes > 0) {
+                          · {{ fmtBytes(inst.sizeBytes) }}
+                        }
+                      </span>
+                    </div>
+                    <div class="release-sub">
+                      <button
+                        type="button"
+                        class="btn-link"
+                        (click)="store.launch(detail.tool.id, inst.version)"
+                      >
+                        Öffnen
+                      </button>
+                      @if (inst.source === 'managed' && !inst.isActive) {
+                        <button
+                          type="button"
+                          class="btn-link"
+                          (click)="store.switchVersion(detail.tool.id, inst.version)"
+                        >
+                          Rollback / Aktivieren
+                        </button>
+                      }
+                      @if (inst.source === 'managed') {
+                        <button
+                          type="button"
+                          class="btn-link danger"
+                          (click)="confirmUninstall(detail, inst)"
+                        >
+                          Entfernen
+                        </button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
 
           <div class="releases-block">
             <h3>Verfügbare Releases ({{ store.selectedToolReleases().length }})</h3>
@@ -332,19 +413,41 @@ import { ToolsStore } from './tools.store';
                     </div>
                     <div class="release-sub">
                       @if (rel.assets.primaryAsset; as asset) {
-                        <span class="mono">{{ asset.name }} ({{ formatMb(asset.size) }})</span>
+                        <span class="mono">{{ asset.name }} ({{ fmtBytes(asset.size) }})</span>
                       } @else {
                         <span class="muted-tag">Kein passendes Plattform-Paket</span>
                       }
-                      <button type="button" class="btn-link" (click)="openReleaseNotes(rel)">
-                        Notes
-                      </button>
+                      <div class="inline-actions">
+                        @if (rel.assets.primaryAsset) {
+                          <button
+                            type="button"
+                            class="btn-link"
+                            (click)="store.install(detail.tool.id, rel.version, true)"
+                          >
+                            Installieren
+                          </button>
+                        }
+                        <button type="button" class="btn-link" (click)="openReleaseNotes(rel)">
+                          Notes
+                        </button>
+                      </div>
                     </div>
                   </li>
                 }
               </ul>
             }
           </div>
+
+          <dl class="detail-meta">
+            <dt>Kategorie</dt>
+            <dd>{{ getCategoryLabel(detail.tool.category) }}</dd>
+            <dt>Bundle-ID</dt>
+            <dd class="mono">{{ detail.tool.bundleIdentifier }}</dd>
+            @if (detail.activeInstallation; as active) {
+              <dt>Pfad</dt>
+              <dd class="mono">{{ active.installPath }}</dd>
+            }
+          </dl>
         </aside>
       }
     </div>
@@ -377,6 +480,8 @@ import { ToolsStore } from './tools.store';
         </div>
       }
     </dialog>
+
+    <app-confirm-dialog #confirmDialog />
   `,
   styles: [
     `
@@ -453,6 +558,7 @@ import { ToolsStore } from './tools.store';
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
       }
       .banner.error {
         background: var(--status-danger-bg);
@@ -555,9 +661,20 @@ import { ToolsStore } from './tools.store';
         background: var(--accent-soft);
         color: var(--accent);
       }
-      .update-badge {
+      .update-badge,
+      .active-tag {
         background: var(--status-success-bg);
         color: var(--status-success);
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 999px;
+      }
+      .busy-tag {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--status-info-bg);
+        color: var(--status-info);
       }
       .cat-tag,
       .muted-tag {
@@ -585,7 +702,8 @@ import { ToolsStore } from './tools.store';
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .row-actions {
+      .row-actions,
+      .inline-actions {
         display: flex;
         align-items: center;
         gap: 4px;
@@ -635,6 +753,9 @@ import { ToolsStore } from './tools.store';
         cursor: pointer;
         font-size: 12px;
         padding: 2px 4px;
+      }
+      .btn-link.danger {
+        color: var(--status-danger);
       }
       .icon-btn {
         display: inline-flex;
@@ -820,6 +941,7 @@ export class ToolsPage implements OnInit {
   readonly activeNotes = signal<ToolRelease | null>(null);
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly notesDialog = viewChild<ElementRef<HTMLDialogElement>>('notesDialog');
+  readonly confirmDialog = viewChild<ConfirmDialogComponent>('confirmDialog');
 
   ngOnInit(): void {
     void this.store.load();
@@ -873,14 +995,28 @@ export class ToolsPage implements OnInit {
     this.activeNotes.set(null);
   }
 
+  async confirmUninstall(entry: ToolOverview, inst: InstalledVersion): Promise<void> {
+    const dlg = this.confirmDialog();
+    if (!dlg) {
+      return;
+    }
+    const res = await dlg.open({
+      title: `${entry.tool.name} v${inst.version} entfernen?`,
+      message: `Entfernt die verwaltete Installation unter ${inst.installPath}.`,
+      confirmLabel: 'Entfernen',
+      danger: true,
+      checkboxLabel: 'Auch App-Einstellungen & Caches dieser App löschen',
+    });
+    if (res.confirmed) {
+      await this.store.uninstall(entry.tool.id, inst.version, res.checked);
+    }
+  }
+
   openReleaseUrl(url: string): void {
     void this.api.openExternalUrl(url);
   }
 
-  formatMb(bytes: number): string {
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
+  fmtBytes = formatBytes;
   getCategoryLabel = categoryLabel;
 
   onListKeydown(event: KeyboardEvent): void {

@@ -7,6 +7,11 @@ import {
   WindowMode,
 } from '../models/app.models';
 import { DownloadJob } from '../models/download.models';
+import {
+  BatchUpdateResult,
+  InstallJobResult,
+  InstallProgressEvent,
+} from '../models/install.models';
 import { RateLimitInfo, RefreshSummary, TokenStatus, ToolRelease } from '../models/release.models';
 import { LaunchResult, ToolOverview } from '../models/tool.models';
 
@@ -48,9 +53,24 @@ export abstract class BackendApi {
   abstract listDownloads(): Promise<DownloadJob[]>;
   abstract clearFinishedDownloads(): Promise<void>;
 
+  abstract installTool(
+    toolId: string,
+    version?: string,
+    makeActive?: boolean,
+  ): Promise<InstallJobResult>;
+  abstract updateTool(toolId: string): Promise<InstallJobResult>;
+  abstract updateAllTools(): Promise<BatchUpdateResult>;
+  abstract switchToolVersion(toolId: string, version: string): Promise<ToolOverview>;
+  abstract uninstallTool(
+    toolId: string,
+    version?: string,
+    removeAppData?: boolean,
+  ): Promise<ToolOverview>;
+
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;
   abstract onTrayCheckUpdates(handler: () => void): Promise<UnlistenFn>;
   abstract onReleasesUpdated(handler: (summary: RefreshSummary) => void): Promise<UnlistenFn>;
   abstract onDownloadProgress(handler: (job: DownloadJob) => void): Promise<UnlistenFn>;
+  abstract onInstallProgress(handler: (event: InstallProgressEvent) => void): Promise<UnlistenFn>;
 }

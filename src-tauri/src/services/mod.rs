@@ -1,3 +1,4 @@
+pub mod archive_extract;
 pub mod asset_matcher;
 pub mod catalog_service;
 pub mod checksum;
@@ -5,6 +6,7 @@ pub mod credentials_service;
 pub mod discovery_service;
 pub mod download_service;
 pub mod github_service;
+pub mod installer;
 pub mod launcher_service;
 pub mod markdown_ast;
 pub mod settings_service;

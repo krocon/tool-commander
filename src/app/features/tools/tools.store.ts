@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { InstallProgressEvent } from '../../core/models/install.models';
 import { RefreshSummary, ToolRelease } from '../../core/models/release.models';
 import { ToolOverview } from '../../core/models/tool.models';
 import { SettingsStore } from '../../core/settings/settings.store';
@@ -11,10 +12,13 @@ import { CategoryFilter, filterAndGroupTools } from './tools-logic';
 export class ToolsStore {
   private readonly api = inject(BackendApi);
   private readonly settingsStore = inject(SettingsStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly tools = signal<ToolOverview[]>([]);
   readonly loading = signal(false);
   readonly refreshingReleases = signal(false);
+  readonly updatingAll = signal(false);
+  readonly activeInstallByTool = signal<Record<string, InstallProgressEvent>>({});
   readonly lastRefresh = signal<RefreshSummary | null>(null);
   readonly selectedToolReleases = signal<ToolRelease[]>([]);
   readonly error = signal<string | null>(null);
@@ -45,8 +49,25 @@ export class ToolsStore {
   );
 
   private loadedOnce = false;
+  private listenerAttached = false;
 
   async load(force = false): Promise<void> {
+    if (!this.listenerAttached) {
+      this.listenerAttached = true;
+      const unlisten = await this.api.onInstallProgress((event) => {
+        this.activeInstallByTool.update((map) => {
+          const next = { ...map };
+          if (event.phase === 'completed' || event.phase === 'failed') {
+            delete next[event.toolId];
+          } else {
+            next[event.toolId] = event;
+          }
+          return next;
+        });
+      });
+      this.destroyRef.onDestroy(() => unlisten());
+    }
+
     if (this.loadedOnce && !force) {
       return;
     }
@@ -86,6 +107,82 @@ export class ToolsStore {
       this.error.set(AppError.fromUnknown(err).message);
     } finally {
       this.refreshingReleases.set(false);
+    }
+  }
+
+  async install(toolId: string, version?: string, makeActive = true): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    this.setBusy(toolId, version ?? 'neueste', 'Installiere…');
+    try {
+      const res = await this.api.installTool(toolId, version, makeActive);
+      await this.load(true);
+      this.notice.set(`v${res.version} wurde erfolgreich installiert.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.clearBusy(toolId);
+    }
+  }
+
+  async update(toolId: string): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    this.setBusy(toolId, 'Update', 'Aktualisiere…');
+    try {
+      const res = await this.api.updateTool(toolId);
+      await this.load(true);
+      this.notice.set(`Auf v${res.version} aktualisiert.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.clearBusy(toolId);
+    }
+  }
+
+  async updateAll(): Promise<void> {
+    this.updatingAll.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      const report = await this.api.updateAllTools();
+      await this.load(true);
+      const parts = [`${report.updated.length} aktualisiert`];
+      if (report.skippedRunning.length > 0) {
+        parts.push(`${report.skippedRunning.length} übersprungen (läuft)`);
+      }
+      if (report.failed.length > 0) {
+        parts.push(`${report.failed.length} fehlgeschlagen`);
+      }
+      this.notice.set(`Batch-Update abgeschlossen: ${parts.join(', ')}.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.updatingAll.set(false);
+    }
+  }
+
+  async switchVersion(toolId: string, version: string): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      const updated = await this.api.switchToolVersion(toolId, version);
+      this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
+      this.notice.set(`${updated.tool.name} auf v${version} umgeschaltet.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async uninstall(toolId: string, version?: string, removeAppData = false): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      const updated = await this.api.uninstallTool(toolId, version, removeAppData);
+      this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
+      this.notice.set(`${updated.tool.name} wurde entfernt.`);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
     }
   }
 
@@ -155,5 +252,20 @@ export class ToolsStore {
     );
     const nextIdx = (idx + delta + flat.length) % flat.length;
     void this.selectTool(flat[nextIdx].tool.id);
+  }
+
+  private setBusy(toolId: string, version: string, message: string): void {
+    this.activeInstallByTool.update((map) => ({
+      ...map,
+      [toolId]: { toolId, version, phase: 'installing', message },
+    }));
+  }
+
+  private clearBusy(toolId: string): void {
+    this.activeInstallByTool.update((map) => {
+      const copy = { ...map };
+      delete copy[toolId];
+      return copy;
+    });
   }
 }

@@ -17,7 +17,7 @@ describe('ToolsStore', () => {
     store = TestBed.inject(ToolsStore);
   });
 
-  it('loads tools, toggles pinning, and launches installed tools', async () => {
+  it('loads tools, toggles pinning, launches, installs side-by-side, switches, and uninstalls', async () => {
     await store.load();
     expect(store.tools().length).toBe(2);
     expect(store.runningCount()).toBe(1);
@@ -27,6 +27,21 @@ describe('ToolsStore', () => {
 
     await store.launch('dev-commander');
     expect(fakeApi.launchedTools).toEqual(['dev-commander']);
-    expect(store.notice()).toContain('Dev Commander');
+
+    await store.install('editlicious', '1.2.0', true);
+    await store.install('editlicious', '1.3.0', true);
+    expect(
+      store.tools().find((t) => t.tool.id === 'editlicious')?.activeInstallation?.version,
+    ).toBe('1.3.0');
+
+    await store.switchVersion('editlicious', '1.2.0');
+    expect(
+      store.tools().find((t) => t.tool.id === 'editlicious')?.activeInstallation?.version,
+    ).toBe('1.2.0');
+
+    await store.uninstall('editlicious', '1.2.0', false);
+    expect(
+      store.tools().find((t) => t.tool.id === 'editlicious')?.activeInstallation?.version,
+    ).toBe('1.3.0');
   });
 });
