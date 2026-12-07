@@ -1,6 +1,7 @@
 #[cfg(target_os = "macos")]
 use std::io::Write;
 use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 use std::process::Command;
 #[cfg(target_os = "macos")]
 use std::process::Stdio;
@@ -50,13 +51,13 @@ pub fn copy_dir_preserving_symlinks(src: &Path, dst: &Path) -> AppResult<()> {
             std::fs::create_dir_all(&target)
                 .map_err(|e| AppError::internal("Ordner-Kopie fehlgeschlagen", e))?;
         } else if ft.is_symlink() {
-            let link_target = std::fs::read_link(entry.path())
-                .map_err(|e| AppError::internal("Symlink-Lesefehler", e))?;
-            if let Some(parent) = target.parent() {
-                let _ = std::fs::create_dir_all(parent);
-            }
             #[cfg(unix)]
             {
+                let link_target = std::fs::read_link(entry.path())
+                    .map_err(|e| AppError::internal("Symlink-Lesefehler", e))?;
+                if let Some(parent) = target.parent() {
+                    let _ = std::fs::create_dir_all(parent);
+                }
                 let _ = std::fs::remove_file(&target);
                 std::os::unix::fs::symlink(&link_target, &target)
                     .map_err(|e| AppError::internal("Symlink-Kopie fehlgeschlagen", e))?;
@@ -371,7 +372,7 @@ impl InstallService {
     }
 
     fn extract_or_stage_archive(
-        tool: &CatalogTool,
+        _tool: &CatalogTool,
         archive_path: &Path,
         staging_dir: &Path,
     ) -> AppResult<()> {
@@ -432,7 +433,6 @@ impl InstallService {
             }
             #[cfg(not(target_os = "windows"))]
             {
-                let _ = tool;
                 Err(AppError::new(
                     ErrorCode::InstallFailed,
                     "Windows-Installer (.exe/.msi) können nur unter Windows ausgeführt werden.",
