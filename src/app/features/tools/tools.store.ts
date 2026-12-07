@@ -70,9 +70,15 @@ export class ToolsStore {
       const unlistenCatalog = await this.api.onCatalogChanged(() => {
         void this.load(true);
       });
+      const unlistenVisibility = await this.api.onWindowVisibility((visible) => {
+        if (visible && this.loadedOnce) {
+          void this.load(true);
+        }
+      });
       this.destroyRef.onDestroy(() => {
         unlisten();
         unlistenCatalog();
+        unlistenVisibility();
       });
     }
 

@@ -226,7 +226,7 @@ import { ToolsStore } from './tools.store';
         cursor: pointer;
       }
       .ts-btn.danger {
-        color: var(--status-error);
+        color: var(--status-danger);
       }
       .chip-list {
         list-style: none;
@@ -262,7 +262,7 @@ import { ToolsStore } from './tools.store';
       .ts-err {
         margin: 0;
         font-size: 11px;
-        color: var(--status-error);
+        color: var(--status-danger);
       }
       .mono {
         font-family: var(--font-mono);

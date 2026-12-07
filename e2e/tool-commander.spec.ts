@@ -1,0 +1,188 @@
+import { expect, Page, test } from '@playwright/test';
+
+interface BootOptions {
+  theme?: 'dark' | 'light';
+  windowMode?: 'popover' | 'window';
+  showSelfUpdate?: boolean;
+}
+
+async function bootApp(page: Page, options: BootOptions = {}): Promise<void> {
+  await page.addInitScript((cfg) => {
+    const win = window as unknown as Record<string, unknown>;
+    win['__TC_E2E_MODE__'] = true;
+    win['__TC_E2E_CONFIG__'] = cfg;
+  }, options);
+  await page.goto('/tools');
+  await expect(page.getByRole('heading', { name: /^Installiert \(/ })).toBeVisible();
+}
+
+test.describe('Tool Commander E2E Suite', () => {
+  test('Scenario 1: Tools catalog, search, category filter, pinning & AppIconic status', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1040, height: 720 });
+    await bootApp(page, { theme: 'dark', windowMode: 'window' });
+
+    for (const appName of [
+      'Dev Commander',
+      'editlicious',
+      'Schema Commander',
+      'Files and Folders',
+      'Log Commander',
+      'Color Commander',
+      'Network Commander',
+      'AppIconic',
+    ]) {
+      await expect(page.getByText(appName, { exact: true }).first()).toBeVisible();
+    }
+
+    await expect(page.getByText('Noch kein Release')).toBeVisible();
+
+    const search = page.getByLabel('Tools durchsuchen');
+    await search.fill('Schema');
+    await expect(page.getByText('Schema Commander').first()).toBeVisible();
+    await expect(page.getByText('Network Commander')).toHaveCount(0);
+
+    await search.fill('');
+    await page.getByRole('button', { name: 'Datenbanken' }).click();
+    await expect(page.getByText('Schema Commander').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Alle', exact: true }).click();
+
+    await page.getByLabel('editlicious anheften').click();
+    await expect(page.getByLabel('editlicious lösen')).toBeVisible();
+  });
+
+  test('Scenario 2: Update all, Release Notes XSS safety, rollback & uninstall dialog', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1040, height: 720 });
+    await bootApp(page, { theme: 'dark', windowMode: 'window' });
+
+    await expect(page.getByRole('button', { name: 'Alle aktualisieren' })).toBeVisible();
+
+    await page
+      .getByRole('button', { name: /editlicious/i })
+      .first()
+      .click();
+    await page.getByRole('button', { name: 'Was ist neu?' }).click();
+
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/Sicheres AST-Rendering/i)).toBeVisible();
+    const xssValue = await page.evaluate(() => (window as unknown as { __xss?: unknown }).__xss);
+    expect(xssValue).toBeUndefined();
+    await expect(dialog.locator('a[href^="javascript:"]')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Alle aktualisieren' }).click();
+    await expect(page.getByText(/Batch-Update abgeschlossen/i)).toBeVisible();
+
+    await page
+      .getByRole('button', { name: /Dev Commander/i })
+      .first()
+      .click();
+    await page.getByRole('button', { name: 'Rollback / Aktivieren' }).click();
+    await expect(page.getByText(/auf v0\.9\.5 umgeschaltet/i)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Entfernen' }).first().click();
+    const confirmDialog = page.locator('dialog[open]');
+    await expect(confirmDialog).toBeVisible();
+    await confirmDialog.getByRole('button', { name: 'Abbrechen' }).click();
+  });
+
+  test('Scenario 3: Projects Hub with Git branches, search & pinning', async ({ page }) => {
+    await page.setViewportSize({ width: 1040, height: 720 });
+    await bootApp(page, { theme: 'dark', windowMode: 'window' });
+
+    await page.getByRole('link', { name: 'Projekte' }).click();
+    await expect(page.getByText('tool-commander').first()).toBeVisible();
+    await expect(page.getByText('feat/query-plan')).toBeVisible();
+
+    const projSearch = page.getByLabel('Projekte durchsuchen');
+    await projSearch.fill('schema');
+    await expect(page.getByText('schema-commander').first()).toBeVisible();
+    await expect(page.getByText('/Users/marckronberg/dev.nosync/editlicious')).toHaveCount(0);
+  });
+
+  test('Scenario 4: Settings, theme toggle, storage cleanup & custom GitHub app', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1040, height: 720 });
+    await bootApp(page, { theme: 'dark', windowMode: 'window' });
+
+    await page.getByLabel('Einstellungen öffnen').click();
+    await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
+
+    await page.getByLabel('Farbschema', { exact: true }).selectOption('light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.getByRole('button', { name: 'Download-Cache leeren' }).click();
+    await expect(page.getByText(/Cache geleert/i)).toBeVisible();
+
+    await page.getByLabel('GitHub Repo').fill('comic-commander');
+    await page.getByRole('button', { name: 'Von GitHub erkennen' }).click();
+    await expect(page.getByLabel('App-Name', { exact: true })).toHaveValue('Comic Commander');
+    await page.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(page.getByText(/dem Katalog hinzugefügt/i)).toBeVisible();
+
+    await page.getByRole('link', { name: 'Tools' }).click();
+    await expect(page.getByText('Comic Commander').first()).toBeVisible();
+  });
+
+  test('Scenario 5: Activity filtering, self-update banner & diagnostics', async ({ page }) => {
+    await page.setViewportSize({ width: 1040, height: 720 });
+    await bootApp(page, { theme: 'dark', windowMode: 'window', showSelfUpdate: true });
+
+    await expect(page.getByText(/Tool Commander v0\.2\.0 verfügbar/i)).toBeVisible();
+
+    await page.getByRole('link', { name: 'Aktivität' }).click();
+    await expect(page.getByText('Download unterbrochen')).toBeVisible();
+    await page.getByRole('button', { name: 'Fehler' }).click();
+    await expect(page.getByText('Download unterbrochen')).toBeVisible();
+
+    await page.getByLabel('Einstellungen öffnen').click();
+    await expect(page.getByText('SQLite-Datenbank')).toBeVisible();
+    await expect(page.getByText('Schema v6 (64 KB)')).toBeVisible();
+  });
+
+  test('Scenario 6: Keyboard navigation & zero horizontal overflow in Popover (440x680) and Window (1040x720) in Dark & Light', async ({
+    page,
+  }) => {
+    for (const theme of ['dark', 'light'] as const) {
+      for (const vp of [
+        { width: 440, height: 680, windowMode: 'popover' as const },
+        { width: 1040, height: 720, windowMode: 'window' as const },
+      ]) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await bootApp(page, { theme, windowMode: vp.windowMode });
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+        for (const route of ['/tools', '/projects', '/activity', '/settings']) {
+          if (route === '/projects') {
+            await page.getByRole('link', { name: 'Projekte' }).click();
+          } else if (route === '/activity') {
+            await page.getByRole('link', { name: 'Aktivität' }).click();
+          } else if (route === '/settings') {
+            await page.getByLabel('Einstellungen öffnen').click();
+          } else {
+            await page.getByRole('link', { name: 'Tools' }).click();
+          }
+
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(
+            overflow,
+            `Horizontal overflow on ${route} (${vp.width}x${vp.height}, ${theme})`,
+          ).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+
+    await page.getByRole('link', { name: 'Tools' }).click();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator(':focus')).toBeVisible();
+  });
+});

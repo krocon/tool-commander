@@ -169,7 +169,7 @@ import { ToolsStore } from '../tools/tools.store';
       .err-msg {
         margin: 0;
         font-size: 12px;
-        color: var(--status-error);
+        color: var(--status-danger);
       }
     `,
   ],

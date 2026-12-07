@@ -208,7 +208,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         background: var(--status-warning);
       }
       .dot-error {
-        background: var(--status-error);
+        background: var(--status-danger);
       }
       .update-box,
       .import-preview {
@@ -253,7 +253,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         background: transparent;
       }
       .btn-ghost.danger {
-        color: var(--status-error);
+        color: var(--status-danger);
       }
       .sep {
         border: none;
@@ -272,7 +272,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
       .err-msg {
         margin: 0;
         font-size: 12px;
-        color: var(--status-error);
+        color: var(--status-danger);
       }
     `,
   ],
