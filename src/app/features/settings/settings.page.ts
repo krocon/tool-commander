@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
+import { BackendApi } from '../../core/api/backend-api';
+import { AppError } from '../../core/errors/app-error';
 import { ThemeMode, WindowMode } from '../../core/models/app.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 
@@ -15,8 +17,12 @@ import { SettingsStore } from '../../core/settings/settings.store';
         <div class="alert" role="alert">{{ err }}</div>
       }
 
+      @if (statusMessage(); as msg) {
+        <div class="status-note" role="status">{{ msg }}</div>
+      }
+
       <div class="card">
-        <h2>Erscheinungsbild & Fenster</h2>
+        <h2>System & Fenster</h2>
 
         <div class="row">
           <label for="theme-select">Farbschema</label>
@@ -41,6 +47,45 @@ import { SettingsStore } from '../../core/settings/settings.store';
             <option value="popover">Menüleisten-Popover</option>
             <option value="window">Vollfenster</option>
           </select>
+        </div>
+
+        <div class="row">
+          <label for="blur-hide-toggle">Popover bei Fokusverlust ausblenden</label>
+          <input
+            id="blur-hide-toggle"
+            type="checkbox"
+            [checked]="store.settings().hidePopoverOnBlur"
+            (change)="onBoolChange('hidePopoverOnBlur', $event)"
+          />
+        </div>
+
+        <div class="row">
+          <label for="autostart-toggle">Beim Systemstart automatisch starten</label>
+          <input
+            id="autostart-toggle"
+            type="checkbox"
+            [checked]="autostartEnabled()"
+            (change)="onAutostartChange($event)"
+          />
+        </div>
+
+        <div class="row-stack">
+          <label for="global-shortcut-input">Globales Tastenkürzel (z. B. CmdOrCtrl+Shift+T)</label>
+          <div class="shortcut-controls">
+            <input
+              id="global-shortcut-input"
+              type="text"
+              class="text-input"
+              [value]="shortcutDraft()"
+              placeholder="CmdOrCtrl+Shift+T"
+              (input)="onShortcutInput($event)"
+            />
+            <button type="button" class="btn-secondary" (click)="saveShortcut()">Übernehmen</button>
+            <button type="button" class="btn-ghost" (click)="clearShortcut()">Löschen</button>
+          </div>
+          @if (shortcutError(); as scErr) {
+            <p class="field-error" role="alert">{{ scErr }}</p>
+          }
         </div>
       </div>
 
@@ -123,7 +168,7 @@ import { SettingsStore } from '../../core/settings/settings.store';
         font-size: 16px;
       }
       h2 {
-        margin: 0 0 10px;
+        margin: 0 0 6px;
         font-size: 13px;
         color: var(--text-secondary);
         font-weight: 600;
@@ -143,22 +188,69 @@ import { SettingsStore } from '../../core/settings/settings.store';
         justify-content: space-between;
         gap: 12px;
       }
+      .row-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .shortcut-controls {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .text-input,
       select {
         background: var(--bg-app);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        padding: 4px 8px;
+        padding: 5px 8px;
+      }
+      .text-input {
+        flex: 1;
+        min-width: 140px;
+      }
+      .btn-secondary,
+      .btn-ghost {
+        border-radius: var(--radius-sm);
+        padding: 5px 10px;
+        cursor: pointer;
+        border: 1px solid var(--border-strong);
+      }
+      .btn-secondary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: transparent;
+        font-weight: 600;
+      }
+      .btn-secondary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       input[type='checkbox'] {
         width: 18px;
         height: 18px;
         cursor: pointer;
       }
-      .alert {
-        padding: 10px 12px;
+      .alert,
+      .field-error {
+        margin: 0;
+        padding: 8px 10px;
         border-radius: var(--radius-sm);
         background: var(--status-danger-bg);
         color: var(--status-danger);
+      }
+      .status-note {
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--status-info-bg);
+        color: var(--status-info);
       }
       dl {
         margin: 0;
@@ -180,22 +272,82 @@ import { SettingsStore } from '../../core/settings/settings.store';
     `,
   ],
 })
-export class SettingsPage {
+export class SettingsPage implements OnInit {
   readonly store = inject(SettingsStore);
+  private readonly api = inject(BackendApi);
+
+  readonly autostartEnabled = signal(false);
+  readonly shortcutDraft = signal('');
+  readonly shortcutError = signal<string | null>(null);
+  readonly statusMessage = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.shortcutDraft.set(this.store.settings().globalShortcut ?? '');
+    void this.loadAutostart();
+  }
+
+  private async loadAutostart(): Promise<void> {
+    try {
+      const enabled = await this.api.getAutostartStatus();
+      this.autostartEnabled.set(enabled);
+    } catch {
+      this.autostartEnabled.set(this.store.settings().autostart);
+    }
+  }
 
   onThemeChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value as ThemeMode;
     void this.store.patch({ theme: value });
   }
 
-  onWindowModeChange(event: Event): void {
+  async onWindowModeChange(event: Event): Promise<void> {
     const value = (event.target as HTMLSelectElement).value as WindowMode;
-    void this.store.patch({ windowMode: value });
+    try {
+      await this.api.setWindowMode(value);
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
   }
 
-  onBoolChange(key: 'autoCheckUpdates' | 'showCompanionTools', event: Event): void {
+  onBoolChange(
+    key: 'autoCheckUpdates' | 'showCompanionTools' | 'hidePopoverOnBlur',
+    event: Event,
+  ): void {
     const checked = (event.target as HTMLInputElement).checked;
     void this.store.patch({ [key]: checked });
+  }
+
+  async onAutostartChange(event: Event): Promise<void> {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.shortcutError.set(null);
+    try {
+      const actual = await this.api.setAutostart(checked);
+      this.autostartEnabled.set(actual);
+      this.statusMessage.set(actual ? 'Autostart aktiviert.' : 'Autostart deaktiviert.');
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.autostartEnabled.set(!checked);
+    }
+  }
+
+  onShortcutInput(event: Event): void {
+    this.shortcutDraft.set((event.target as HTMLInputElement).value);
+  }
+
+  async saveShortcut(): Promise<void> {
+    this.shortcutError.set(null);
+    try {
+      const result = await this.api.setGlobalShortcut(this.shortcutDraft().trim() || null);
+      this.shortcutDraft.set(result.shortcut ?? '');
+      this.statusMessage.set(result.message);
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async clearShortcut(): Promise<void> {
+    this.shortcutDraft.set('');
+    await this.saveShortcut();
   }
 
   onIntervalChange(event: Event): void {

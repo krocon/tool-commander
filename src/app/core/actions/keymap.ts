@@ -14,6 +14,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   { action: 'NAV_SETTINGS', key: ',', mod: true },
   { action: 'FOCUS_SEARCH', key: 'k', mod: true },
   { action: 'REFRESH_ALL', key: 'r', mod: true },
+  { action: 'HIDE_POPOVER', key: 'escape', mod: false },
 ];
 
 export function matchKeyBinding(event: KeyboardEvent): ActionId | null {

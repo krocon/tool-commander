@@ -1,7 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { ActionService } from './core/actions/action.service';
+import { BackendApi } from './core/api/backend-api';
+import { WindowMode } from './core/models/app.models';
 import { SettingsStore } from './core/settings/settings.store';
 import { ThemeService } from './core/theme/theme.service';
 import { IconComponent } from './shared/icon.component';
@@ -12,7 +22,7 @@ import { IconComponent } from './shared/icon.component';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="shell" [class.mode-window]="settingsStore.settings().windowMode === 'window'">
+    <div class="shell" [class.mode-window]="isWindowMode()" [class.mode-popover]="!isWindowMode()">
       <header class="topbar">
         <div class="brand">
           <img src="icon.svg" alt="" width="22" height="22" class="brand-icon" />
@@ -35,6 +45,33 @@ import { IconComponent } from './shared/icon.component';
         </nav>
 
         <div class="topbar-actions">
+          @if (!isWindowMode()) {
+            <button
+              type="button"
+              class="icon-btn"
+              [class.active]="popoverPinned()"
+              [attr.aria-pressed]="popoverPinned()"
+              [attr.aria-label]="
+                popoverPinned() ? 'Popover lösen' : 'Popover im Vordergrund anheften'
+              "
+              (click)="togglePopoverPin()"
+            >
+              <app-icon [name]="popoverPinned() ? 'pin-off' : 'pin'" [size]="14" />
+            </button>
+          }
+
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.aria-pressed]="isWindowMode()"
+            [attr.aria-label]="
+              isWindowMode() ? 'In Popover-Modus wechseln' : 'In Vollfenster-Modus wechseln'
+            "
+            (click)="toggleWindowMode()"
+          >
+            <app-icon [name]="isWindowMode() ? 'minimize' : 'maximize'" [size]="14" />
+          </button>
+
           <button
             type="button"
             class="icon-btn"
@@ -45,6 +82,7 @@ import { IconComponent } from './shared/icon.component';
           >
             <app-icon [name]="theme.resolved() === 'dark' ? 'sun' : 'moon'" [size]="15" />
           </button>
+
           <a
             routerLink="/settings"
             routerLinkActive="active"
@@ -151,7 +189,7 @@ import { IconComponent } from './shared/icon.component';
         overflow-y: auto;
         min-height: 0;
       }
-      @media (max-width: 480px) {
+      @media (max-width: 520px) {
         .brand-name {
           display: none;
         }
@@ -162,9 +200,13 @@ import { IconComponent } from './shared/icon.component';
 export class App implements OnInit {
   readonly settingsStore = inject(SettingsStore);
   readonly theme = inject(ThemeService);
+  private readonly api = inject(BackendApi);
   private readonly actions = inject(ActionService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly popoverPinned = signal(false);
+  readonly isWindowMode = computed(() => this.settingsStore.settings().windowMode === 'window');
 
   ngOnInit(): void {
     void this.settingsStore.init();
@@ -183,11 +225,38 @@ export class App implements OnInit {
         void this.router.navigateByUrl('/settings');
       }),
       this.actions.register('TOGGLE_THEME', () => this.theme.cycleTheme()),
+      this.actions.register('TOGGLE_WINDOW_MODE', () => this.toggleWindowMode()),
+      this.actions.register('HIDE_POPOVER', () => this.handleEscape()),
     ];
     this.destroyRef.onDestroy(() => {
       for (const cleanup of cleanups) {
         cleanup();
       }
     });
+  }
+
+  async toggleWindowMode(): Promise<void> {
+    const next: WindowMode = this.isWindowMode() ? 'popover' : 'window';
+    await this.api.setWindowMode(next);
+  }
+
+  async togglePopoverPin(): Promise<void> {
+    const next = !this.popoverPinned();
+    const result = await this.api.setPopoverPinned(next);
+    this.popoverPinned.set(result);
+  }
+
+  private async handleEscape(): Promise<void> {
+    if (this.isWindowMode()) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && active.value.length > 0) {
+      return;
+    }
+    if (document.querySelector('dialog[open]')) {
+      return;
+    }
+    await this.api.hideWindow();
   }
 }

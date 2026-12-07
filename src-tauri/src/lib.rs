@@ -2,28 +2,49 @@ pub mod commands;
 pub mod error;
 pub mod models;
 pub mod services;
+pub mod tray;
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use tauri::Manager;
+use tauri::{Emitter, Manager, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 use crate::models::activity::{ActivityLevel, NewActivityEvent};
+use crate::models::settings::WindowMode;
+use crate::services::settings_service::SettingsService;
 use crate::services::storage::Storage;
+use crate::tray::{
+    apply_window_mode, now_epoch_ms, setup_tray, show_main_window, toggle_main_window,
+};
 
 pub struct AppState {
     pub storage: Storage,
     pub app_data_dir: PathBuf,
     pub default_install_dir: PathBuf,
+    pub is_quitting: AtomicBool,
+    pub popover_pinned: AtomicBool,
+    pub last_blur_ms: AtomicU64,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            let _ = show_main_window(app, None);
+        }))
         .plugin(
             tauri_plugin_log::Builder::default()
                 .level(log::LevelFilter::Info)
                 .build(),
         )
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
             let app_data_dir = app
                 .path()
@@ -34,6 +55,8 @@ pub fn run() {
 
             let storage =
                 Storage::open(&db_path).map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
+
+            let settings = SettingsService::load(&storage).unwrap_or_default();
 
             let _ = storage.record_event(&NewActivityEvent {
                 level: ActivityLevel::Info,
@@ -47,14 +70,79 @@ pub fn run() {
                 storage,
                 app_data_dir,
                 default_install_dir,
+                is_quitting: AtomicBool::new(false),
+                popover_pinned: AtomicBool::new(false),
+                last_blur_ms: AtomicU64::new(0),
             });
+
+            if let Err(err) = setup_tray(app.handle()) {
+                log::warn!("Tray icon setup failed (continuing without tray): {err}");
+            }
+
+            let _ = apply_window_mode(app.handle(), settings.window_mode);
+
+            if let Some(ref sc) = settings.global_shortcut {
+                let _ = app.global_shortcut().on_shortcut(
+                    sc.as_str(),
+                    |app_handle, _shortcut, event| {
+                        if event.state == ShortcutState::Pressed {
+                            let _ = toggle_main_window(app_handle, None);
+                        }
+                    },
+                );
+            }
+
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if window.label() != "main" {
+                return;
+            }
+            let app = window.app_handle();
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    let quitting = app
+                        .try_state::<AppState>()
+                        .map(|s| s.is_quitting.load(Ordering::SeqCst))
+                        .unwrap_or(false);
+                    if !quitting {
+                        api.prevent_close();
+                        let _ = window.hide();
+                        let _ = app.emit("window://visibility", false);
+                    }
+                }
+                WindowEvent::Focused(false) => {
+                    if let Some(state) = app.try_state::<AppState>() {
+                        state.last_blur_ms.store(now_epoch_ms(), Ordering::SeqCst);
+                        let pinned = state.popover_pinned.load(Ordering::SeqCst);
+                        if !pinned
+                            && let Ok(settings) = SettingsService::load(&state.storage)
+                            && settings.window_mode == WindowMode::Popover
+                            && settings.hide_popover_on_blur
+                        {
+                            let _ = window.hide();
+                            let _ = app.emit("window://visibility", false);
+                        }
+                    }
+                }
+                WindowEvent::Focused(true) => {
+                    let _ = app.emit("window://visibility", true);
+                }
+                _ => {}
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::system::app_info,
             commands::system::settings_get,
             commands::system::settings_update,
             commands::system::activity_list,
+            commands::window::window_set_mode,
+            commands::window::window_hide,
+            commands::window::window_quit,
+            commands::window::window_set_popover_pinned,
+            commands::window::autostart_status,
+            commands::window::autostart_set,
+            commands::window::shortcut_set,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

@@ -35,3 +35,9 @@ export interface ActivityEvent {
   title: string;
   detail: string | null;
 }
+
+export interface ShortcutStatus {
+  shortcut: string | null;
+  registered: boolean;
+  message: string | null;
+}

@@ -8,7 +8,7 @@ import { routes } from './app.routes';
 import { BackendApi } from './core/api/backend-api';
 
 describe('App shell', () => {
-  it('renders navigation tabs and loads initial settings', async () => {
+  it('renders navigation tabs and supports switching popover/window mode and pinning', async () => {
     const fakeApi = new FakeBackendApi();
     await TestBed.configureTestingModule({
       imports: [App],
@@ -23,10 +23,19 @@ describe('App shell', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    const component = fixture.componentInstance;
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Tool Commander');
     expect(text).toContain('Tools');
     expect(text).toContain('Projekte');
     expect(text).toContain('Aktivität');
+
+    expect(component.isWindowMode()).toBe(false);
+    await component.togglePopoverPin();
+    expect(fakeApi.popoverPinned).toBe(true);
+
+    await component.toggleWindowMode();
+    expect(component.isWindowMode()).toBe(true);
+    expect(fakeApi.settings.windowMode).toBe('window');
   });
 });
