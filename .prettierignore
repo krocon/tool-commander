@@ -1,0 +1,10 @@
+dist/
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+pnpm-lock.yaml
+prompts/
+skills/
+THIRD-PARTY-NOTICES.txt
+playwright-report/
+test-results/

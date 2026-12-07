@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+.angular/
+out-tsc/
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Tests & Playwright
+coverage/
+playwright-report/
+test-results/
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log

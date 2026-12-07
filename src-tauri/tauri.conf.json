@@ -1,0 +1,52 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Tool Commander",
+  "version": "../package.json",
+  "identifier": "io.github.krocon.toolcommander",
+  "build": {
+    "frontendDist": "../dist/tool-commander/browser",
+    "devUrl": "http://localhost:1480",
+    "beforeDevCommand": "pnpm start",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Tool Commander",
+        "width": 460,
+        "height": 680,
+        "minWidth": 380,
+        "minHeight": 520,
+        "resizable": true,
+        "decorations": true,
+        "backgroundColor": "#14171c"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: https://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
+      "devCsp": null,
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "license": "MIT",
+    "targets": ["deb", "appimage", "dmg", "app", "msi", "nsis"],
+    "publisher": "Marc Kronberg",
+    "copyright": "© 2026 Marc Kronberg",
+    "category": "DeveloperTool",
+    "shortDescription": "Central desktop & tray toolbox for Commander apps",
+    "longDescription": "Tool Commander is a fast desktop and system tray manager for discovering, installing, updating, rolling back, and launching Commander and Krocon desktop apps and projects.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    }
+  }
+}

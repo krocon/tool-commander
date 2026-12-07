@@ -1,0 +1,149 @@
+:root {
+  color-scheme: light dark;
+  --font-ui:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #14171c;
+  --bg-surface: #1c2028;
+  --bg-surface-hover: #252b36;
+  --bg-elevated: #222732;
+  --border-subtle: #2d3442;
+  --border-strong: #4c586e;
+  --text-primary: #f1f5f9;
+  --text-secondary: #b6c2d2;
+  --text-muted: #8c9ab0;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-fg: #0b111b;
+  --accent-soft: #172d3f;
+  --status-success: #4ade80;
+  --status-success-bg: #132d22;
+  --status-warning: #fbbf24;
+  --status-warning-bg: #312512;
+  --status-danger: #f87171;
+  --status-danger-bg: #35181c;
+  --status-info: #60a5fa;
+  --status-info-bg: #172740;
+  --focus-ring: #38bdf8;
+  --scrollbar-track: #14171c;
+  --scrollbar-thumb: #4b5568;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-app: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #edf1f7;
+  --bg-elevated: #ffffff;
+  --border-subtle: #d8e0ec;
+  --border-strong: #8d9bb0;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #526277;
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --accent-fg: #ffffff;
+  --accent-soft: #e0f2fe;
+  --status-success: #15803d;
+  --status-success-bg: #dcfce7;
+  --status-warning: #92400e;
+  --status-warning-bg: #fef3c7;
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fee2e2;
+  --status-info: #1d4ed8;
+  --status-info-bg: #dbeafe;
+  --focus-ring: #0369a1;
+  --scrollbar-track: #eef2f6;
+  --scrollbar-thumb: #7b889c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button {
+  min-block-size: 28px;
+  min-inline-size: 28px;
+}
+
+dialog:modal {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 0;
+  max-width: min(460px, calc(100vw - 24px));
+  width: 100%;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(8, 12, 18, 0.62);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

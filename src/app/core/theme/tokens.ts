@@ -1,0 +1,28 @@
+export const DESIGN_TOKENS = [
+  '--bg-app',
+  '--bg-surface',
+  '--bg-surface-hover',
+  '--bg-elevated',
+  '--border-subtle',
+  '--border-strong',
+  '--text-primary',
+  '--text-secondary',
+  '--text-muted',
+  '--accent',
+  '--accent-hover',
+  '--accent-fg',
+  '--accent-soft',
+  '--status-success',
+  '--status-success-bg',
+  '--status-warning',
+  '--status-warning-bg',
+  '--status-danger',
+  '--status-danger-bg',
+  '--status-info',
+  '--status-info-bg',
+  '--focus-ring',
+  '--scrollbar-track',
+  '--scrollbar-thumb',
+] as const;
+
+export type DesignToken = (typeof DESIGN_TOKENS)[number];

@@ -1,0 +1,37 @@
+export type ThemeMode = 'system' | 'dark' | 'light';
+export type WindowMode = 'popover' | 'window';
+export type ActivityLevel = 'info' | 'success' | 'warning' | 'error';
+
+export interface AppInfo {
+  name: string;
+  version: string;
+  os: string;
+  arch: string;
+  appDataDir: string;
+  defaultInstallDir: string;
+}
+
+export interface AppSettings {
+  theme: ThemeMode;
+  windowMode: WindowMode;
+  language: string;
+  autoCheckUpdates: boolean;
+  updateCheckIntervalMinutes: number;
+  installRoot: string | null;
+  shellScriptsDir: string | null;
+  showCompanionTools: boolean;
+  keepPreviousVersions: number;
+  autostart: boolean;
+  globalShortcut: string | null;
+  hidePopoverOnBlur: boolean;
+}
+
+export interface ActivityEvent {
+  id: number;
+  ts: string;
+  level: ActivityLevel;
+  kind: string;
+  toolId: string | null;
+  title: string;
+  detail: string | null;
+}
