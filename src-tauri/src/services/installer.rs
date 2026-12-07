@@ -1,5 +1,9 @@
+#[cfg(target_os = "macos")]
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+#[cfg(target_os = "macos")]
+use std::process::Stdio;
 
 use chrono::Utc;
 use uuid::Uuid;
@@ -133,6 +137,7 @@ pub fn default_user_links_dir() -> Option<PathBuf> {
 #[cfg(target_os = "macos")]
 struct DmgMountGuard {
     mount_point: PathBuf,
+    mount_root: PathBuf,
 }
 
 #[cfg(target_os = "macos")]
@@ -142,42 +147,37 @@ impl Drop for DmgMountGuard {
             .args(["detach", "-quiet", "-force"])
             .arg(&self.mount_point)
             .status();
+        let _ = std::fs::remove_dir_all(&self.mount_root);
     }
 }
 
-#[cfg(target_os = "macos")]
-fn extract_dmg_macos(dmg_path: &Path, dest_dir: &Path) -> AppResult<()> {
-    let output = Command::new("/usr/bin/hdiutil")
-        .args(["attach", "-nobrowse", "-readonly", "-plist"])
-        .arg(dmg_path)
-        .output()
-        .map_err(|e| {
-            AppError::with_details(
+pub fn parse_hdiutil_mount_point(stdout: &[u8]) -> AppResult<PathBuf> {
+    let start = stdout
+        .windows(5)
+        .position(|w| w == b"<?xml")
+        .or_else(|| stdout.windows(6).position(|w| w == b"<plist"))
+        .ok_or_else(|| {
+            AppError::new(
                 ErrorCode::InstallFailed,
-                "hdiutil attach fehlgeschlagen",
-                e.to_string(),
+                "hdiutil lieferte keine gültige Plist-Ausgabe.",
             )
         })?;
+    let end = stdout[start..]
+        .windows(8)
+        .position(|w| w == b"</plist>")
+        .map(|rel| start + rel + 8)
+        .unwrap_or(stdout.len());
+    let plist_slice = &stdout[start..end];
 
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(AppError::with_details(
+    let plist_val = plist::Value::from_reader(std::io::Cursor::new(plist_slice)).map_err(|e| {
+        AppError::with_details(
             ErrorCode::InstallFailed,
-            "DMG konnte nicht gemountet werden.",
-            stderr.into_owned(),
-        ));
-    }
+            "hdiutil-Plist ungültig",
+            e.to_string(),
+        )
+    })?;
 
-    let plist_val =
-        plist::Value::from_reader(std::io::Cursor::new(&output.stdout)).map_err(|e| {
-            AppError::with_details(
-                ErrorCode::InstallFailed,
-                "hdiutil-Plist ungültig",
-                e.to_string(),
-            )
-        })?;
-
-    let mount_point = plist_val
+    plist_val
         .as_dictionary()
         .and_then(|d| d.get("system-entities"))
         .and_then(plist::Value::as_array)
@@ -194,10 +194,71 @@ fn extract_dmg_macos(dmg_path: &Path, dest_dir: &Path) -> AppResult<()> {
                 ErrorCode::InstallFailed,
                 "Mount-Point des DMG nicht gefunden.",
             )
+        })
+}
+
+#[cfg(target_os = "macos")]
+fn extract_dmg_macos(dmg_path: &Path, dest_dir: &Path) -> AppResult<()> {
+    let mount_root = std::env::temp_dir().join(format!("tc-dmg-{}", Uuid::new_v4()));
+    std::fs::create_dir_all(&mount_root).map_err(|e| {
+        AppError::with_details(
+            ErrorCode::InstallFailed,
+            "Temporärer DMG-Mount-Ordner konnte nicht erstellt werden.",
+            e.to_string(),
+        )
+    })?;
+
+    let mut child = Command::new("/usr/bin/hdiutil")
+        .args(["attach", "-nobrowse", "-readonly", "-plist", "-mountroot"])
+        .arg(&mount_root)
+        .arg(dmg_path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| {
+            let _ = std::fs::remove_dir_all(&mount_root);
+            AppError::with_details(
+                ErrorCode::InstallFailed,
+                "hdiutil attach fehlgeschlagen",
+                e.to_string(),
+            )
         })?;
+
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(b"Y\n");
+    }
+
+    let output = child.wait_with_output().map_err(|e| {
+        let _ = std::fs::remove_dir_all(&mount_root);
+        AppError::with_details(
+            ErrorCode::InstallFailed,
+            "hdiutil attach fehlgeschlagen",
+            e.to_string(),
+        )
+    })?;
+
+    if !output.status.success() {
+        let _ = std::fs::remove_dir_all(&mount_root);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(AppError::with_details(
+            ErrorCode::InstallFailed,
+            "DMG konnte nicht gemountet werden.",
+            stderr.into_owned(),
+        ));
+    }
+
+    let mount_point = match parse_hdiutil_mount_point(&output.stdout) {
+        Ok(mp) => mp,
+        Err(err) => {
+            let _ = std::fs::remove_dir_all(&mount_root);
+            return Err(err);
+        }
+    };
 
     let _guard = DmgMountGuard {
         mount_point: mount_point.clone(),
+        mount_root,
     };
 
     let app_bundle = find_app_bundle_in_dir(&mount_point).ok_or_else(|| {
@@ -769,6 +830,14 @@ mod tests {
         )?;
         assert!(prog.ends_with("-setup.exe"));
         assert_eq!(args[0], "/S");
+        Ok(())
+    }
+
+    #[test]
+    fn parses_hdiutil_mount_point_with_sla_preamble() -> AppResult<()> {
+        let raw = b"MIT License\nPermission is hereby granted...\nAgree Y/N? \n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n  <key>system-entities</key>\n  <array>\n    <dict>\n      <key>mount-point</key>\n      <string>/tmp/tc-dmg-123/Dev Commander</string>\n    </dict>\n  </array>\n</dict>\n</plist>\nhdiutil: WARNING: deprecated\n";
+        let mp = parse_hdiutil_mount_point(raw)?;
+        assert_eq!(mp, PathBuf::from("/tmp/tc-dmg-123/Dev Commander"));
         Ok(())
     }
 }
