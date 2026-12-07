@@ -199,4 +199,48 @@ test.describe('Tool Commander E2E Suite', () => {
     await page.keyboard.press('ArrowDown');
     await expect(page.locator(':focus')).toBeVisible();
   });
+
+  test('Scenario 7: Multi-theme visual picker with live preview, filter & compact 380px width', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1040, height: 720 });
+    await bootApp(page, { theme: 'dark', windowMode: 'window' });
+
+    await page.getByRole('button', { name: /Farbschema wählen/i }).click();
+    const picker = page.locator('dialog.theme-picker-dialog[open]');
+    await expect(picker).toBeVisible();
+
+    const filterInput = picker.getByLabel('Farbschemata filtern');
+    await filterInput.fill('solarized');
+    const solarizedCard = picker.getByRole('option', { name: /Solarized Light/i });
+    await expect(solarizedCard).toBeVisible();
+
+    await solarizedCard.hover();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-id', 'solarized-light');
+
+    await solarizedCard.click();
+    await picker.getByRole('button', { name: 'Übernehmen' }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-id', 'solarized-light');
+
+    // Verify compact minimum window width (380x560) has zero horizontal overflow
+    await page.setViewportSize({ width: 380, height: 560 });
+    for (const route of ['/tools', '/projects', '/activity', '/settings']) {
+      if (route === '/projects') {
+        await page.getByRole('link', { name: 'Projekte' }).click();
+      } else if (route === '/activity') {
+        await page.getByRole('link', { name: 'Aktivität' }).click();
+      } else if (route === '/settings') {
+        await page.getByLabel('Einstellungen öffnen').click();
+      } else {
+        await page.getByRole('link', { name: 'Tools' }).click();
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `Horizontal overflow on ${route} (380x560)`).toBeLessThanOrEqual(0);
+    }
+  });
 });

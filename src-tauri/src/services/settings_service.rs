@@ -5,6 +5,7 @@ use crate::services::storage::Storage;
 const MIN_UPDATE_INTERVAL_MINUTES: u32 = 15;
 const MAX_UPDATE_INTERVAL_MINUTES: u32 = 10_080; // 7 days
 const MAX_KEEP_VERSIONS: u8 = 10;
+const MAX_THEME_ID_LEN: usize = 48;
 
 pub struct SettingsService;
 
@@ -18,6 +19,18 @@ impl SettingsService {
     }
 
     pub fn validate(settings: &AppSettings) -> AppResult<()> {
+        if settings.theme.is_empty()
+            || settings.theme.len() > MAX_THEME_ID_LEN
+            || !settings
+                .theme
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        {
+            return Err(AppError::invalid_input(
+                "theme must be a valid lowercase theme identifier",
+            ));
+        }
+
         if !(MIN_UPDATE_INTERVAL_MINUTES..=MAX_UPDATE_INTERVAL_MINUTES)
             .contains(&settings.update_check_interval_minutes)
         {
@@ -69,7 +82,7 @@ impl SettingsService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::settings::{ThemeMode, WindowMode};
+    use crate::models::settings::WindowMode;
 
     #[test]
     fn loads_defaults_when_empty() -> AppResult<()> {
@@ -85,11 +98,12 @@ mod tests {
         storage.save_settings_json(r#"{"theme":"light"}"#)?;
 
         let loaded = SettingsService::load(&storage)?;
-        assert_eq!(loaded.theme, ThemeMode::Light);
+        assert_eq!(loaded.theme, "light");
         assert_eq!(loaded.window_mode, WindowMode::Popover);
         assert_eq!(loaded.update_check_interval_minutes, 60);
 
         let mut updated = loaded;
+        updated.theme = "catppuccin-mocha".to_string();
         updated.window_mode = WindowMode::Window;
         updated.show_companion_tools = true;
         SettingsService::save(&storage, &updated)?;
@@ -113,6 +127,12 @@ mod tests {
             ..Default::default()
         };
         assert!(SettingsService::save(&storage, &bad2).is_err());
+
+        let bad_theme = AppSettings {
+            theme: "../invalid".to_string(),
+            ..Default::default()
+        };
+        assert!(SettingsService::save(&storage, &bad_theme).is_err());
         Ok(())
     }
 }

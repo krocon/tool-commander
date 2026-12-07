@@ -1,4 +1,6 @@
-export type ThemeMode = 'system' | 'dark' | 'light';
+import type { ThemeMode } from '../theme/builtin-themes';
+
+export type { ThemeMode };
 export type WindowMode = 'popover' | 'window';
 export type ActivityLevel = 'info' | 'success' | 'warning' | 'error';
 

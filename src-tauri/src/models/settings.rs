@@ -1,13 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ThemeMode {
-    #[default]
-    System,
-    Dark,
-    Light,
-}
+pub const DEFAULT_THEME_MODE: &str = "system";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -20,7 +13,7 @@ pub enum WindowMode {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppSettings {
-    pub theme: ThemeMode,
+    pub theme: String,
     pub window_mode: WindowMode,
     pub language: String,
     pub auto_check_updates: bool,
@@ -42,7 +35,7 @@ pub struct AppSettings {
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
-            theme: ThemeMode::System,
+            theme: DEFAULT_THEME_MODE.to_string(),
             window_mode: WindowMode::Popover,
             language: "de".to_string(),
             auto_check_updates: true,

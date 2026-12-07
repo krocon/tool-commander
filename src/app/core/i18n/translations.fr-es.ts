@@ -13,6 +13,7 @@ export const FR_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.switchToPopover': 'Passer en mode menu',
   'shell.switchToLight': 'Passer au thème clair',
   'shell.switchToDark': 'Passer au thème sombre',
+  'shell.chooseTheme': 'Choisir un thème ({name})',
   'shell.selfUpdateAvailable': 'Tool Commander v{version} disponible',
   'shell.download': 'Télécharger',
   'shell.whatsNew': 'Nouveautés',
@@ -225,6 +226,23 @@ export const FR_TRANSLATIONS: Record<TranslationKey, string> = {
   'diag.replace': 'Remplacer existant',
 
   'common.cancel': 'Annuler',
+
+  'theme.pickerTitle': 'Thème de couleurs',
+  'theme.filterPlaceholder': 'Nom, clair, sombre …',
+  'theme.filterAria': 'Filtrer les thèmes',
+  'theme.filterClear': 'Effacer le filtre',
+  'theme.listAria': 'Thèmes de couleurs',
+  'theme.followSystem': 'Suivre le système',
+  'theme.groupModern': 'Moderne',
+  'theme.groupEditor': 'Éditeur & Classiques',
+  'theme.wordLight': 'clair',
+  'theme.wordDark': 'sombre',
+  'theme.filterAll': 'Tous',
+  'theme.hint': 'Flèches ou souris pour aperçu, Entrée pour garder, Échap pour annuler.',
+  'theme.empty': 'Aucun thème ne correspond au filtre.',
+  'theme.countOf': '{shown} sur {total} thèmes',
+  'theme.apply': 'Appliquer',
+  'theme.openPicker': 'Parcourir…',
 };
 
 export const ES_TRANSLATIONS: Record<TranslationKey, string> = {
@@ -240,6 +258,7 @@ export const ES_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.switchToPopover': 'Cambiar a modo popover',
   'shell.switchToLight': 'Cambiar a tema claro',
   'shell.switchToDark': 'Cambiar a tema oscuro',
+  'shell.chooseTheme': 'Elegir tema de color ({name})',
   'shell.selfUpdateAvailable': 'Tool Commander v{version} disponible',
   'shell.download': 'Descargar',
   'shell.whatsNew': 'Novedades',
@@ -453,4 +472,21 @@ export const ES_TRANSLATIONS: Record<TranslationKey, string> = {
   'diag.replace': 'Reemplazar existente',
 
   'common.cancel': 'Cancelar',
+
+  'theme.pickerTitle': 'Tema de color',
+  'theme.filterPlaceholder': 'Nombre, claro, oscuro …',
+  'theme.filterAria': 'Filtrar temas de color',
+  'theme.filterClear': 'Limpiar filtro',
+  'theme.listAria': 'Temas de color',
+  'theme.followSystem': 'Seguir al sistema',
+  'theme.groupModern': 'Moderno',
+  'theme.groupEditor': 'Editor y Clásicos',
+  'theme.wordLight': 'claro',
+  'theme.wordDark': 'oscuro',
+  'theme.filterAll': 'Todos',
+  'theme.hint': 'Flechas o ratón previsualizan, Enter aplica, Esc cancela.',
+  'theme.empty': 'Ningún tema coincide con el filtro.',
+  'theme.countOf': '{shown} de {total} temas',
+  'theme.apply': 'Aplicar',
+  'theme.openPicker': 'Explorar…',
 };

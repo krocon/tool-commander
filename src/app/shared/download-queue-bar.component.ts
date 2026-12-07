@@ -67,12 +67,16 @@ import { IconComponent } from './icon.component';
   `,
   styles: [
     `
+      :host {
+        display: block;
+        container-type: inline-size;
+      }
       .queue-bar {
         display: grid;
-        grid-template-columns: 1fr minmax(72px, 120px) auto;
+        grid-template-columns: minmax(0, 1fr) minmax(60px, 110px) auto;
         align-items: center;
-        gap: 10px;
-        padding: 7px 12px;
+        gap: 8px;
+        padding: 6px 10px;
         background: var(--bg-surface);
         border-top: 1px solid var(--border-subtle);
         font-size: 12px;
@@ -96,6 +100,8 @@ import { IconComponent } from './icon.component';
         font-family: var(--font-mono);
         font-size: 11px;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .progress-track {
         height: 6px;
@@ -112,8 +118,10 @@ import { IconComponent } from './icon.component';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
+        min-block-size: 24px;
+        min-inline-size: 24px;
         border-radius: var(--radius-sm);
         border: 1px solid transparent;
         background: transparent;
@@ -123,6 +131,17 @@ import { IconComponent } from './icon.component';
       .icon-btn:hover {
         background: var(--bg-surface-hover);
         color: var(--text-primary);
+      }
+
+      @container (max-width: 480px) {
+        .queue-bar {
+          padding: 5px 8px;
+          gap: 6px;
+          font-size: 11px;
+        }
+        .queue-meta {
+          display: none;
+        }
       }
     `,
   ],

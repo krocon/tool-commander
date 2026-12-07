@@ -12,6 +12,7 @@ export const DE_TRANSLATIONS = {
   'shell.switchToPopover': 'In Popover-Modus wechseln',
   'shell.switchToLight': 'Helles Farbschema wählen',
   'shell.switchToDark': 'Dunkles Farbschema wählen',
+  'shell.chooseTheme': 'Farbschema wählen ({name})',
   'shell.selfUpdateAvailable': 'Tool Commander v{version} verfügbar',
   'shell.download': 'Herunterladen',
   'shell.whatsNew': 'Was ist neu',
@@ -235,6 +236,24 @@ export const DE_TRANSLATIONS = {
 
   // Shared
   'common.cancel': 'Abbrechen',
+
+  // Theme picker
+  'theme.pickerTitle': 'Farbschema',
+  'theme.filterPlaceholder': 'Name, hell, dunkel …',
+  'theme.filterAria': 'Farbschemata filtern',
+  'theme.filterClear': 'Filter leeren',
+  'theme.listAria': 'Farbschemata',
+  'theme.followSystem': 'System folgen',
+  'theme.groupModern': 'Modern',
+  'theme.groupEditor': 'Editor & Klassiker',
+  'theme.wordLight': 'hell',
+  'theme.wordDark': 'dunkel',
+  'theme.filterAll': 'Alle',
+  'theme.hint': 'Pfeiltasten oder Maus probieren ein Schema, Enter behält es, Esc geht zurück.',
+  'theme.empty': 'Kein Farbschema passt zum Filter.',
+  'theme.countOf': '{shown} von {total} Schemata',
+  'theme.apply': 'Übernehmen',
+  'theme.openPicker': 'Auswahl öffnen…',
 } as const;
 
 export type TranslationKey = keyof typeof DE_TRANSLATIONS;
@@ -252,6 +271,7 @@ export const EN_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.switchToPopover': 'Switch to popover mode',
   'shell.switchToLight': 'Switch to light theme',
   'shell.switchToDark': 'Switch to dark theme',
+  'shell.chooseTheme': 'Choose color theme ({name})',
   'shell.selfUpdateAvailable': 'Tool Commander v{version} available',
   'shell.download': 'Download',
   'shell.whatsNew': "What's new",
@@ -465,4 +485,21 @@ export const EN_TRANSLATIONS: Record<TranslationKey, string> = {
   'diag.replace': 'Replace existing',
 
   'common.cancel': 'Cancel',
+
+  'theme.pickerTitle': 'Color theme',
+  'theme.filterPlaceholder': 'Name, light, dark …',
+  'theme.filterAria': 'Filter color themes',
+  'theme.filterClear': 'Clear filter',
+  'theme.listAria': 'Color themes',
+  'theme.followSystem': 'Follow system',
+  'theme.groupModern': 'Modern',
+  'theme.groupEditor': 'Editor & Classics',
+  'theme.wordLight': 'light',
+  'theme.wordDark': 'dark',
+  'theme.filterAll': 'All',
+  'theme.hint': 'Arrow keys or pointer preview a theme, Enter keeps it, Esc cancels.',
+  'theme.empty': 'No color theme matches the filter.',
+  'theme.countOf': '{shown} of {total} themes',
+  'theme.apply': 'Apply',
+  'theme.openPicker': 'Browse themes…',
 };

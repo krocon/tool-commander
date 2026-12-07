@@ -1,4 +1,5 @@
 import { AppSettings, ThemeMode, WindowMode } from '../models/app.models';
+import { isKnownThemeMode } from '../theme/builtin-themes';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
@@ -21,7 +22,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 };
 
 function isThemeMode(value: unknown): value is ThemeMode {
-  return value === 'system' || value === 'dark' || value === 'light';
+  return isKnownThemeMode(value);
 }
 
 function isWindowMode(value: unknown): value is WindowMode {

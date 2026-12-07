@@ -106,60 +106,77 @@ import { ToolsStore } from '../tools/tools.store';
   `,
   styles: [
     `
+      :host {
+        display: block;
+        container-type: inline-size;
+        min-width: 0;
+      }
       .card {
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        padding: 12px 14px;
+        padding: 11px 13px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
       h2 {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-secondary);
         font-weight: 600;
       }
       .hint {
         margin: 0;
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--text-secondary);
       }
       .grid {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
       }
       .text-input,
       select {
         flex: 1;
-        min-width: 130px;
+        min-width: 110px;
         background: var(--bg-app);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        padding: 5px 8px;
+        padding: 4px 8px;
         font-size: 12px;
       }
       .btn-secondary,
       .btn-ghost {
         border-radius: var(--radius-sm);
-        padding: 5px 10px;
+        padding: 4px 9px;
         cursor: pointer;
         font-size: 12px;
         border: 1px solid var(--border-strong);
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
       }
       .btn-secondary {
         background: var(--accent);
         color: var(--accent-fg);
         border-color: transparent;
+        font-weight: 600;
+      }
+      .btn-secondary:hover {
+        background: var(--accent-hover);
       }
       .btn-ghost {
         background: transparent;
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       .actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
       }
       .status-msg {
         margin: 0;
@@ -170,6 +187,25 @@ import { ToolsStore } from '../tools/tools.store';
         margin: 0;
         font-size: 12px;
         color: var(--status-danger);
+      }
+
+      @container (max-width: 440px) {
+        .card {
+          padding: 8px 10px;
+          gap: 6px;
+          border-radius: var(--radius-sm);
+        }
+        .text-input,
+        select {
+          min-width: 96px;
+          padding: 4px 6px;
+          font-size: 11.5px;
+        }
+        .btn-secondary,
+        .btn-ghost {
+          padding: 3px 8px;
+          font-size: 11.5px;
+        }
       }
     `,
   ],

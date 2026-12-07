@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const stylesPath = resolve(root, 'src/styles.scss');
 const pairsPath = resolve(root, 'src/app/core/theme/contrast-pairs.json');
+const catalogPath = resolve(root, 'src/app/core/theme/builtin-themes.json');
 
 function extractBlock(css, marker) {
   const idx = css.indexOf(marker);
@@ -60,11 +61,12 @@ function contrastRatio(hex1, hex2) {
 
 const css = readFileSync(stylesPath, 'utf8');
 const pairs = JSON.parse(readFileSync(pairsPath, 'utf8'));
+const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
 
-const dark = extractBlock(css, ":root[data-theme='dark']");
-const light = extractBlock(css, ":root[data-theme='light']");
+const darkCss = extractBlock(css, ":root[data-theme='dark']");
+const lightCss = extractBlock(css, ":root[data-theme='light']");
 
-if (!dark || !light) {
+if (!darkCss || !lightCss) {
   console.error(
     "styles.scss must define both :root[data-theme='dark'] and :root[data-theme='light']",
   );
@@ -72,28 +74,52 @@ if (!dark || !light) {
 }
 
 const errors = [];
-for (const key of Object.keys(dark)) {
-  if (!(key in light)) errors.push(`Missing token in light theme: ${key}`);
+const expectedKeys = Object.keys(darkCss).sort();
+
+for (const key of expectedKeys) {
+  if (!(key in lightCss)) errors.push(`Missing token in light styles.scss: ${key}`);
 }
-for (const key of Object.keys(light)) {
-  if (!(key in dark)) errors.push(`Missing token in dark theme: ${key}`);
+for (const key of Object.keys(lightCss)) {
+  if (!(key in darkCss)) errors.push(`Missing token in dark styles.scss: ${key}`);
 }
 
-for (const [themeName, tokens] of [
-  ['dark', dark],
-  ['light', light],
-]) {
+const darkCatalog = catalog.find((t) => t.id === 'dark');
+const lightCatalog = catalog.find((t) => t.id === 'light');
+if (!darkCatalog || !lightCatalog) {
+  errors.push("builtin-themes.json must define base themes 'dark' and 'light'");
+} else {
+  for (const key of expectedKeys) {
+    if ((darkCatalog.tokens[key] ?? '').toLowerCase() !== darkCss[key].toLowerCase()) {
+      errors.push(
+        `styles.scss dark ${key} (${darkCss[key]}) differs from builtin-themes.json (${darkCatalog.tokens[key]})`,
+      );
+    }
+    if ((lightCatalog.tokens[key] ?? '').toLowerCase() !== lightCss[key].toLowerCase()) {
+      errors.push(
+        `styles.scss light ${key} (${lightCss[key]}) differs from builtin-themes.json (${lightCatalog.tokens[key]})`,
+      );
+    }
+  }
+}
+
+for (const theme of catalog) {
+  const tokens = theme.tokens ?? {};
+  for (const key of expectedKeys) {
+    if (!(key in tokens)) {
+      errors.push(`${theme.id}: missing token ${key}`);
+    }
+  }
   for (const [fg, bg, minRatio] of pairs) {
     const fgHex = resolveColor(tokens, fg);
     const bgHex = resolveColor(tokens, bg);
     if (!fgHex || !bgHex) {
-      errors.push(`${themeName}: missing or non-hex color for pair ${fg} on ${bg}`);
+      errors.push(`${theme.id}: missing or non-hex color for pair ${fg} on ${bg}`);
       continue;
     }
     const ratio = contrastRatio(fgHex, bgHex);
     if (ratio < minRatio) {
       errors.push(
-        `${themeName}: ${fg} (${fgHex}) on ${bg} (${bgHex}) = ${ratio.toFixed(2)}:1 (min ${minRatio}:1)`,
+        `${theme.id}: ${fg} (${fgHex}) on ${bg} (${bgHex}) = ${ratio.toFixed(2)}:1 (min ${minRatio}:1)`,
       );
     }
   }
@@ -104,4 +130,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`contrast ok: ${pairs.length} pairs verified in both dark and light themes`);
+console.log(`contrast ok: ${pairs.length} pairs verified across all ${catalog.length} themes`);

@@ -169,28 +169,44 @@ import { ProjectsStore } from './projects.store';
   `,
   styles: [
     `
+      :host {
+        display: block;
+        container-type: inline-size;
+        container-name: projects;
+      }
       .projects-page {
-        padding: 12px;
+        padding: 10px 12px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: tc-fade-in 180ms var(--ease-out);
+        }
       }
       .toolbar {
         display: flex;
         gap: 6px;
         align-items: center;
+        min-width: 0;
+        flex-shrink: 0;
       }
       .search-box {
         flex: 1;
+        min-width: 0;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 0 10px;
+        gap: 7px;
+        padding: 0 9px;
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        min-height: 32px;
+        min-height: 30px;
         color: var(--text-muted);
+        transition: border-color var(--dur-fast) var(--ease-out);
+      }
+      .search-box:focus-within {
+        border-color: var(--focus-ring);
       }
       .search-input {
         flex: 1;
@@ -204,16 +220,27 @@ import { ProjectsStore } from './projects.store';
       .roots-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
       }
       .pill {
         border: 1px solid var(--border-subtle);
         background: var(--bg-surface);
         color: var(--text-secondary);
         border-radius: 999px;
-        padding: 2px 10px;
-        font-size: 12px;
+        padding: 2px 9px;
+        min-block-size: 25px;
+        font-size: 11.5px;
+        font-weight: 500;
         cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out);
+      }
+      .pill:hover {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       .pill.active {
         background: var(--accent-soft);
@@ -223,13 +250,19 @@ import { ProjectsStore } from './projects.store';
       .root-chip {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 2px 8px;
+        gap: 4px;
+        padding: 2px 7px;
         border-radius: var(--radius-sm);
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         font-size: 11px;
         color: var(--text-secondary);
+        max-width: 100%;
+      }
+      .root-chip .mono {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .chip-close {
         border: none;
@@ -244,7 +277,7 @@ import { ProjectsStore } from './projects.store';
         justify-content: center;
       }
       .banner {
-        padding: 8px 10px;
+        padding: 7px 10px;
         border-radius: var(--radius-sm);
         font-size: 12px;
       }
@@ -257,7 +290,7 @@ import { ProjectsStore } from './projects.store';
         color: var(--status-info);
       }
       .empty-card {
-        padding: 28px 16px;
+        padding: 22px 14px;
         text-align: center;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
@@ -265,12 +298,12 @@ import { ProjectsStore } from './projects.store';
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
       }
       .empty-msg {
         text-align: center;
         color: var(--text-muted);
-        padding: 24px 0;
+        padding: 20px 0;
       }
       .project-list {
         list-style: none;
@@ -278,27 +311,31 @@ import { ProjectsStore } from './projects.store';
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
       }
       .project-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 7px 10px;
+        padding: 6px 9px;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out);
       }
       .project-row:hover {
         background: var(--bg-surface-hover);
+        border-color: var(--border-strong);
       }
       .row-main {
         flex: 1;
         min-width: 0;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
         border: none;
         background: transparent;
         text-align: left;
@@ -314,27 +351,37 @@ import { ProjectsStore } from './projects.store';
         display: flex;
         flex-direction: column;
         min-width: 0;
-        gap: 2px;
+        gap: 1px;
       }
       .row-top {
         display: flex;
         align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
+        gap: 5px;
+        flex-wrap: nowrap;
+        min-width: 0;
       }
       .proj-name {
         font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
       }
       .branch-badge {
         display: inline-flex;
         align-items: center;
         gap: 3px;
         font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: 10.5px;
         padding: 1px 6px;
         border-radius: 999px;
         background: var(--accent-soft);
         color: var(--accent);
+        white-space: nowrap;
+        flex-shrink: 0;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .proj-path {
         color: var(--text-muted);
@@ -345,7 +392,7 @@ import { ProjectsStore } from './projects.store';
       .row-actions {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 3px;
         flex-shrink: 0;
       }
       .tool-select {
@@ -361,33 +408,46 @@ import { ProjectsStore } from './projects.store';
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 5px 10px;
+        padding: 4px 10px;
         border-radius: var(--radius-sm);
         font-weight: 600;
         font-size: 12px;
         cursor: pointer;
         border: 1px solid transparent;
+        white-space: nowrap;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
       }
       .btn-primary {
         background: var(--accent);
         color: var(--accent-fg);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
       }
       .btn-secondary {
         background: var(--bg-surface);
         color: var(--text-primary);
         border-color: var(--border-strong);
       }
+      .btn-secondary:hover {
+        background: var(--bg-surface-hover);
+      }
       .icon-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: var(--radius-sm);
         border: 1px solid transparent;
         background: transparent;
         color: var(--text-secondary);
         cursor: pointer;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
       }
       .icon-btn:hover {
         background: var(--bg-app);
@@ -399,6 +459,76 @@ import { ProjectsStore } from './projects.store';
       .mono {
         font-family: var(--font-mono);
         font-size: 11px;
+      }
+
+      @container projects (max-width: 540px) {
+        .projects-page {
+          padding: 7px 8px;
+          gap: 5px;
+        }
+        .toolbar {
+          gap: 4px;
+        }
+        .search-box {
+          min-height: 28px;
+          padding: 0 8px;
+          font-size: 12px;
+        }
+        .btn-secondary {
+          padding: 4px 8px;
+          font-size: 11.5px;
+          min-block-size: 28px;
+        }
+        .filter-bar,
+        .roots-bar {
+          gap: 4px;
+        }
+        .pill {
+          padding: 2px 8px;
+          font-size: 11px;
+          min-block-size: 23px;
+        }
+        .root-chip {
+          padding: 1px 6px;
+          font-size: 10.5px;
+        }
+        .project-list {
+          gap: 3px;
+        }
+        .project-row {
+          padding: 5px 7px;
+          gap: 5px;
+          border-radius: var(--radius-sm);
+        }
+        .row-main {
+          gap: 7px;
+        }
+        .row-main img {
+          width: 22px;
+          height: 22px;
+        }
+        .proj-name {
+          font-size: 12.5px;
+        }
+        .branch-badge {
+          font-size: 10px;
+          padding: 0 5px;
+          max-width: 92px;
+        }
+        .proj-path {
+          font-size: 10.5px;
+        }
+        .tool-select {
+          max-width: 92px;
+          padding: 2px 4px;
+          font-size: 10.5px;
+        }
+        .icon-btn {
+          width: 24px;
+          height: 24px;
+          min-block-size: 24px;
+          min-inline-size: 24px;
+        }
       }
     `,
   ],

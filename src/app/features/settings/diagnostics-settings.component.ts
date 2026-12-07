@@ -145,14 +145,19 @@ import { buildDiagnosticRows } from './diagnostics-logic';
   `,
   styles: [
     `
+      :host {
+        display: block;
+        container-type: inline-size;
+        min-width: 0;
+      }
       .card {
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        padding: 12px 14px;
+        padding: 11px 13px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
       .head-row {
         display: flex;
@@ -163,7 +168,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
       h2,
       h3 {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-secondary);
         font-weight: 600;
       }
@@ -171,7 +176,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
         font-size: 12px;
       }
       .diag-list {
@@ -180,22 +185,23 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
       .diag-list li {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 6px 8px;
+        padding: 5px 8px;
         background: var(--bg-app);
         border-radius: var(--radius-sm);
         font-size: 12px;
+        flex-wrap: wrap;
       }
       .diag-left {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
       }
       .dot {
         width: 8px;
@@ -217,10 +223,10 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         background: var(--bg-app);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-sm);
-        padding: 8px 10px;
+        padding: 7px 9px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
         font-size: 12px;
       }
       .preview-title {
@@ -235,24 +241,36 @@ import { buildDiagnosticRows } from './diagnostics-logic';
       }
       .actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
         flex-wrap: wrap;
       }
       .btn-secondary,
       .btn-ghost {
         border-radius: var(--radius-sm);
-        padding: 5px 10px;
+        padding: 4px 9px;
         cursor: pointer;
         font-size: 12px;
         border: 1px solid var(--border-strong);
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
       }
       .btn-secondary {
         background: var(--accent);
         color: var(--accent-fg);
         border-color: transparent;
+        font-weight: 600;
+      }
+      .btn-secondary:hover {
+        background: var(--accent-hover);
       }
       .btn-ghost {
         background: transparent;
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       .btn-ghost.danger {
         color: var(--status-danger);
@@ -265,6 +283,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
       .mono {
         font-family: var(--font-mono);
         font-size: 11px;
+        word-break: break-all;
       }
       .status-msg {
         margin: 0;
@@ -275,6 +294,23 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         margin: 0;
         font-size: 12px;
         color: var(--status-danger);
+      }
+
+      @container (max-width: 440px) {
+        .card {
+          padding: 8px 10px;
+          gap: 6px;
+          border-radius: var(--radius-sm);
+        }
+        .diag-list li {
+          padding: 4px 7px;
+          font-size: 11.5px;
+        }
+        .btn-secondary,
+        .btn-ghost {
+          padding: 3px 8px;
+          font-size: 11.5px;
+        }
       }
     `,
   ],

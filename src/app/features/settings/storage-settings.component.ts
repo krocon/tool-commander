@@ -111,14 +111,19 @@ import { computeStorageShares } from './storage-logic';
   `,
   styles: [
     `
+      :host {
+        display: block;
+        container-type: inline-size;
+        min-width: 0;
+      }
       .card {
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        padding: 12px 14px;
+        padding: 11px 13px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
       .head-row {
         display: flex;
@@ -128,32 +133,32 @@ import { computeStorageShares } from './storage-logic';
       }
       h2 {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-secondary);
         font-weight: 600;
       }
       .summary-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+        gap: 6px;
       }
       .stat {
         background: var(--bg-app);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-sm);
-        padding: 7px 9px;
+        padding: 6px 8px;
         display: flex;
         flex-direction: column;
         gap: 2px;
         font-size: 12px;
       }
       .stat-label {
-        font-size: 11px;
+        font-size: 10.5px;
         color: var(--text-secondary);
       }
       .bar {
         display: flex;
-        height: 8px;
+        height: 7px;
         border-radius: 999px;
         overflow: hidden;
         background: var(--bg-app);
@@ -169,16 +174,24 @@ import { computeStorageShares } from './storage-logic';
       }
       .actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
         flex-wrap: wrap;
       }
       .btn-ghost {
         background: transparent;
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        padding: 5px 10px;
+        padding: 4px 9px;
         cursor: pointer;
         font-size: 12px;
+        color: var(--text-secondary);
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
+      }
+      .btn-ghost:hover:not(:disabled) {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       .btn-ghost:disabled {
         opacity: 0.5;
@@ -197,14 +210,14 @@ import { computeStorageShares } from './storage-logic';
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
       .tool-usage li {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 6px 8px;
+        padding: 5px 8px;
         background: var(--bg-app);
         border-radius: var(--radius-sm);
         font-size: 12px;
@@ -223,6 +236,26 @@ import { computeStorageShares } from './storage-logic';
         margin: 0;
         font-size: 12px;
         color: var(--status-danger);
+      }
+
+      @container (max-width: 440px) {
+        .card {
+          padding: 8px 10px;
+          gap: 6px;
+          border-radius: var(--radius-sm);
+        }
+        .summary-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 5px;
+        }
+        .stat {
+          padding: 5px 7px;
+          font-size: 11.5px;
+        }
+        .btn-ghost {
+          padding: 3px 8px;
+          font-size: 11.5px;
+        }
       }
     `,
   ],

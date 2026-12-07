@@ -22,5 +22,6 @@
   ["--status-info", "--status-info-bg", 4.5],
   ["--focus-ring", "--bg-app", 3.0],
   ["--focus-ring", "--bg-surface", 3.0],
-  ["--border-strong", "--bg-surface", 2.0]
+  ["--border-strong", "--bg-surface", 2.0],
+  ["--scrollbar-thumb", "--scrollbar-track", 3.0]
 ]

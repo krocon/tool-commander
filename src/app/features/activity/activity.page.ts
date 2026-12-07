@@ -169,11 +169,20 @@ import { DownloadsStore } from './downloads.store';
   `,
   styles: [
     `
+      :host {
+        display: block;
+        container-type: inline-size;
+        container-name: activity;
+      }
       .activity-page {
-        padding: 14px;
+        padding: 10px 12px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: tc-fade-in 180ms var(--ease-out);
+        }
       }
       .page-head,
       .head-actions,
@@ -195,7 +204,7 @@ import { DownloadsStore } from './downloads.store';
         font-size: 15px;
       }
       .scheduler-bar {
-        padding: 8px 10px;
+        padding: 7px 10px;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
@@ -203,11 +212,11 @@ import { DownloadsStore } from './downloads.store';
       }
       .search-input {
         flex: 1;
-        min-width: 140px;
+        min-width: 130px;
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        padding: 5px 9px;
+        padding: 4px 9px;
       }
       .pill {
         border: 1px solid var(--border-subtle);
@@ -215,8 +224,18 @@ import { DownloadsStore } from './downloads.store';
         color: var(--text-secondary);
         border-radius: 999px;
         padding: 2px 9px;
-        font-size: 12px;
+        min-block-size: 25px;
+        font-size: 11.5px;
+        font-weight: 500;
         cursor: pointer;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out);
+      }
+      .pill:hover {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       .pill.active {
         background: var(--accent-soft);
@@ -229,13 +248,21 @@ import { DownloadsStore } from './downloads.store';
         align-items: center;
         gap: 5px;
         border-radius: var(--radius-sm);
-        padding: 4px 10px;
+        padding: 4px 9px;
         cursor: pointer;
         font-size: 12px;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
       }
       .btn-ghost {
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+      .btn-ghost:hover {
+        background: var(--bg-surface-hover);
+        color: var(--text-primary);
       }
       .btn-secondary {
         background: var(--accent);
@@ -243,20 +270,23 @@ import { DownloadsStore } from './downloads.store';
         border: 1px solid transparent;
         font-weight: 600;
       }
+      .btn-secondary:hover {
+        background: var(--accent-hover);
+      }
       .alert {
-        padding: 8px 10px;
+        padding: 7px 10px;
         border-radius: var(--radius-sm);
         background: var(--status-danger-bg);
         color: var(--status-danger);
       }
       .notice {
-        padding: 8px 10px;
+        padding: 7px 10px;
         border-radius: var(--radius-sm);
         background: var(--status-info-bg);
         color: var(--status-info);
       }
       .empty {
-        margin: 24px 0;
+        margin: 20px 0;
         text-align: center;
         color: var(--text-muted);
       }
@@ -266,22 +296,31 @@ import { DownloadsStore } from './downloads.store';
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 5px;
       }
       .event-row {
         display: grid;
         grid-template-columns: auto 1fr auto;
         align-items: start;
-        gap: 10px;
-        padding: 10px 12px;
+        gap: 8px 10px;
+        padding: 8px 10px;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out);
+      }
+      .event-row:hover {
+        background: var(--bg-surface-hover);
+      }
+      .event-body {
+        min-width: 0;
       }
       .badge {
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
-        padding: 2px 7px;
+        padding: 1px 7px;
         border-radius: 999px;
         text-transform: uppercase;
         background: var(--status-info-bg);
@@ -304,19 +343,19 @@ import { DownloadsStore } from './downloads.store';
       }
       .event-detail {
         color: var(--text-secondary);
-        font-size: 12px;
+        font-size: 11.5px;
         word-break: break-word;
       }
       .event-ts,
       .mono {
         color: var(--text-muted);
-        font-size: 11px;
+        font-size: 10.5px;
         font-family: var(--font-mono);
       }
       .downloads-box {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
       }
       .box-head {
         display: flex;
@@ -325,12 +364,64 @@ import { DownloadsStore } from './downloads.store';
       }
       .box-head h2 {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-secondary);
       }
       .dl-actions {
         display: flex;
-        gap: 6px;
+        gap: 5px;
+      }
+
+      @container activity (max-width: 540px) {
+        .activity-page {
+          padding: 7px 8px;
+          gap: 6px;
+        }
+        h1 {
+          font-size: 14px;
+        }
+        .head-actions {
+          gap: 4px;
+        }
+        .btn-ghost,
+        .btn-secondary {
+          padding: 3px 7px;
+          font-size: 11px;
+          min-block-size: 24px;
+        }
+        .scheduler-bar {
+          padding: 6px 8px;
+          font-size: 11.5px;
+          gap: 5px;
+        }
+        .filter-row {
+          gap: 5px;
+        }
+        .search-input {
+          padding: 4px 7px;
+          font-size: 12px;
+        }
+        .pill {
+          padding: 2px 7px;
+          font-size: 11px;
+          min-block-size: 23px;
+        }
+        .event-list {
+          gap: 4px;
+        }
+        .event-row {
+          grid-template-columns: auto minmax(0, 1fr);
+          padding: 6px 8px;
+          gap: 3px 8px;
+          border-radius: var(--radius-sm);
+        }
+        .event-ts {
+          grid-column: 2;
+          font-size: 10px;
+        }
+        .dl-actions {
+          grid-column: 2;
+        }
       }
     `,
   ],

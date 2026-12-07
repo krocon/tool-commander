@@ -178,7 +178,7 @@ import { ToolsStore } from './tools.store';
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
         background: var(--bg-app);
-        padding: 8px 10px;
+        padding: 7px 9px;
       }
       summary {
         cursor: pointer;
@@ -187,22 +187,22 @@ import { ToolsStore } from './tools.store';
         color: var(--text-secondary);
       }
       .ts-body {
-        margin-top: 10px;
+        margin-top: 8px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
       .ts-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
         font-size: 12px;
       }
       .ts-stack {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
         font-size: 12px;
       }
       .ts-label {
@@ -210,7 +210,7 @@ import { ToolsStore } from './tools.store';
       }
       .ts-inline {
         display: flex;
-        gap: 6px;
+        gap: 5px;
       }
       .ts-input,
       select {
@@ -222,15 +222,21 @@ import { ToolsStore } from './tools.store';
       }
       .ts-input {
         flex: 1;
-        min-width: 70px;
+        min-width: 60px;
       }
       .ts-btn {
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        padding: 4px 8px;
+        padding: 3px 8px;
         font-size: 11px;
         cursor: pointer;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
+      }
+      .ts-btn:hover {
+        background: var(--bg-surface-hover);
       }
       .ts-btn.danger {
         color: var(--status-danger);
@@ -258,13 +264,15 @@ import { ToolsStore } from './tools.store';
         background: transparent;
         cursor: pointer;
         padding: 0 2px;
+        min-block-size: 18px;
+        min-inline-size: 18px;
         color: var(--text-secondary);
       }
       .ts-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        padding-top: 4px;
+        gap: 5px;
+        padding-top: 3px;
       }
       .ts-err {
         margin: 0;

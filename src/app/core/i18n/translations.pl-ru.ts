@@ -13,6 +13,7 @@ export const PL_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.switchToPopover': 'Przełącz na tryb popover',
   'shell.switchToLight': 'Wybierz jasny motyw',
   'shell.switchToDark': 'Wybierz ciemny motyw',
+  'shell.chooseTheme': 'Wybierz motyw kolorów ({name})',
   'shell.selfUpdateAvailable': 'Dostępny Tool Commander v{version}',
   'shell.download': 'Pobierz',
   'shell.whatsNew': 'Co nowego',
@@ -226,6 +227,23 @@ export const PL_TRANSLATIONS: Record<TranslationKey, string> = {
   'diag.replace': 'Zastąp istniejące',
 
   'common.cancel': 'Anuluj',
+
+  'theme.pickerTitle': 'Motyw kolorów',
+  'theme.filterPlaceholder': 'Nazwa, jasny, ciemny …',
+  'theme.filterAria': 'Filtruj motywy',
+  'theme.filterClear': 'Wyczyść filtr',
+  'theme.listAria': 'Motywy kolorów',
+  'theme.followSystem': 'Zgodnie z systemem',
+  'theme.groupModern': 'Nowoczesne',
+  'theme.groupEditor': 'Edytor i Klasyczne',
+  'theme.wordLight': 'jasny',
+  'theme.wordDark': 'ciemny',
+  'theme.filterAll': 'Wszystkie',
+  'theme.hint': 'Strzałki lub mysz dają podgląd, Enter zatwierdza, Esc anuluje.',
+  'theme.empty': 'Żaden motyw nie pasuje do filtra.',
+  'theme.countOf': '{shown} z {total} motywów',
+  'theme.apply': 'Zastosuj',
+  'theme.openPicker': 'Przeglądaj…',
 };
 
 export const RU_TRANSLATIONS: Record<TranslationKey, string> = {
@@ -241,6 +259,7 @@ export const RU_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.switchToPopover': 'Переключить в режим поповера',
   'shell.switchToLight': 'Светлая тема',
   'shell.switchToDark': 'Тёмная тема',
+  'shell.chooseTheme': 'Выбрать цветовую тему ({name})',
   'shell.selfUpdateAvailable': 'Доступен Tool Commander v{version}',
   'shell.download': 'Скачать',
   'shell.whatsNew': 'Что нового',
@@ -454,4 +473,21 @@ export const RU_TRANSLATIONS: Record<TranslationKey, string> = {
   'diag.replace': 'Заменить текущие',
 
   'common.cancel': 'Отмена',
+
+  'theme.pickerTitle': 'Цветовая тема',
+  'theme.filterPlaceholder': 'Название, светлая, тёмная …',
+  'theme.filterAria': 'Фильтр цветовых тем',
+  'theme.filterClear': 'Очистить фильтр',
+  'theme.listAria': 'Цветовые темы',
+  'theme.followSystem': 'Как в системе',
+  'theme.groupModern': 'Современные',
+  'theme.groupEditor': 'Редактор и классика',
+  'theme.wordLight': 'светлая',
+  'theme.wordDark': 'тёмная',
+  'theme.filterAll': 'Все',
+  'theme.hint': 'Стрелки или мышь — предпросмотр, Enter — применить, Esc — отмена.',
+  'theme.empty': 'Подходящие темы не найдены.',
+  'theme.countOf': '{shown} из {total} тем',
+  'theme.apply': 'Применить',
+  'theme.openPicker': 'Обзор тем…',
 };

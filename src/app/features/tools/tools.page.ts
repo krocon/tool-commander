@@ -55,12 +55,18 @@ import { ToolsStore } from './tools.store';
           </div>
           <button
             type="button"
-            class="btn-secondary"
+            class="btn-secondary refresh-btn"
             [disabled]="store.refreshingReleases()"
+            [attr.aria-label]="
+              store.refreshingReleases() ? i18n.t('tools.checking') : i18n.t('tools.checkReleases')
+            "
+            [title]="
+              store.refreshingReleases() ? i18n.t('tools.checking') : i18n.t('tools.checkReleases')
+            "
             (click)="store.refreshReleases(false)"
           >
-            <app-icon name="refresh" [size]="14" />
-            <span>{{
+            <app-icon name="refresh" [size]="14" [class.spinning]="store.refreshingReleases()" />
+            <span class="refresh-label">{{
               store.refreshingReleases() ? i18n.t('tools.checking') : i18n.t('tools.checkReleases')
             }}</span>
           </button>
@@ -168,7 +174,7 @@ import { ToolsStore } from './tools.store';
                       </button>
                       <button
                         type="button"
-                        class="icon-btn"
+                        class="icon-btn update-launch-btn"
                         [attr.aria-label]="entry.tool.name + ' ' + i18n.t('tools.open')"
                         (click)="store.launch(entry.tool.id)"
                       >
@@ -177,7 +183,7 @@ import { ToolsStore } from './tools.store';
                     } @else {
                       <button
                         type="button"
-                        class="btn-primary"
+                        class="btn-tonal"
                         [attr.aria-label]="entry.tool.name + ' ' + i18n.t('tools.open')"
                         (click)="store.launch(entry.tool.id)"
                       >
@@ -250,7 +256,7 @@ import { ToolsStore } from './tools.store';
                     } @else if (entry.latestRelease?.assets?.primaryAsset) {
                       <button
                         type="button"
-                        class="btn-primary"
+                        class="btn-tonal"
                         [attr.aria-label]="entry.tool.name + ' ' + i18n.t('tools.install')"
                         (click)="store.install(entry.tool.id)"
                       >
@@ -550,35 +556,51 @@ import { ToolsStore } from './tools.store';
         grid-template-columns: 1fr;
         height: 100%;
         position: relative;
+        container-type: inline-size;
+        container-name: tools;
       }
-      @media (min-width: 820px) {
+      @media (min-width: 740px) {
         .tools-layout {
-          grid-template-columns: minmax(380px, 1.3fr) minmax(320px, 0.95fr);
+          grid-template-columns: minmax(320px, 1.25fr) minmax(290px, 0.95fr);
         }
       }
       .list-pane {
-        padding: 12px;
+        padding: 10px 12px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
+        min-width: 0;
+        container-type: inline-size;
+        container-name: listpane;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: tc-fade-in 180ms var(--ease-out);
+        }
       }
       .toolbar {
         display: flex;
         gap: 6px;
         align-items: center;
+        min-width: 0;
+        flex-shrink: 0;
       }
       .search-box {
         flex: 1;
+        min-width: 0;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 0 10px;
+        gap: 7px;
+        padding: 0 9px;
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        min-height: 32px;
+        min-height: 30px;
         color: var(--text-muted);
+        transition: border-color var(--dur-fast) var(--ease-out);
+      }
+      .search-box:focus-within {
+        border-color: var(--focus-ring);
       }
       .search-input {
         flex: 1;
@@ -588,19 +610,34 @@ import { ToolsStore } from './tools.store';
         outline: none;
         min-width: 0;
       }
+      .spinning {
+        @media (prefers-reduced-motion: no-preference) {
+          animation: tc-spin 0.9s linear infinite;
+        }
+      }
       .category-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 5px;
+        gap: 4px;
+        min-width: 0;
+        flex-shrink: 0;
       }
       .pill {
         border: 1px solid var(--border-subtle);
         background: var(--bg-surface);
         color: var(--text-secondary);
         border-radius: 999px;
-        padding: 2px 10px;
-        font-size: 12px;
+        padding: 2px 9px;
+        min-block-size: 25px;
+        font-size: 11.5px;
+        font-weight: 500;
         cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out);
       }
       .pill:hover {
         background: var(--bg-surface-hover);
@@ -612,13 +649,15 @@ import { ToolsStore } from './tools.store';
         border-color: var(--accent);
       }
       .banner {
-        padding: 8px 10px;
+        padding: 7px 10px;
         border-radius: var(--radius-sm);
         font-size: 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        border: 1px solid transparent;
+        flex-shrink: 0;
       }
       .banner.error {
         background: var(--status-danger-bg);
@@ -631,13 +670,16 @@ import { ToolsStore } from './tools.store';
       .banner.update {
         background: var(--status-success-bg);
         color: var(--status-success);
+        border-color: color-mix(in oklab, var(--status-success) 25%, transparent);
       }
       .group-title {
-        margin: 6px 2px 2px;
-        font-size: 11px;
+        margin: 4px 2px 0;
+        font-size: 10.5px;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
         color: var(--text-muted);
+        flex-shrink: 0;
       }
       .tool-list {
         list-style: none;
@@ -645,30 +687,37 @@ import { ToolsStore } from './tools.store';
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
+        flex-shrink: 0;
       }
       .tool-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 6px 8px;
+        padding: 5px 8px;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out),
+          box-shadow var(--dur-fast) var(--ease-out);
       }
       .tool-row:hover {
         background: var(--bg-surface-hover);
+        border-color: var(--border-strong);
       }
       .tool-row.selected {
         border-color: var(--accent);
+        box-shadow: inset 3px 0 0 var(--accent);
       }
       .row-main {
         flex: 1;
         min-width: 0;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
         border: none;
         background: transparent;
         text-align: left;
@@ -677,13 +726,15 @@ import { ToolsStore } from './tools.store';
       }
       .app-icon-wrap {
         position: relative;
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
         flex-shrink: 0;
         display: grid;
         place-items: center;
       }
       .app-icon-wrap img {
+        width: 100%;
+        height: 100%;
         border-radius: 7px;
         object-fit: contain;
       }
@@ -691,58 +742,75 @@ import { ToolsStore } from './tools.store';
         position: absolute;
         right: -2px;
         bottom: -2px;
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
         background: var(--status-success);
         border: 2px solid var(--bg-surface);
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: tc-pulse 2.8s var(--ease-out) infinite;
+        }
       }
       .row-text {
         display: flex;
         flex-direction: column;
         min-width: 0;
-        gap: 2px;
+        gap: 1px;
       }
       .row-top {
         display: flex;
         align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
+        gap: 5px;
+        flex-wrap: nowrap;
+        min-width: 0;
       }
       .tool-name {
         font-weight: 600;
         color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
       }
       .ver-badge {
         font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: 10.5px;
         padding: 1px 6px;
         border-radius: 999px;
         background: var(--accent-soft);
         color: var(--accent);
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .update-badge,
       .active-tag {
         background: var(--status-success-bg);
         color: var(--status-success);
-        font-size: 11px;
+        font-size: 10.5px;
         padding: 1px 6px;
         border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .busy-tag {
-        font-size: 11px;
-        padding: 2px 8px;
+        font-size: 10.5px;
+        padding: 2px 7px;
         border-radius: 999px;
         background: var(--status-info-bg);
         color: var(--status-info);
+        white-space: nowrap;
       }
       .cat-tag,
       .muted-tag {
         font-size: 11px;
         color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .pre-tag {
-        font-size: 11px;
+        font-size: 10.5px;
         padding: 1px 6px;
         border-radius: 999px;
         background: var(--status-warning-bg);
@@ -756,7 +824,7 @@ import { ToolsStore } from './tools.store';
         color: var(--status-success);
       }
       .tool-tagline {
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--text-secondary);
         white-space: nowrap;
         overflow: hidden;
@@ -766,14 +834,16 @@ import { ToolsStore } from './tools.store';
       .inline-actions {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 3px;
         flex-shrink: 0;
       }
       .btn-primary,
+      .btn-tonal,
       .btn-secondary,
       .btn-ghost {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 5px;
         padding: 4px 10px;
         border-radius: var(--radius-sm);
@@ -781,6 +851,27 @@ import { ToolsStore } from './tools.store';
         font-size: 12px;
         font-weight: 600;
         border: 1px solid transparent;
+        white-space: nowrap;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out),
+          border-color var(--dur-fast) var(--ease-out);
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            background-color var(--dur-fast) var(--ease-out),
+            color var(--dur-fast) var(--ease-out),
+            border-color var(--dur-fast) var(--ease-out),
+            transform var(--dur-fast) var(--ease-out);
+        }
+      }
+      .btn-primary:active,
+      .btn-tonal:active,
+      .btn-secondary:active,
+      .btn-ghost:active {
+        @media (prefers-reduced-motion: no-preference) {
+          transform: scale(0.97);
+        }
       }
       .btn-primary {
         background: var(--accent);
@@ -789,8 +880,18 @@ import { ToolsStore } from './tools.store';
       .btn-primary:hover {
         background: var(--accent-hover);
       }
+      .btn-tonal {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: color-mix(in oklab, var(--accent) 28%, var(--border-subtle));
+      }
+      .btn-tonal:hover {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: transparent;
+      }
       .btn-secondary {
-        background: var(--bg-app);
+        background: var(--bg-surface);
         color: var(--text-primary);
         border-color: var(--border-strong);
       }
@@ -814,6 +915,9 @@ import { ToolsStore } from './tools.store';
         font-size: 12px;
         padding: 2px 4px;
       }
+      .btn-link:hover {
+        text-decoration: underline;
+      }
       .btn-link.danger {
         color: var(--status-danger);
       }
@@ -821,13 +925,16 @@ import { ToolsStore } from './tools.store';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: var(--radius-sm);
         border: 1px solid transparent;
         background: transparent;
         color: var(--text-secondary);
         cursor: pointer;
+        transition:
+          background-color var(--dur-fast) var(--ease-out),
+          color var(--dur-fast) var(--ease-out);
       }
       .icon-btn:hover {
         background: var(--bg-app);
@@ -839,22 +946,29 @@ import { ToolsStore } from './tools.store';
       .empty-msg {
         text-align: center;
         color: var(--text-muted);
-        padding: 32px 12px;
+        padding: 24px 12px;
       }
       .detail-pane {
         border-left: 1px solid var(--border-subtle);
         background: var(--bg-surface);
-        padding: 16px;
+        padding: 14px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 11px;
+        min-width: 0;
+        container-type: inline-size;
+        container-name: detailpane;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: tc-fade-in 180ms var(--ease-out);
+        }
       }
       .mobile-back {
         display: none;
         align-self: flex-start;
       }
-      @media (max-width: 819px) {
+      @media (max-width: 739px) {
         .detail-pane {
           display: none;
           position: absolute;
@@ -872,42 +986,46 @@ import { ToolsStore } from './tools.store';
       .detail-head {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
       .detail-title-row {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
+        min-width: 0;
       }
       .detail-title-row h2 {
         margin: 0;
-        font-size: 16px;
+        font-size: 15px;
       }
       .detail-repo {
         margin: 2px 0 0;
-        font-size: 12px;
+        font-size: 11.5px;
         font-family: var(--font-mono);
         color: var(--text-muted);
+        word-break: break-all;
       }
       .detail-icon {
-        border-radius: 10px;
+        border-radius: 9px;
         object-fit: contain;
+        flex-shrink: 0;
       }
       .detail-desc {
         margin: 0;
         color: var(--text-secondary);
+        font-size: 12.5px;
       }
       .detail-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
       }
       .detail-meta {
         margin: 0;
         display: grid;
         grid-template-columns: auto 1fr;
-        gap: 8px 12px;
-        font-size: 12px;
+        gap: 5px 10px;
+        font-size: 11.5px;
       }
       .detail-meta dt {
         color: var(--text-muted);
@@ -919,11 +1037,11 @@ import { ToolsStore } from './tools.store';
       .releases-block {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
       }
       .releases-block h3 {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-secondary);
       }
       .empty-inline {
@@ -937,10 +1055,10 @@ import { ToolsStore } from './tools.store';
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
       }
       .release-item {
-        padding: 8px 10px;
+        padding: 7px 9px;
         background: var(--bg-app);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-sm);
@@ -953,7 +1071,7 @@ import { ToolsStore } from './tools.store';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
       }
       .mono {
@@ -961,13 +1079,13 @@ import { ToolsStore } from './tools.store';
         font-size: 11px;
       }
       .dev-box {
-        padding: 8px 10px;
+        padding: 7px 9px;
         border-radius: var(--radius-sm);
         background: var(--bg-app);
         border: 1px solid var(--border-subtle);
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
       }
       .dialog-inner {
         display: flex;
@@ -978,23 +1096,173 @@ import { ToolsStore } from './tools.store';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
+        padding: 10px 14px;
         border-bottom: 1px solid var(--border-subtle);
       }
       .dialog-head h1 {
         margin: 0;
-        font-size: 15px;
+        font-size: 14px;
       }
       .dialog-body {
-        padding: 14px 16px;
+        padding: 12px 14px;
         overflow-y: auto;
       }
       .dialog-foot {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        padding: 10px 16px;
+        padding: 9px 14px;
         border-top: 1px solid var(--border-subtle);
+      }
+
+      @container tools (max-width: 560px) {
+        .list-pane {
+          padding: 7px 8px;
+          gap: 5px;
+        }
+        .detail-pane {
+          padding: 10px;
+          gap: 8px;
+        }
+      }
+
+      /* Compact high-density layout for narrow windows & popover mode */
+      @container listpane (max-width: 520px) {
+        .toolbar {
+          gap: 5px;
+        }
+        .search-box {
+          min-height: 28px;
+          padding: 0 8px;
+          gap: 6px;
+          font-size: 12px;
+        }
+        .refresh-btn {
+          padding: 4px 7px;
+          min-block-size: 28px;
+        }
+        .refresh-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .category-bar {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          gap: 4px;
+          padding-bottom: 1px;
+        }
+        .category-bar::-webkit-scrollbar {
+          display: none;
+        }
+        .pill {
+          padding: 2px 8px;
+          font-size: 11px;
+          min-block-size: 23px;
+        }
+        .banner {
+          padding: 5px 8px;
+          font-size: 11.5px;
+          gap: 6px;
+        }
+        .group-title {
+          margin: 2px 2px 0;
+          font-size: 10px;
+        }
+        .tool-list {
+          gap: 3px;
+        }
+        .tool-row {
+          padding: 4px 6px;
+          gap: 5px;
+          border-radius: var(--radius-sm);
+        }
+        .row-main {
+          gap: 7px;
+          padding: 1px;
+        }
+        .app-icon-wrap {
+          width: 26px;
+          height: 26px;
+        }
+        .app-icon-wrap img {
+          border-radius: 6px;
+        }
+        .running-dot {
+          width: 8px;
+          height: 8px;
+        }
+        .tool-name {
+          font-size: 12.5px;
+        }
+        .ver-badge,
+        .update-badge {
+          font-size: 10px;
+          padding: 0 5px;
+        }
+        .tool-tagline {
+          font-size: 11px;
+          line-height: 1.25;
+        }
+        .row-actions {
+          gap: 2px;
+        }
+        .btn-primary,
+        .btn-tonal,
+        .btn-secondary,
+        .btn-ghost {
+          padding: 3px 8px;
+          font-size: 11px;
+          min-block-size: 24px;
+        }
+        .icon-btn {
+          width: 24px;
+          height: 24px;
+          min-block-size: 24px;
+          min-inline-size: 24px;
+        }
+      }
+
+      @container listpane (max-width: 410px) {
+        .update-launch-btn {
+          display: none;
+        }
+        .tool-row {
+          padding: 4px 5px;
+          gap: 4px;
+        }
+        .row-main {
+          gap: 6px;
+        }
+        .btn-primary,
+        .btn-tonal,
+        .btn-secondary {
+          padding: 3px 6px;
+          font-size: 10.5px;
+        }
+      }
+
+      @container detailpane (max-width: 480px) {
+        .detail-icon {
+          width: 34px;
+          height: 34px;
+        }
+        .detail-title-row h2 {
+          font-size: 14px;
+        }
+        .detail-desc {
+          font-size: 12px;
+        }
+        .detail-actions {
+          gap: 5px;
+        }
+        .release-item {
+          padding: 6px 8px;
+        }
       }
     `,
   ],

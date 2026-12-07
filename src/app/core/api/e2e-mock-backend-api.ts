@@ -8,6 +8,7 @@ import {
   AppSettings,
   SchedulerStatus,
   ShortcutStatus,
+  ThemeMode,
   WindowMode,
 } from '../models/app.models';
 import {
@@ -39,7 +40,7 @@ import { BackendApi } from './backend-api';
 
 interface E2eConfig {
   showSelfUpdate?: boolean;
-  theme?: 'dark' | 'light' | 'system';
+  theme?: ThemeMode;
   windowMode?: WindowMode;
 }
 
