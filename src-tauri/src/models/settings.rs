@@ -32,6 +32,9 @@ pub struct AppSettings {
     pub autostart: bool,
     pub global_shortcut: Option<String>,
     pub hide_popover_on_blur: bool,
+    pub shell_scripts_enabled: bool,
+    pub dev_mode_enabled: bool,
+    pub dev_base_dir: Option<String>,
 }
 
 impl Default for AppSettings {
@@ -49,6 +52,9 @@ impl Default for AppSettings {
             autostart: false,
             global_shortcut: None,
             hide_popover_on_blur: true,
+            shell_scripts_enabled: false,
+            dev_mode_enabled: false,
+            dev_base_dir: None,
         }
     }
 }

@@ -188,6 +188,14 @@ pub fn run() {
             commands::projects::project_root_add,
             commands::projects::project_root_remove,
             commands::projects::pick_folder_dialog,
+            commands::developer::shell_scripts_status,
+            commands::developer::shell_scripts_configure,
+            commands::developer::shell_scripts_sync,
+            commands::developer::dc_cli_install,
+            commands::developer::dev_workspace_scan_base,
+            commands::developer::dev_workspace_list,
+            commands::developer::dev_workspace_set_repo,
+            commands::developer::dev_workspace_launch_local,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

@@ -24,6 +24,9 @@ export interface AppSettings {
   autostart: boolean;
   globalShortcut: string | null;
   hidePopoverOnBlur: boolean;
+  shellScriptsEnabled: boolean;
+  devModeEnabled: boolean;
+  devBaseDir: string | null;
 }
 
 export interface ActivityEvent {

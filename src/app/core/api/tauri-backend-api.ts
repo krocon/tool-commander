@@ -9,6 +9,13 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
+import {
+  CliInstallResult,
+  DevWorkspaceBinding,
+  DevWorkspaceInfo,
+  ShellScriptsStatus,
+  ShellSyncReport,
+} from '../models/developer.models';
 import { DownloadJob } from '../models/download.models';
 import {
   BatchUpdateResult,
@@ -224,6 +231,40 @@ export class TauriBackendApi extends BackendApi {
 
   override pickFolderDialog(): Promise<string | null> {
     return callBackend<string | null>('pick_folder_dialog');
+  }
+
+  override getShellScriptsStatus(): Promise<ShellScriptsStatus> {
+    return callBackend<ShellScriptsStatus>('shell_scripts_status');
+  }
+
+  override configureShellScripts(
+    enabled: boolean,
+    dir?: string | null,
+  ): Promise<ShellScriptsStatus> {
+    return callBackend<ShellScriptsStatus>('shell_scripts_configure', {
+      enabled,
+      dir: dir ?? null,
+    });
+  }
+
+  override syncShellScripts(): Promise<ShellSyncReport> {
+    return callBackend<ShellSyncReport>('shell_scripts_sync');
+  }
+
+  override installDcCli(): Promise<CliInstallResult> {
+    return callBackend<CliInstallResult>('dc_cli_install');
+  }
+
+  override scanDevWorkspaceBase(baseDir: string): Promise<DevWorkspaceBinding[]> {
+    return callBackend<DevWorkspaceBinding[]>('dev_workspace_scan_base', { baseDir });
+  }
+
+  override listDevWorkspaces(): Promise<DevWorkspaceInfo[]> {
+    return callBackend<DevWorkspaceInfo[]>('dev_workspace_list');
+  }
+
+  override launchLocalDevBuild(toolId: string): Promise<LaunchResult> {
+    return callBackend<LaunchResult>('dev_workspace_launch_local', { toolId });
   }
 
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

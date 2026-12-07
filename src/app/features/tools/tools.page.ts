@@ -334,6 +334,27 @@ import { ToolsStore } from './tools.store';
             </button>
           </div>
 
+          @if (store.devWorkspacesByTool()[detail.tool.id]; as devInfo) {
+            <div class="dev-box">
+              <div class="release-main">
+                <span class="ver-badge">DEV · {{ devInfo.branch ?? 'git' }}</span>
+                @if (devInfo.localVersion) {
+                  <span class="mono">lokal v{{ devInfo.localVersion }}</span>
+                }
+              </div>
+              <div class="mono muted-tag">{{ devInfo.repoPath }}</div>
+              @if (devInfo.localBundlePath) {
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  (click)="store.launchLocalDev(detail.tool.id)"
+                >
+                  Lokalen Build starten
+                </button>
+              }
+            </div>
+          }
+
           @if (detail.installations.length > 0) {
             <div class="releases-block">
               <h3>Installierte Versionen ({{ detail.installations.length }})</h3>
@@ -899,6 +920,15 @@ import { ToolsStore } from './tools.store';
       .mono {
         font-family: var(--font-mono);
         font-size: 11px;
+      }
+      .dev-box {
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-app);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
       }
       .dialog-inner {
         display: flex;

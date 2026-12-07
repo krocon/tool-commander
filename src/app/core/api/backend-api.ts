@@ -6,6 +6,13 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
+import {
+  CliInstallResult,
+  DevWorkspaceBinding,
+  DevWorkspaceInfo,
+  ShellScriptsStatus,
+  ShellSyncReport,
+} from '../models/developer.models';
 import { DownloadJob } from '../models/download.models';
 import {
   BatchUpdateResult,
@@ -79,6 +86,17 @@ export abstract class BackendApi {
   abstract addProjectRoot(path: string, maxDepth?: number): Promise<ProjectRoot>;
   abstract removeProjectRoot(id: number): Promise<void>;
   abstract pickFolderDialog(): Promise<string | null>;
+
+  abstract getShellScriptsStatus(): Promise<ShellScriptsStatus>;
+  abstract configureShellScripts(
+    enabled: boolean,
+    dir?: string | null,
+  ): Promise<ShellScriptsStatus>;
+  abstract syncShellScripts(): Promise<ShellSyncReport>;
+  abstract installDcCli(): Promise<CliInstallResult>;
+  abstract scanDevWorkspaceBase(baseDir: string): Promise<DevWorkspaceBinding[]>;
+  abstract listDevWorkspaces(): Promise<DevWorkspaceInfo[]>;
+  abstract launchLocalDevBuild(toolId: string): Promise<LaunchResult>;
 
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;

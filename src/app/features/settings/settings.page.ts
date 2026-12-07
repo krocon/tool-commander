@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
 import { ThemeMode, WindowMode } from '../../core/models/app.models';
+import { ShellScriptsStatus } from '../../core/models/developer.models';
 import { TokenStatus } from '../../core/models/release.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 
@@ -182,6 +183,65 @@ import { SettingsStore } from '../../core/settings/settings.store';
         </div>
       </div>
 
+      <div class="card">
+        <h2>Shell-Scripts & CLI</h2>
+        @if (shellStatus(); as ss) {
+          <div class="row">
+            <label for="shell-scripts-toggle">Shell-Scripts automatisch generieren</label>
+            <input
+              id="shell-scripts-toggle"
+              type="checkbox"
+              [checked]="ss.enabled"
+              (change)="onShellEnabledChange($event)"
+            />
+          </div>
+          <div class="row">
+            <span>Zielordner</span>
+            <span class="mono">{{ ss.dir }}</span>
+          </div>
+          <div class="row">
+            <span>PATH-Status</span>
+            <strong>{{ ss.inPath ? 'Im PATH enthalten' : 'Noch nicht im PATH' }}</strong>
+          </div>
+          @if (!ss.inPath) {
+            <p class="hint mono">{{ ss.shellHint }}</p>
+          }
+          <div class="shortcut-controls">
+            <button type="button" class="btn-ghost" (click)="pickShellDir()">Ordner wählen</button>
+            <button type="button" class="btn-secondary" (click)="syncShellScripts()">
+              Jetzt synchronisieren
+            </button>
+            <button type="button" class="btn-ghost" (click)="installDcCli()">
+              {{ ss.dcCliInstalled ? 'dc CLI aktualisieren' : 'dc CLI installieren' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="card">
+        <h2>Entwickler-Modus (Lokale Repos)</h2>
+        <div class="row">
+          <label for="dev-mode-toggle">Lokale Dev-Workspaces anzeigen</label>
+          <input
+            id="dev-mode-toggle"
+            type="checkbox"
+            [checked]="store.settings().devModeEnabled"
+            (change)="onDevModeChange($event)"
+          />
+        </div>
+        @if (store.settings().devBaseDir; as baseDir) {
+          <div class="row">
+            <span>Repo-Basisordner</span>
+            <span class="mono">{{ baseDir }}</span>
+          </div>
+        }
+        <div class="shortcut-controls">
+          <button type="button" class="btn-secondary" (click)="scanDevBaseDir()">
+            Lokale Repos automatisch zuordnen…
+          </button>
+        </div>
+      </div>
+
       @if (store.appInfo(); as info) {
         <div class="card meta">
           <h2>System</h2>
@@ -327,11 +387,82 @@ export class SettingsPage implements OnInit {
   readonly statusMessage = signal<string | null>(null);
   readonly tokenStatus = signal<TokenStatus | null>(null);
   readonly tokenDraft = signal('');
+  readonly shellStatus = signal<ShellScriptsStatus | null>(null);
 
   ngOnInit(): void {
     this.shortcutDraft.set(this.store.settings().globalShortcut ?? '');
     void this.loadAutostart();
     void this.loadTokenStatus();
+    void this.loadShellStatus();
+  }
+
+  private async loadShellStatus(): Promise<void> {
+    try {
+      this.shellStatus.set(await this.api.getShellScriptsStatus());
+    } catch {
+      this.shellStatus.set(null);
+    }
+  }
+
+  async onShellEnabledChange(event: Event): Promise<void> {
+    const enabled = (event.target as HTMLInputElement).checked;
+    try {
+      this.shellStatus.set(await this.api.configureShellScripts(enabled));
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async pickShellDir(): Promise<void> {
+    const picked = await this.api.pickFolderDialog();
+    if (!picked) {
+      return;
+    }
+    const enabled = this.shellStatus()?.enabled ?? true;
+    this.shellStatus.set(await this.api.configureShellScripts(enabled, picked));
+  }
+
+  async syncShellScripts(): Promise<void> {
+    this.shortcutError.set(null);
+    try {
+      const rep = await this.api.syncShellScripts();
+      await this.loadShellStatus();
+      this.statusMessage.set(
+        `Shell-Scripts synchronisiert: ${rep.written.length} geschrieben, ${rep.conflicts.length} Konflikte.`,
+      );
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async installDcCli(): Promise<void> {
+    this.shortcutError.set(null);
+    try {
+      const res = await this.api.installDcCli();
+      await this.loadShellStatus();
+      this.statusMessage.set(`dc CLI v${res.version} installiert (${res.binaryPath}).`);
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  onDevModeChange(event: Event): void {
+    const enabled = (event.target as HTMLInputElement).checked;
+    void this.store.patch({ devModeEnabled: enabled });
+  }
+
+  async scanDevBaseDir(): Promise<void> {
+    this.shortcutError.set(null);
+    const picked = await this.api.pickFolderDialog();
+    if (!picked) {
+      return;
+    }
+    try {
+      const bound = await this.api.scanDevWorkspaceBase(picked);
+      this.statusMessage.set(`${bound.length} lokale Repositories automatisch verknüpft.`);
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
   }
 
   private async loadTokenStatus(): Promise<void> {

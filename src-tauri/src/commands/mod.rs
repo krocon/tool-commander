@@ -1,3 +1,4 @@
+pub mod developer;
 pub mod downloads;
 pub mod install;
 pub mod projects;

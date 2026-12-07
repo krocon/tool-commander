@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { DevWorkspaceInfo } from '../../core/models/developer.models';
 import { InstallProgressEvent } from '../../core/models/install.models';
 import { RefreshSummary, ToolRelease } from '../../core/models/release.models';
 import { ToolOverview } from '../../core/models/tool.models';
@@ -19,6 +20,7 @@ export class ToolsStore {
   readonly refreshingReleases = signal(false);
   readonly updatingAll = signal(false);
   readonly activeInstallByTool = signal<Record<string, InstallProgressEvent>>({});
+  readonly devWorkspacesByTool = signal<Record<string, DevWorkspaceInfo>>({});
   readonly lastRefresh = signal<RefreshSummary | null>(null);
   readonly selectedToolReleases = signal<ToolRelease[]>([]);
   readonly error = signal<string | null>(null);
@@ -77,6 +79,9 @@ export class ToolsStore {
       const list = force ? await this.api.rescanTools() : await this.api.listTools();
       this.tools.set(list);
       this.loadedOnce = true;
+      if (this.settingsStore.settings().devModeEnabled) {
+        await this.loadDevWorkspaces();
+      }
       const sel = this.selectedTool();
       if (sel) {
         await this.loadReleasesForTool(sel.tool.id);
@@ -226,6 +231,30 @@ export class ToolsStore {
     this.error.set(null);
     try {
       await this.api.revealToolLocation(toolId, version);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async loadDevWorkspaces(): Promise<void> {
+    try {
+      const infos = await this.api.listDevWorkspaces();
+      const map: Record<string, DevWorkspaceInfo> = {};
+      for (const info of infos) {
+        map[info.toolId] = info;
+      }
+      this.devWorkspacesByTool.set(map);
+    } catch {
+      this.devWorkspacesByTool.set({});
+    }
+  }
+
+  async launchLocalDev(toolId: string): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    try {
+      await this.api.launchLocalDevBuild(toolId);
+      this.notice.set(`Lokaler Dev-Build für ${toolId} gestartet.`);
     } catch (err: unknown) {
       this.error.set(AppError.fromUnknown(err).message);
     }

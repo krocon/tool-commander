@@ -8,6 +8,13 @@ import {
   ShortcutStatus,
   WindowMode,
 } from '../app/core/models/app.models';
+import {
+  CliInstallResult,
+  DevWorkspaceBinding,
+  DevWorkspaceInfo,
+  ShellScriptsStatus,
+  ShellSyncReport,
+} from '../app/core/models/developer.models';
 import { DownloadJob } from '../app/core/models/download.models';
 import {
   BatchUpdateResult,
@@ -584,6 +591,64 @@ export class FakeBackendApi extends BackendApi {
 
   override async pickFolderDialog(): Promise<string | null> {
     return '/Users/marckronberg/dev.nosync';
+  }
+
+  override async getShellScriptsStatus(): Promise<ShellScriptsStatus> {
+    return {
+      enabled: this.settings.shellScriptsEnabled,
+      dir: this.settings.shellScriptsDir ?? '/Users/marc/.local/bin',
+      exists: true,
+      writable: true,
+      inPath: true,
+      shellHint: 'export PATH="/Users/marc/.local/bin:$PATH"',
+      managedScripts: ['dev-commander'],
+      dcCliInstalled: false,
+    };
+  }
+
+  override async configureShellScripts(
+    enabled: boolean,
+    dir?: string | null,
+  ): Promise<ShellScriptsStatus> {
+    this.settings = mergeSettings({
+      ...this.settings,
+      shellScriptsEnabled: enabled,
+      shellScriptsDir: dir ?? this.settings.shellScriptsDir,
+    });
+    this.emitSettings();
+    return this.getShellScriptsStatus();
+  }
+
+  override async syncShellScripts(): Promise<ShellSyncReport> {
+    return { written: ['dev-commander'], removed: [], conflicts: [] };
+  }
+
+  override async installDcCli(): Promise<CliInstallResult> {
+    return { binaryPath: '/Users/marc/.local/bin/dc', version: '1.0.0' };
+  }
+
+  override async scanDevWorkspaceBase(baseDir: string): Promise<DevWorkspaceBinding[]> {
+    this.settings = mergeSettings({ ...this.settings, devModeEnabled: true, devBaseDir: baseDir });
+    this.emitSettings();
+    return [{ toolId: 'dev-commander', repoPath: `${baseDir}/dev-commander` }];
+  }
+
+  override async listDevWorkspaces(): Promise<DevWorkspaceInfo[]> {
+    return [
+      {
+        toolId: 'dev-commander',
+        repoPath: '/Users/marckronberg/dev.nosync/dev-commander',
+        branch: 'main',
+        localVersion: '1.0.0',
+        localBundlePath: null,
+        localAheadOfRelease: false,
+      },
+    ];
+  }
+
+  override async launchLocalDevBuild(toolId: string): Promise<LaunchResult> {
+    this.launchedTools.push(`dev:${toolId}`);
+    return { toolId, launchedPath: `/tmp/dev/${toolId}.app`, pid: 8888 };
   }
 
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

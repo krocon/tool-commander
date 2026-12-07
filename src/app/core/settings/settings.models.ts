@@ -13,6 +13,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autostart: false,
   globalShortcut: null,
   hidePopoverOnBlur: true,
+  shellScriptsEnabled: false,
+  devModeEnabled: false,
+  devBaseDir: null,
 };
 
 function isThemeMode(value: unknown): value is ThemeMode {
@@ -59,5 +62,14 @@ export function mergeSettings(raw: Partial<AppSettings> | null | undefined): App
       typeof raw.hidePopoverOnBlur === 'boolean'
         ? raw.hidePopoverOnBlur
         : DEFAULT_SETTINGS.hidePopoverOnBlur,
+    shellScriptsEnabled:
+      typeof raw.shellScriptsEnabled === 'boolean'
+        ? raw.shellScriptsEnabled
+        : DEFAULT_SETTINGS.shellScriptsEnabled,
+    devModeEnabled:
+      typeof raw.devModeEnabled === 'boolean'
+        ? raw.devModeEnabled
+        : DEFAULT_SETTINGS.devModeEnabled,
+    devBaseDir: typeof raw.devBaseDir === 'string' ? raw.devBaseDir : null,
   };
 }
