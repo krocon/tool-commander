@@ -5,6 +5,7 @@ import {
   ActivityEvent,
   AppInfo,
   AppSettings,
+  SchedulerStatus,
   ShortcutStatus,
   WindowMode,
 } from '../app/core/models/app.models';
@@ -649,6 +650,48 @@ export class FakeBackendApi extends BackendApi {
   override async launchLocalDevBuild(toolId: string): Promise<LaunchResult> {
     this.launchedTools.push(`dev:${toolId}`);
     return { toolId, launchedPath: `/tmp/dev/${toolId}.app`, pid: 8888 };
+  }
+
+  override async getSchedulerStatus(): Promise<SchedulerStatus> {
+    return {
+      running: this.settings.autoCheckUpdates,
+      lastCheckAt: '2026-12-07T12:00:00Z',
+      nextCheckAt: '2026-12-07T13:00:00Z',
+      pendingAutoUpdates: [],
+    };
+  }
+
+  override async triggerSchedulerNow(): Promise<RefreshSummary> {
+    return this.refreshReleases();
+  }
+
+  override async queryActivity(filter: {
+    level?: string;
+    toolId?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ActivityEvent[]> {
+    return this.activity.filter((ev) => {
+      if (filter.level && ev.level !== filter.level) return false;
+      if (filter.toolId && ev.toolId !== filter.toolId) return false;
+      if (filter.query && !ev.title.toLowerCase().includes(filter.query.toLowerCase())) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  override async clearActivityOlderThan(): Promise<number> {
+    return 0;
+  }
+
+  override async exportActivityJson(): Promise<string | null> {
+    return '/tmp/tool-commander-activity.json';
+  }
+
+  override async sendTestNotification(): Promise<void> {
+    return;
   }
 
   override async onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

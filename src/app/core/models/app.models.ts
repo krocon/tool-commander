@@ -27,6 +27,8 @@ export interface AppSettings {
   shellScriptsEnabled: boolean;
   devModeEnabled: boolean;
   devBaseDir: string | null;
+  autoUpdateEnabled: boolean;
+  notificationsEnabled: boolean;
 }
 
 export interface ActivityEvent {
@@ -43,4 +45,11 @@ export interface ShortcutStatus {
   shortcut: string | null;
   registered: boolean;
   message: string | null;
+}
+
+export interface SchedulerStatus {
+  running: boolean;
+  lastCheckAt: string | null;
+  nextCheckAt: string | null;
+  pendingAutoUpdates: string[];
 }

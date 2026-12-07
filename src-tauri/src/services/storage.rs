@@ -109,6 +109,19 @@ const MIGRATIONS: &[(i32, &str)] = &[
     ) STRICT;
     "#,
     ),
+    (
+        5,
+        r#"
+    CREATE TABLE IF NOT EXISTS notified_releases (
+        tool_id TEXT NOT NULL,
+        version TEXT NOT NULL,
+        notified_at TEXT NOT NULL,
+        PRIMARY KEY (tool_id, version)
+    ) STRICT;
+
+    CREATE INDEX IF NOT EXISTS idx_activity_events_tool ON activity_events (tool_id, ts DESC);
+    "#,
+    ),
 ];
 
 #[derive(Clone)]
@@ -715,6 +728,96 @@ impl Storage {
             Ok(())
         })
     }
+
+    pub fn was_release_notified(&self, tool_id: &str, version: &str) -> AppResult<bool> {
+        self.with_conn(|conn| {
+            let exists: Option<i64> = conn
+                .query_row(
+                    "SELECT 1 FROM notified_releases WHERE tool_id = ?1 AND version = ?2",
+                    params![tool_id, version],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(|e| AppError::storage("Failed to query notified_releases", e))?;
+            Ok(exists.is_some())
+        })
+    }
+
+    pub fn mark_release_notified(&self, tool_id: &str, version: &str) -> AppResult<()> {
+        let now = Utc::now().to_rfc3339();
+        self.with_conn(|conn| {
+            conn.execute(
+                "INSERT OR IGNORE INTO notified_releases (tool_id, version, notified_at) VALUES (?1, ?2, ?3)",
+                params![tool_id, version, now],
+            )
+            .map_err(|e| AppError::storage("Failed to mark release notified", e))?;
+            Ok(())
+        })
+    }
+
+    pub fn query_events(
+        &self,
+        level: Option<&str>,
+        tool_id: Option<&str>,
+        search: Option<&str>,
+        limit: u32,
+        offset: u32,
+    ) -> AppResult<Vec<ActivityEvent>> {
+        let safe_limit = i64::from(limit.clamp(1, 500));
+        let safe_offset = i64::from(offset);
+        let search_like = search
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| format!("%{}%", s.to_lowercase()));
+
+        self.with_conn(|conn| {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT id, ts, level, kind, tool_id, title, detail
+                     FROM activity_events
+                     WHERE (?1 IS NULL OR level = ?1)
+                       AND (?2 IS NULL OR tool_id = ?2)
+                       AND (?3 IS NULL OR LOWER(title) LIKE ?3 OR LOWER(COALESCE(detail, '')) LIKE ?3)
+                     ORDER BY id DESC
+                     LIMIT ?4 OFFSET ?5",
+                )
+                .map_err(|e| AppError::storage("Failed to prepare activity filter query", e))?;
+
+            let rows = stmt
+                .query_map(
+                    params![level, tool_id, search_like, safe_limit, safe_offset],
+                    |row| {
+                        let level_str: String = row.get(2)?;
+                        Ok(ActivityEvent {
+                            id: row.get(0)?,
+                            ts: row.get(1)?,
+                            level: ActivityLevel::parse(&level_str),
+                            kind: row.get(3)?,
+                            tool_id: row.get(4)?,
+                            title: row.get(5)?,
+                            detail: row.get(6)?,
+                        })
+                    },
+                )
+                .map_err(|e| AppError::storage("Failed to execute activity filter query", e))?;
+
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(row.map_err(|e| AppError::storage("Failed to decode activity row", e))?);
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn prune_events_older_than(&self, days: u32) -> AppResult<u64> {
+        let cutoff = (Utc::now() - chrono::Duration::days(i64::from(days))).to_rfc3339();
+        self.with_conn(|conn| {
+            let deleted = conn
+                .execute("DELETE FROM activity_events WHERE ts < ?1", params![cutoff])
+                .map_err(|e| AppError::storage("Failed to prune activity events", e))?;
+            Ok(deleted as u64)
+        })
+    }
 }
 
 #[cfg(test)]
@@ -728,11 +831,11 @@ mod tests {
         let db_path = dir.path().join("tc.sqlite");
 
         let s1 = Storage::open(&db_path)?;
-        assert_eq!(s1.schema_version()?, 4);
+        assert_eq!(s1.schema_version()?, 5);
         s1.save_settings_json(r#"{"theme":"dark"}"#)?;
 
         let s2 = Storage::open(&db_path)?;
-        assert_eq!(s2.schema_version()?, 4);
+        assert_eq!(s2.schema_version()?, 5);
         assert_eq!(
             s2.get_settings_json()?.as_deref(),
             Some(r#"{"theme":"dark"}"#)

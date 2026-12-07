@@ -16,6 +16,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   shellScriptsEnabled: false,
   devModeEnabled: false,
   devBaseDir: null,
+  autoUpdateEnabled: false,
+  notificationsEnabled: true,
 };
 
 function isThemeMode(value: unknown): value is ThemeMode {
@@ -71,5 +73,13 @@ export function mergeSettings(raw: Partial<AppSettings> | null | undefined): App
         ? raw.devModeEnabled
         : DEFAULT_SETTINGS.devModeEnabled,
     devBaseDir: typeof raw.devBaseDir === 'string' ? raw.devBaseDir : null,
+    autoUpdateEnabled:
+      typeof raw.autoUpdateEnabled === 'boolean'
+        ? raw.autoUpdateEnabled
+        : DEFAULT_SETTINGS.autoUpdateEnabled,
+    notificationsEnabled:
+      typeof raw.notificationsEnabled === 'boolean'
+        ? raw.notificationsEnabled
+        : DEFAULT_SETTINGS.notificationsEnabled,
   };
 }

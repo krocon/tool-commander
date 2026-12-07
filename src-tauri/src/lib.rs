@@ -15,6 +15,7 @@ use crate::models::activity::{ActivityLevel, NewActivityEvent};
 use crate::models::settings::WindowMode;
 use crate::services::download_service::DownloadService;
 use crate::services::github_service::GithubService;
+use crate::services::scheduler_service::SchedulerState;
 use crate::services::settings_service::SettingsService;
 use crate::services::storage::Storage;
 use crate::tray::{
@@ -25,6 +26,7 @@ pub struct AppState {
     pub storage: Storage,
     pub github: GithubService,
     pub downloads: DownloadService,
+    pub scheduler: SchedulerState,
     pub app_data_dir: PathBuf,
     pub default_install_dir: PathBuf,
     pub is_quitting: AtomicBool,
@@ -49,6 +51,7 @@ pub fn run() {
             None,
         ))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
             let app_data_dir = app
@@ -79,12 +82,15 @@ pub fn run() {
                 storage,
                 github,
                 downloads,
+                scheduler: SchedulerState::new(),
                 app_data_dir,
                 default_install_dir,
                 is_quitting: AtomicBool::new(false),
                 popover_pinned: AtomicBool::new(false),
                 last_blur_ms: AtomicU64::new(0),
             });
+
+            commands::activity::spawn_background_scheduler(app.handle().clone());
 
             if let Err(err) = setup_tray(app.handle()) {
                 log::warn!("Tray icon setup failed (continuing without tray): {err}");
@@ -196,6 +202,12 @@ pub fn run() {
             commands::developer::dev_workspace_list,
             commands::developer::dev_workspace_set_repo,
             commands::developer::dev_workspace_launch_local,
+            commands::activity::scheduler_status,
+            commands::activity::scheduler_trigger_now,
+            commands::activity::activity_query,
+            commands::activity::activity_clear_older_than,
+            commands::activity::activity_export_json,
+            commands::activity::notification_send_test,
         ]);
 
     if let Err(err) = builder.run(tauri::generate_context!()) {

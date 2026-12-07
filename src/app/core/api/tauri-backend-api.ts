@@ -6,6 +6,7 @@ import {
   ActivityEvent,
   AppInfo,
   AppSettings,
+  SchedulerStatus,
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
@@ -265,6 +266,42 @@ export class TauriBackendApi extends BackendApi {
 
   override launchLocalDevBuild(toolId: string): Promise<LaunchResult> {
     return callBackend<LaunchResult>('dev_workspace_launch_local', { toolId });
+  }
+
+  override getSchedulerStatus(): Promise<SchedulerStatus> {
+    return callBackend<SchedulerStatus>('scheduler_status');
+  }
+
+  override triggerSchedulerNow(): Promise<RefreshSummary> {
+    return callBackend<RefreshSummary>('scheduler_trigger_now');
+  }
+
+  override queryActivity(filter: {
+    level?: string;
+    toolId?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ActivityEvent[]> {
+    return callBackend<ActivityEvent[]>('activity_query', {
+      level: filter.level ?? null,
+      toolId: filter.toolId ?? null,
+      query: filter.query ?? null,
+      limit: filter.limit ?? 200,
+      offset: filter.offset ?? 0,
+    });
+  }
+
+  override clearActivityOlderThan(days: number): Promise<number> {
+    return callBackend<number>('activity_clear_older_than', { days });
+  }
+
+  override exportActivityJson(): Promise<string | null> {
+    return callBackend<string | null>('activity_export_json');
+  }
+
+  override sendTestNotification(): Promise<void> {
+    return callBackend<void>('notification_send_test');
   }
 
   override onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn> {

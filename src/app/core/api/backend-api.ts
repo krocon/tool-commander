@@ -3,6 +3,7 @@ import {
   ActivityEvent,
   AppInfo,
   AppSettings,
+  SchedulerStatus,
   ShortcutStatus,
   WindowMode,
 } from '../models/app.models';
@@ -97,6 +98,19 @@ export abstract class BackendApi {
   abstract scanDevWorkspaceBase(baseDir: string): Promise<DevWorkspaceBinding[]>;
   abstract listDevWorkspaces(): Promise<DevWorkspaceInfo[]>;
   abstract launchLocalDevBuild(toolId: string): Promise<LaunchResult>;
+
+  abstract getSchedulerStatus(): Promise<SchedulerStatus>;
+  abstract triggerSchedulerNow(): Promise<RefreshSummary>;
+  abstract queryActivity(filter: {
+    level?: string;
+    toolId?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ActivityEvent[]>;
+  abstract clearActivityOlderThan(days: number): Promise<number>;
+  abstract exportActivityJson(): Promise<string | null>;
+  abstract sendTestNotification(): Promise<void>;
 
   abstract onSettingsChanged(handler: (settings: AppSettings) => void): Promise<UnlistenFn>;
   abstract onWindowVisibility(handler: (visible: boolean) => void): Promise<UnlistenFn>;

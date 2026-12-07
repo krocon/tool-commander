@@ -35,6 +35,8 @@ pub struct AppSettings {
     pub shell_scripts_enabled: bool,
     pub dev_mode_enabled: bool,
     pub dev_base_dir: Option<String>,
+    pub auto_update_enabled: bool,
+    pub notifications_enabled: bool,
 }
 
 impl Default for AppSettings {
@@ -55,6 +57,8 @@ impl Default for AppSettings {
             shell_scripts_enabled: false,
             dev_mode_enabled: false,
             dev_base_dir: None,
+            auto_update_enabled: false,
+            notifications_enabled: true,
         }
     }
 }

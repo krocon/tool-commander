@@ -105,6 +105,34 @@ import { SettingsStore } from '../../core/settings/settings.store';
         </div>
 
         <div class="row">
+          <label for="auto-update-toggle"
+            >Hintergrund-Auto-Updates erlauben (nur wenn App nicht läuft)</label
+          >
+          <input
+            id="auto-update-toggle"
+            type="checkbox"
+            [checked]="store.settings().autoUpdateEnabled"
+            (change)="onBoolChange('autoUpdateEnabled', $event)"
+          />
+        </div>
+
+        <div class="row">
+          <label for="notifications-toggle">System-Benachrichtigungen anzeigen</label>
+          <input
+            id="notifications-toggle"
+            type="checkbox"
+            [checked]="store.settings().notificationsEnabled"
+            (change)="onBoolChange('notificationsEnabled', $event)"
+          />
+        </div>
+
+        <div class="shortcut-controls">
+          <button type="button" class="btn-ghost" (click)="sendTestNotification()">
+            Test-Benachrichtigung senden
+          </button>
+        </div>
+
+        <div class="row">
           <label for="interval-select">Prüfintervall</label>
           <select
             id="interval-select"
@@ -528,11 +556,26 @@ export class SettingsPage implements OnInit {
   }
 
   onBoolChange(
-    key: 'autoCheckUpdates' | 'showCompanionTools' | 'hidePopoverOnBlur',
+    key:
+      | 'autoCheckUpdates'
+      | 'showCompanionTools'
+      | 'hidePopoverOnBlur'
+      | 'autoUpdateEnabled'
+      | 'notificationsEnabled',
     event: Event,
   ): void {
     const checked = (event.target as HTMLInputElement).checked;
     void this.store.patch({ [key]: checked });
+  }
+
+  async sendTestNotification(): Promise<void> {
+    this.shortcutError.set(null);
+    try {
+      await this.api.sendTestNotification();
+      this.statusMessage.set('Test-Benachrichtigung wurde gesendet.');
+    } catch (err: unknown) {
+      this.shortcutError.set(AppError.fromUnknown(err).message);
+    }
   }
 
   async onAutostartChange(event: Event): Promise<void> {

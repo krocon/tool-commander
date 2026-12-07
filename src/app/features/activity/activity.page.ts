@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
-import { ActivityEvent } from '../../core/models/app.models';
+import { ActivityEvent, SchedulerStatus } from '../../core/models/app.models';
 import { IconComponent } from '../../shared/icon.component';
 import { calcProgressPercent, formatBytes, formatSpeed } from './downloads-logic';
 import { DownloadsStore } from './downloads.store';
@@ -16,14 +16,68 @@ import { DownloadsStore } from './downloads.store';
     <section class="activity-page" aria-labelledby="activity-heading">
       <div class="page-head">
         <h1 id="activity-heading">Aktivitäten</h1>
-        <button type="button" class="btn-ghost" (click)="reload()">
-          <app-icon name="refresh" [size]="14" />
-          <span>Aktualisieren</span>
-        </button>
+        <div class="head-actions">
+          <button type="button" class="btn-ghost" (click)="exportJson()">Export JSON</button>
+          <button type="button" class="btn-ghost" (click)="pruneOld()">&gt;30d leeren</button>
+          <button type="button" class="btn-ghost" (click)="reload()">
+            <app-icon name="refresh" [size]="14" />
+            <span>Laden</span>
+          </button>
+        </div>
+      </div>
+
+      @if (scheduler(); as sched) {
+        <div class="scheduler-bar">
+          <div class="sched-text">
+            <app-icon name="clock" [size]="14" />
+            <span>
+              Auto-Prüfung:
+              <strong>{{ sched.running ? 'Aktiv' : 'Pausiert' }}</strong>
+              @if (sched.lastCheckAt) {
+                · Zuletzt: <span class="mono">{{ sched.lastCheckAt }}</span>
+              }
+            </span>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="triggering()"
+            (click)="triggerNow()"
+          >
+            {{ triggering() ? 'Prüfe…' : 'Jetzt prüfen' }}
+          </button>
+        </div>
+      }
+
+      <div class="filter-row">
+        <input
+          type="search"
+          class="search-input"
+          aria-label="Aktivitäten durchsuchen"
+          placeholder="Ereignisse filtern…"
+          [value]="searchQuery()"
+          (input)="onSearch($event)"
+        />
+        <div class="pills" role="group" aria-label="Level-Filter">
+          @for (lvl of levels; track lvl.id) {
+            <button
+              type="button"
+              class="pill"
+              [class.active]="levelFilter() === lvl.id"
+              [attr.aria-pressed]="levelFilter() === lvl.id"
+              (click)="setLevel(lvl.id)"
+            >
+              {{ lvl.label }}
+            </button>
+          }
+        </div>
       </div>
 
       @if (error(); as err) {
         <div class="alert" role="alert">{{ err }}</div>
+      }
+      @if (notice(); as msg) {
+        <div class="notice" role="status">{{ msg }}</div>
       }
 
       @if (downloads.jobs().length > 0) {
@@ -86,7 +140,7 @@ import { DownloadsStore } from './downloads.store';
       }
 
       @if (events().length === 0) {
-        <p class="empty">Noch keine Einträge im Aktivitätsprotokoll.</p>
+        <p class="empty">Keine passenden Einträge im Aktivitätsprotokoll.</p>
       } @else {
         <ul class="event-list">
           @for (item of events(); track item.id) {
@@ -108,39 +162,90 @@ import { DownloadsStore } from './downloads.store';
   styles: [
     `
       .activity-page {
-        padding: 16px;
+        padding: 14px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
       }
-      .page-head {
+      .page-head,
+      .head-actions,
+      .scheduler-bar,
+      .sched-text,
+      .filter-row,
+      .pills {
         display: flex;
         align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .page-head,
+      .scheduler-bar {
         justify-content: space-between;
-        gap: 12px;
       }
       h1 {
         margin: 0;
         font-size: 15px;
       }
-      .btn-ghost {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+      .scheduler-bar {
+        padding: 8px 10px;
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        font-size: 12px;
+      }
+      .search-input {
+        flex: 1;
+        min-width: 140px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 5px 9px;
+      }
+      .pill {
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .pill.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .btn-ghost,
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         border-radius: var(--radius-sm);
         padding: 4px 10px;
         cursor: pointer;
+        font-size: 12px;
       }
-      .btn-ghost:hover {
-        background: var(--bg-surface-hover);
+      .btn-ghost {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+      }
+      .btn-secondary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border: 1px solid transparent;
+        font-weight: 600;
       }
       .alert {
-        padding: 10px 12px;
+        padding: 8px 10px;
         border-radius: var(--radius-sm);
         background: var(--status-danger-bg);
         color: var(--status-danger);
+      }
+      .notice {
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--status-info-bg);
+        color: var(--status-info);
       }
       .empty {
         margin: 24px 0;
@@ -192,8 +297,10 @@ import { DownloadsStore } from './downloads.store';
       .event-detail {
         color: var(--text-secondary);
         font-size: 12px;
+        word-break: break-word;
       }
-      .event-ts {
+      .event-ts,
+      .mono {
         color: var(--text-muted);
         font-size: 11px;
         font-family: var(--font-mono);
@@ -225,7 +332,19 @@ export class ActivityPage implements OnInit {
   readonly downloads = inject(DownloadsStore);
 
   readonly events = signal<ActivityEvent[]>([]);
+  readonly scheduler = signal<SchedulerStatus | null>(null);
+  readonly triggering = signal(false);
+  readonly searchQuery = signal('');
+  readonly levelFilter = signal<string>('');
   readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
+
+  readonly levels = [
+    { id: '', label: 'Alle' },
+    { id: 'success', label: 'Erfolg' },
+    { id: 'warning', label: 'Warnung' },
+    { id: 'error', label: 'Fehler' },
+  ];
 
   fmtBytes = formatBytes;
   fmtSpeed = formatSpeed;
@@ -238,8 +357,61 @@ export class ActivityPage implements OnInit {
   async reload(): Promise<void> {
     this.error.set(null);
     try {
-      const list = await this.api.listActivity(100, 0);
+      const [list, sched] = await Promise.all([
+        this.api.queryActivity({
+          level: this.levelFilter() || undefined,
+          query: this.searchQuery() || undefined,
+          limit: 200,
+        }),
+        this.api.getSchedulerStatus(),
+      ]);
       this.events.set(list);
+      this.scheduler.set(sched);
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  onSearch(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+    void this.reload();
+  }
+
+  setLevel(lvl: string): void {
+    this.levelFilter.set(lvl);
+    void this.reload();
+  }
+
+  async triggerNow(): Promise<void> {
+    this.triggering.set(true);
+    this.error.set(null);
+    try {
+      const sum = await this.api.triggerSchedulerNow();
+      this.notice.set(`Update-Prüfung abgeschlossen (${sum.updatesAvailable} Updates verfügbar).`);
+      await this.reload();
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    } finally {
+      this.triggering.set(false);
+    }
+  }
+
+  async pruneOld(): Promise<void> {
+    try {
+      const removed = await this.api.clearActivityOlderThan(30);
+      this.notice.set(`${removed} ältere Einträge entfernt.`);
+      await this.reload();
+    } catch (err: unknown) {
+      this.error.set(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async exportJson(): Promise<void> {
+    try {
+      const saved = await this.api.exportActivityJson();
+      if (saved) {
+        this.notice.set(`Protokoll exportiert nach ${saved}`);
+      }
     } catch (err: unknown) {
       this.error.set(AppError.fromUnknown(err).message);
     }

@@ -31,6 +31,7 @@ pub fn settings_update(
     patch: AppSettings,
 ) -> AppResult<AppSettings> {
     let saved = SettingsService::save(&state.storage, &patch)?;
+    state.scheduler.notify.notify_one();
     let _ = app.emit("settings://changed", &saved);
     Ok(saved)
 }
