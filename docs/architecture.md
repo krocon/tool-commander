@@ -1,5 +1,7 @@
 # Tool Commander — Architecture & Security Model
 
+> **[English](architecture.md)** · [Deutsch](de/architecture.md) · [Français](fr/architecture.md) · [Español](es/architecture.md) · [Polski](pl/architecture.md) · [Русский](ru/architecture.md)
+
 ## 1. Layered Architecture
 
 ```text

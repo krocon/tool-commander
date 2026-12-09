@@ -8,6 +8,10 @@ use crate::AppState;
 use crate::commands::install::install_tool_internal;
 use crate::commands::releases::releases_refresh;
 use crate::error::{AppError, AppResult};
+use crate::i18n::{
+    Locale, notif_auto_update_body, notif_auto_update_title, notif_test_body,
+    notif_updates_available_title,
+};
 use crate::models::activity::ActivityEvent;
 use crate::models::release::RefreshSummary;
 use crate::services::discovery_service::{DiscoveryService, SysinfoProcessInspector};
@@ -75,20 +79,23 @@ pub async fn run_scheduler_cycle(app: &AppHandle) -> AppResult<RefreshSummary> {
     .map_err(|e| AppError::internal("Discovery im Scheduler fehlgeschlagen", e))??;
 
     let plan = plan_scheduler_actions(&overviews, &settings, &state.storage)?;
+    let locale = Locale::from_setting(&settings.language);
 
     for (tool_id, latest) in &plan.auto_update_candidates {
         if let Ok(done) =
             install_tool_internal(app, &state, tool_id, Some(latest.clone()), true).await
             && settings.notifications_enabled
         {
+            let tool_name = overviews
+                .iter()
+                .find(|o| o.tool.id == *tool_id)
+                .map(|o| o.tool.name.as_str())
+                .unwrap_or(tool_id.as_str());
             let _ = app
                 .notification()
                 .builder()
-                .title("Tool Commander – Auto-Update")
-                .body(format!(
-                    "{} wurde auf v{} aktualisiert.",
-                    tool_id, done.version
-                ))
+                .title(notif_auto_update_title(locale))
+                .body(notif_auto_update_body(locale, tool_name, &done.version))
                 .show();
         }
     }
@@ -103,7 +110,7 @@ pub async fn run_scheduler_cycle(app: &AppHandle) -> AppResult<RefreshSummary> {
         let _ = app
             .notification()
             .builder()
-            .title("Tool Commander – Updates verfügbar")
+            .title(notif_updates_available_title(locale))
             .body(list)
             .show();
     }
@@ -181,11 +188,13 @@ pub async fn activity_export_json(
 }
 
 #[tauri::command]
-pub fn notification_send_test(app: AppHandle) -> AppResult<()> {
+pub fn notification_send_test(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
+    let settings = SettingsService::load(&state.storage).unwrap_or_default();
+    let locale = Locale::from_setting(&settings.language);
     app.notification()
         .builder()
         .title("Tool Commander")
-        .body("System-Benachrichtigungen sind aktiv.")
+        .body(notif_test_body(locale))
         .show()
         .map_err(|e| AppError::internal("Benachrichtigung konnte nicht gesendet werden", e))
 }

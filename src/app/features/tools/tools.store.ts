@@ -2,17 +2,28 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 
 import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
+import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { DevWorkspaceInfo } from '../../core/models/developer.models';
 import { InstallProgressEvent } from '../../core/models/install.models';
 import { RefreshSummary, ToolRelease } from '../../core/models/release.models';
-import { ToolOverview, ToolPreference } from '../../core/models/tool.models';
+import { ToolCategory, ToolOverview, ToolPreference } from '../../core/models/tool.models';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { CategoryFilter, filterAndGroupTools } from './tools-logic';
+
+const CATEGORY_KEY_MAP: Record<ToolCategory, TranslationKey> = {
+  ide: 'cat.ide',
+  files: 'cat.files',
+  database: 'cat.database',
+  diagnostics: 'cat.diagnostics',
+  design: 'cat.design',
+  network: 'cat.network',
+};
 
 @Injectable({ providedIn: 'root' })
 export class ToolsStore {
   private readonly api = inject(BackendApi);
   private readonly settingsStore = inject(SettingsStore);
+  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly tools = signal<ToolOverview[]>([]);
@@ -34,6 +45,8 @@ export class ToolsStore {
       query: this.searchQuery(),
       category: this.selectedCategory(),
       showCompanions: this.settingsStore.settings().showCompanionTools,
+      locale: this.i18n.locale(),
+      categoryLabelFn: (cat) => this.i18n.t(CATEGORY_KEY_MAP[cat]),
     }),
   );
 

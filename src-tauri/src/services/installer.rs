@@ -82,9 +82,16 @@ pub fn render_linux_desktop_entry(
     let icon_line = icon_path
         .map(|p| format!("Icon={}\n", p.display()))
         .unwrap_or_default();
+    let default_comment = tool.localized_tagline(crate::i18n::Locale::En);
+    let mut localized_comments = String::new();
+    for (lang, text) in &tool.tagline_i18n {
+        if !text.trim().is_empty() {
+            localized_comments.push_str(&format!("Comment[{lang}]={text}\n"));
+        }
+    }
     format!(
-        "[Desktop Entry]\nType=Application\nName={}\nComment={}\nExec=\"{}\" %U\n{}Terminal=false\nCategories=Development;Utility;\n",
-        tool.name, tool.tagline, escaped_exec, icon_line
+        "[Desktop Entry]\nType=Application\nName={}\nComment={}\n{}Exec=\"{}\" %U\n{}Terminal=false\nCategories=Development;Utility;\n",
+        tool.name, default_comment, localized_comments, escaped_exec, icon_line
     )
 }
 
@@ -822,6 +829,12 @@ mod tests {
         let desktop =
             render_linux_desktop_entry(&tool, Path::new("/opt/editlicious.AppImage"), None);
         assert!(desktop.contains("Name=Editlicious"));
+        assert!(desktop.contains("Comment[de]="));
+        assert!(desktop.contains("Comment[en]="));
+        assert!(desktop.contains("Comment[fr]="));
+        assert!(desktop.contains("Comment[es]="));
+        assert!(desktop.contains("Comment[pl]="));
+        assert!(desktop.contains("Comment[ru]="));
         assert!(desktop.contains("Exec=\"/opt/editlicious.AppImage\" %U"));
 
         let (prog, args) = build_windows_installer_args(

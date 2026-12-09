@@ -13,7 +13,13 @@ import { ActionService } from '../../core/actions/action.service';
 import { BackendApi } from '../../core/api/backend-api';
 import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { ToolRelease } from '../../core/models/release.models';
-import { InstalledVersion, ToolOverview } from '../../core/models/tool.models';
+import {
+  CatalogTool,
+  InstalledVersion,
+  ToolOverview,
+  localizedToolDescription,
+  localizedToolTagline,
+} from '../../core/models/tool.models';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
 import { IconComponent } from '../../shared/icon.component';
 import { MarkdownViewComponent } from '../../shared/markdown-view.component';
@@ -155,7 +161,7 @@ import { ToolsStore } from './tools.store';
                         }
                       </span>
                       <span class="tool-tagline">
-                        {{ busy ? busy.message : entry.tool.tagline }}
+                        {{ busy ? busy.message : getToolTagline(entry.tool) }}
                       </span>
                     </span>
                   </button>
@@ -245,7 +251,7 @@ import { ToolsStore } from './tools.store';
                         }
                       </span>
                       <span class="tool-tagline">
-                        {{ busy ? busy.message : entry.tool.tagline }}
+                        {{ busy ? busy.message : getToolTagline(entry.tool) }}
                       </span>
                     </span>
                   </button>
@@ -327,7 +333,7 @@ import { ToolsStore } from './tools.store';
             </div>
           </div>
 
-          <p class="detail-desc">{{ detail.tool.description }}</p>
+          <p class="detail-desc">{{ getToolDescription(detail.tool) }}</p>
 
           <div class="detail-actions">
             @if (detail.updateStatus.status === 'updateAvailable') {
@@ -1358,6 +1364,14 @@ export class ToolsPage implements OnInit {
   }
 
   fmtBytes = formatBytes;
+
+  getToolTagline(tool: CatalogTool): string {
+    return localizedToolTagline(tool, this.i18n.locale());
+  }
+
+  getToolDescription(tool: CatalogTool): string {
+    return localizedToolDescription(tool, this.i18n.locale());
+  }
 
   getCategoryLabel(category: CategoryFilter): string {
     const keyMap: Record<CategoryFilter, TranslationKey> = {

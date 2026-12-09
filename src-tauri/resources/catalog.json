@@ -3,7 +3,23 @@
     "id": "dev-commander",
     "name": "Dev Commander",
     "tagline": "Cross-Plattform-IDE mit Super-Editor, LSP, Git & Terminal",
+    "taglineI18n": {
+      "de": "Cross-Plattform-IDE mit Super-Editor, LSP, Git & Terminal",
+      "en": "Cross-platform IDE with Super-Editor, LSP, Git & terminal",
+      "fr": "IDE multiplateforme avec Super-Editor, LSP, Git et terminal",
+      "es": "IDE multiplataforma con Super-Editor, LSP, Git y terminal",
+      "pl": "Wieloplatformowe IDE z Super-Editorem, LSP, Gitem i terminalem",
+      "ru": "Кроссплатформенная IDE с Super-Editor, LSP, Git и терминалом"
+    },
     "description": "Moderne Cross-Plattform-IDE im WebStorm-/IntelliJ-Stil auf Basis von Tauri 2, Rust und Angular 22 mit Tree-sitter, LSP 3.17, integriertem Git-Client und Terminal.",
+    "descriptionI18n": {
+      "de": "Moderne Cross-Plattform-IDE im WebStorm-/IntelliJ-Stil auf Basis von Tauri 2, Rust und Angular 22 mit Tree-sitter, LSP 3.17, integriertem Git-Client und Terminal.",
+      "en": "Modern cross-platform IDE inspired by WebStorm/IntelliJ, built on Tauri 2, Rust, and Angular 22 with Tree-sitter, LSP 3.17, integrated Git client, and terminal.",
+      "fr": "IDE multiplateforme moderne inspiré de WebStorm/IntelliJ, basé sur Tauri 2, Rust et Angular 22 avec Tree-sitter, LSP 3.17, client Git intégré et terminal.",
+      "es": "IDE multiplataforma moderno al estilo WebStorm/IntelliJ basado en Tauri 2, Rust y Angular 22 con Tree-sitter, LSP 3.17, cliente Git integrado y terminal.",
+      "pl": "Nowoczesne wieloplatformowe IDE w stylu WebStorm/IntelliJ oparte na Tauri 2, Rust i Angular 22 z Tree-sitter, LSP 3.17, zintegrowanym klientem Git i terminalem.",
+      "ru": "Современная кроссплатформенная IDE в стиле WebStorm/IntelliJ на базе Tauri 2, Rust и Angular 22 с Tree-sitter, LSP 3.17, встроенным Git-клиентом и терминалом."
+    },
     "category": "ide",
     "githubOwner": "krocon",
     "githubRepo": "dev-commander",
@@ -23,7 +39,23 @@
     "id": "dev-commander-super-editor",
     "name": "Super-Editor",
     "tagline": "Eigenständiger Rust-Code-Editor aus Dev Commander",
+    "taglineI18n": {
+      "de": "Eigenständiger Rust-Code-Editor aus Dev Commander",
+      "en": "Standalone Rust code editor from Dev Commander",
+      "fr": "Éditeur de code Rust autonome issu de Dev Commander",
+      "es": "Editor de código en Rust independiente de Dev Commander",
+      "pl": "Samodzielny edytor kodu w Rust z Dev Commander",
+      "ru": "Автономный редактор кода на Rust из Dev Commander"
+    },
     "description": "Standalone-Desktop-App des Super-Editors aus dem Dev-Commander-Monorepo für schnelles Code-Editing mit Syntax-Highlighting.",
+    "descriptionI18n": {
+      "de": "Standalone-Desktop-App des Super-Editors aus dem Dev-Commander-Monorepo für schnelles Code-Editing mit Syntax-Highlighting.",
+      "en": "Standalone desktop app of the Super-Editor from the Dev Commander monorepo for fast code editing with syntax highlighting.",
+      "fr": "Application de bureau autonome du Super-Editor issue du monorepo Dev Commander pour une édition de code rapide avec coloration syntaxique.",
+      "es": "Aplicación de escritorio independiente de Super-Editor del monorepo de Dev Commander para edición rápida de código con resaltado de sintaxis.",
+      "pl": "Samodzielna aplikacja desktopowa Super-Editora z monorepo Dev Commander do szybkiej edycji kodu z podświetlaniem składni.",
+      "ru": "Автономное настольное приложение Super-Editor из монорепозитория Dev Commander для быстрого редактирования кода с подсветкой синтаксиса."
+    },
     "category": "ide",
     "githubOwner": "krocon",
     "githubRepo": "dev-commander",
@@ -43,7 +75,23 @@
     "id": "dev-commander-file-compare",
     "name": "File-Compare",
     "tagline": "Diff- & Vergleichswerkzeug aus Dev Commander",
+    "taglineI18n": {
+      "de": "Diff- & Vergleichswerkzeug aus Dev Commander",
+      "en": "Diff & file comparison tool from Dev Commander",
+      "fr": "Outil de diff et de comparaison issu de Dev Commander",
+      "es": "Herramienta de diff y comparación de Dev Commander",
+      "pl": "Narzędzie diff i porównywania plików z Dev Commander",
+      "ru": "Инструмент сравнения файлов и diff из Dev Commander"
+    },
     "description": "Eigenständige Desktop-App zum Vergleichen von Dateien und Verzeichnissen aus der Dev-Commander-Suite.",
+    "descriptionI18n": {
+      "de": "Eigenständige Desktop-App zum Vergleichen von Dateien und Verzeichnissen aus der Dev-Commander-Suite.",
+      "en": "Standalone desktop app for comparing files and directories from the Dev Commander suite.",
+      "fr": "Application de bureau autonome pour comparer des fichiers et répertoires, issue de la suite Dev Commander.",
+      "es": "Aplicación de escritorio independiente para comparar archivos y directorios de la suite Dev Commander.",
+      "pl": "Samodzielna aplikacja desktopowa do porównywania plików i katalogów z pakietu Dev Commander.",
+      "ru": "Автономное настольное приложение для сравнения файлов и каталогов из пакета Dev Commander."
+    },
     "category": "ide",
     "githubOwner": "krocon",
     "githubRepo": "dev-commander",
@@ -63,7 +111,23 @@
     "id": "dev-commander-git-browser",
     "name": "Git-Browser",
     "tagline": "Visueller Git-Client aus Dev Commander",
+    "taglineI18n": {
+      "de": "Visueller Git-Client aus Dev Commander",
+      "en": "Visual Git client from Dev Commander",
+      "fr": "Client Git visuel issu de Dev Commander",
+      "es": "Cliente Git visual de Dev Commander",
+      "pl": "Wizualny klient Git z Dev Commander",
+      "ru": "Визуальный Git-клиент из Dev Commander"
+    },
     "description": "Eigenständiger Git-Browser für Historie, Diffs, Branches und Staging aus dem Dev-Commander-Monorepo.",
+    "descriptionI18n": {
+      "de": "Eigenständiger Git-Browser für Historie, Diffs, Branches und Staging aus dem Dev-Commander-Monorepo.",
+      "en": "Standalone Git browser for commit history, diffs, branches, and staging from the Dev Commander monorepo.",
+      "fr": "Navigateur Git autonome pour l'historique, les diffs, les branches et le staging issu du monorepo Dev Commander.",
+      "es": "Navegador Git independiente para historial, diffs, ramas y staging del monorepo de Dev Commander.",
+      "pl": "Samodzielna przeglądarka Git do historii commitów, diffów, gałęzi i stagingu z monorepo Dev Commander.",
+      "ru": "Автономный Git-браузер для истории коммитов, diff-просмотра, веток и индексации из монорепозитория Dev Commander."
+    },
     "category": "ide",
     "githubOwner": "krocon",
     "githubRepo": "dev-commander",
@@ -83,7 +147,23 @@
     "id": "dev-commander-shell",
     "name": "Shell Console",
     "tagline": "Standalone-Terminal aus Dev Commander",
+    "taglineI18n": {
+      "de": "Standalone-Terminal aus Dev Commander",
+      "en": "Standalone terminal from Dev Commander",
+      "fr": "Terminal autonome issu de Dev Commander",
+      "es": "Terminal independiente de Dev Commander",
+      "pl": "Samodzielny terminal z Dev Commander",
+      "ru": "Автономный терминал из Dev Commander"
+    },
     "description": "Schnelle eigenständige Shell-Konsole aus dem Dev-Commander-Monorepo.",
+    "descriptionI18n": {
+      "de": "Schnelle eigenständige Shell-Konsole aus dem Dev-Commander-Monorepo.",
+      "en": "Fast standalone shell console from the Dev Commander monorepo.",
+      "fr": "Console shell autonome et rapide issue du monorepo Dev Commander.",
+      "es": "Consola de shell rápida e independiente del monorepo de Dev Commander.",
+      "pl": "Szybka samodzielna konsola powłoki z monorepo Dev Commander.",
+      "ru": "Быстрая автономная консоль командной оболочки из монорепозитория Dev Commander."
+    },
     "category": "ide",
     "githubOwner": "krocon",
     "githubRepo": "dev-commander",
@@ -103,7 +183,23 @@
     "id": "log-commander",
     "name": "Log Commander",
     "tagline": "Schneller, farbiger Live-Log-Viewer (tail -f mit GUI)",
+    "taglineI18n": {
+      "de": "Schneller, farbiger Live-Log-Viewer (tail -f mit GUI)",
+      "en": "Fast, colorful live log viewer (tail -f with GUI)",
+      "fr": "Visionneuse de logs en direct rapide et colorée (tail -f avec GUI)",
+      "es": "Visor de registros en vivo rápido y colorido (tail -f con GUI)",
+      "pl": "Szybka, kolorowa przeglądarka logów na żywo (tail -f z GUI)",
+      "ru": "Быстрый цветной просмотрщик логов в реальном времени (tail -f с GUI)"
+    },
     "description": "Live-Log-Viewer für Millionen Zeilen mit sofortigen Filtern, Farbhervorhebung und eingebautem MCP-Sidecar für macOS, Windows und Linux.",
+    "descriptionI18n": {
+      "de": "Live-Log-Viewer für Millionen Zeilen mit sofortigen Filtern, Farbhervorhebung und eingebautem MCP-Sidecar für macOS, Windows und Linux.",
+      "en": "Live log viewer built for millions of lines with instant filters, color highlighting, and a built-in MCP sidecar for macOS, Windows, and Linux.",
+      "fr": "Visionneuse de logs en direct pour des millions de lignes avec filtres instantanés, mise en couleur et sidecar MCP intégré pour macOS, Windows et Linux.",
+      "es": "Visor de registros en directo para millones de líneas con filtros instantáneos, resaltado en color y sidecar MCP integrado para macOS, Windows y Linux.",
+      "pl": "Przeglądarka logów na żywo dla milionów wierszy z natychmiastowymi filtrami, kolorowaniem i wbudowanym sidecarem MCP dla macOS, Windows i Linux.",
+      "ru": "Просмотрщик логов в реальном времени для миллионов строк с мгновенной фильтрацией, цветовой подсветкой и встроенным MCP-сайдкаром для macOS, Windows и Linux."
+    },
     "category": "diagnostics",
     "githubOwner": "krocon",
     "githubRepo": "log-commander",
@@ -123,7 +219,23 @@
     "id": "schema-commander",
     "name": "Schema Commander",
     "tagline": "Tastaturorientierter SQL-Client für große Ergebnismengen",
+    "taglineI18n": {
+      "de": "Tastaturorientierter SQL-Client für große Ergebnismengen",
+      "en": "Keyboard-first SQL client for large result sets",
+      "fr": "Client SQL orienté clavier pour les grands ensembles de résultats",
+      "es": "Cliente SQL orientado al teclado para grandes conjuntos de resultados",
+      "pl": "Klient SQL nastawiony na klawiaturę dla dużych zbiorów wyników",
+      "ru": "SQL-клиент с приоритетом клавиатуры для больших наборов данных"
+    },
     "description": "Schneller SQL-Client für macOS, Windows und Linux zum Durchsuchen von Schemata, Schreiben großer SQL-Skripte und Analysieren von Millionen Ergebniszeilen.",
+    "descriptionI18n": {
+      "de": "Schneller SQL-Client für macOS, Windows und Linux zum Durchsuchen von Schemata, Schreiben großer SQL-Skripte und Analysieren von Millionen Ergebniszeilen.",
+      "en": "Fast SQL client for macOS, Windows, and Linux for browsing schemas, writing large SQL scripts, and analyzing millions of result rows.",
+      "fr": "Client SQL rapide pour macOS, Windows et Linux pour explorer les schémas, écrire de grands scripts SQL et analyser des millions de lignes de résultats.",
+      "es": "Cliente SQL rápido para macOS, Windows y Linux para explorar esquemas, escribir grandes scripts SQL y analizar millones de filas de resultados.",
+      "pl": "Szybki klient SQL dla macOS, Windows i Linux do przeglądania schematów, pisania dużych skryptów SQL i analizowania milionów wierszy wyników.",
+      "ru": "Быстрый SQL-клиент для macOS, Windows и Linux для обзора схем, написания больших SQL-скриптов и анализа миллионов строк результатов."
+    },
     "category": "database",
     "githubOwner": "krocon",
     "githubRepo": "schema-commander",
@@ -143,7 +255,23 @@
     "id": "color-commander",
     "name": "Color Commander",
     "tagline": "Farben-, CSS-Token-, Paletten- & Kontrast-Studio",
+    "taglineI18n": {
+      "de": "Farben-, CSS-Token-, Paletten- & Kontrast-Studio",
+      "en": "Color, CSS token, palette & contrast studio",
+      "fr": "Studio de couleurs, jetons CSS, palettes et contraste",
+      "es": "Estudio de colores, tokens CSS, paletas y contraste",
+      "pl": "Studio kolorów, tokenów CSS, palet i kontrastu",
+      "ru": "Студия цветов, CSS-токенов, палитр и контрастности"
+    },
     "description": "Minimalistisches Cross-Plattform-Studio zum Extrahieren von Farben und CSS Custom Properties aus Websites, PDFs, Bildern und Dokumenten.",
+    "descriptionI18n": {
+      "de": "Minimalistisches Cross-Plattform-Studio zum Extrahieren von Farben und CSS Custom Properties aus Websites, PDFs, Bildern und Dokumenten.",
+      "en": "Minimalist cross-platform studio for extracting colors and CSS custom properties from websites, PDFs, images, and documents.",
+      "fr": "Studio multiplateforme minimaliste pour extraire les couleurs et variables CSS des sites web, PDF, images et documents.",
+      "es": "Estudio multiplataforma minimalista para extraer colores y propiedades personalizadas CSS de sitios web, PDF, imágenes y documentos.",
+      "pl": "Minimalistyczne wieloplatformowe studio do wyodrębniania kolorów i zmiennych CSS ze stron internetowych, plików PDF, obrazów i dokumentów.",
+      "ru": "Минималистичная кроссплатформенная студия для извлечения цветов и CSS Custom Properties из сайтов, PDF, изображений и документов."
+    },
     "category": "design",
     "githubOwner": "krocon",
     "githubRepo": "color-commander",
@@ -163,7 +291,23 @@
     "id": "app-iconic",
     "name": "AppIconic",
     "tagline": "Desktop-Editor für Apple .icon-Bundles (Icon Composer)",
+    "taglineI18n": {
+      "de": "Desktop-Editor für Apple .icon-Bundles (Icon Composer)",
+      "en": "Desktop editor for Apple .icon bundles (Icon Composer)",
+      "fr": "Éditeur de bureau pour les bundles Apple .icon (Icon Composer)",
+      "es": "Editor de escritorio para paquetes Apple .icon (Icon Composer)",
+      "pl": "Edytor desktopowy dla pakietów Apple .icon (Icon Composer)",
+      "ru": "Настольный редактор пакетов Apple .icon (Icon Composer)"
+    },
     "description": "Editor für App-Icons im Apple-.icon-Format mit SVG-Ebenen, Gruppen, Hintergrund-Fills, Schatten, Transluzenz sowie Export nach SVG und PNG.",
+    "descriptionI18n": {
+      "de": "Editor für App-Icons im Apple-.icon-Format mit SVG-Ebenen, Gruppen, Hintergrund-Fills, Schatten, Transluzenz sowie Export nach SVG und PNG.",
+      "en": "App icon editor for the Apple .icon format with SVG layers, groups, background fills, shadows, translucency, and SVG/PNG export.",
+      "fr": "Éditeur d'icônes d'application au format Apple .icon avec calques SVG, groupes, arrière-plans, ombres, translucidité et export SVG/PNG.",
+      "es": "Editor de iconos de aplicaciones en formato Apple .icon con capas SVG, grupos, rellenos de fondo, sombras, translucidez y exportación a SVG y PNG.",
+      "pl": "Edytor ikon aplikacji w formacie Apple .icon z warstwami SVG, grupami, wypełnieniami tła, cieniami, przezroczystością oraz eksportem do SVG i PNG.",
+      "ru": "Редактор иконок приложений в формате Apple .icon со слоями SVG, группами, фоновыми заливками, тенями, полупрозрачностью и экспортом в SVG и PNG."
+    },
     "category": "design",
     "githubOwner": "krocon",
     "githubRepo": "app-iconic",
@@ -183,7 +327,23 @@
     "id": "network-commander",
     "name": "Network Commander",
     "tagline": "LAN-Scanner, Speedtest, Packet Analyzer & Monitoring",
+    "taglineI18n": {
+      "de": "LAN-Scanner, Speedtest, Packet Analyzer & Monitoring",
+      "en": "LAN scanner, speedtest, packet analyzer & monitoring",
+      "fr": "Scanner LAN, test de débit, analyseur de paquets et supervision",
+      "es": "Escáner LAN, prueba de velocidad, analizador de paquetes y monitoreo",
+      "pl": "Skaner LAN, test prędkości, analizator pakietów i monitoring",
+      "ru": "LAN-сканер, тест скорости, анализатор пакетов и мониторинг"
+    },
     "description": "Schneller Desktop-LAN-Scanner mit IPv4/IPv6, MAC-/Hersteller-Erkennung, Nmap, iPerf3-Speedtests, Packet Analyzer und Zabbix-Monitoring.",
+    "descriptionI18n": {
+      "de": "Schneller Desktop-LAN-Scanner mit IPv4/IPv6, MAC-/Hersteller-Erkennung, Nmap, iPerf3-Speedtests, Packet Analyzer und Zabbix-Monitoring.",
+      "en": "Fast desktop LAN scanner with IPv4/IPv6, MAC/vendor detection, Nmap, iPerf3 speed tests, packet analyzer, and Zabbix monitoring.",
+      "fr": "Scanner LAN de bureau rapide avec IPv4/IPv6, détection MAC/fabricant, Nmap, tests de débit iPerf3, analyseur de paquets et supervision Zabbix.",
+      "es": "Escáner LAN de escritorio rápido con IPv4/IPv6, detección de MAC y fabricante, Nmap, pruebas de velocidad iPerf3, analizador de paquetes y monitoreo Zabbix.",
+      "pl": "Szybki desktopowy skaner LAN z obsługą IPv4/IPv6, wykrywaniem MAC/producenta, Nmap, testami prędkości iPerf3, analizatorem pakietów i monitoringiem Zabbix.",
+      "ru": "Быстрый настольный LAN-сканер с поддержкой IPv4/IPv6, определением MAC/производителя, Nmap, тестами скорости iPerf3, анализатором пакетов и мониторингом Zabbix."
+    },
     "category": "network",
     "githubOwner": "krocon",
     "githubRepo": "network-commander",
@@ -203,7 +363,23 @@
     "id": "files-and-folders",
     "name": "Files and Folders",
     "tagline": "Schneller Dual-Pane-Dateimanager (FnF)",
+    "taglineI18n": {
+      "de": "Schneller Dual-Pane-Dateimanager (FnF)",
+      "en": "Fast dual-pane file manager (FnF)",
+      "fr": "Gestionnaire de fichiers à double panneau rapide (FnF)",
+      "es": "Gestor de archivos de doble panel rápido (FnF)",
+      "pl": "Szybki dwupanelowy menedżer plików (FnF)",
+      "ru": "Быстрый двухпанельный файловый менеджер (FnF)"
+    },
     "description": "Tastaturorientierter Zwei-Spalten-Dateimanager für Power-User mit Tabs, Multi-Rename, Verzeichnis-Historie und Dateiaktionen.",
+    "descriptionI18n": {
+      "de": "Tastaturorientierter Zwei-Spalten-Dateimanager für Power-User mit Tabs, Multi-Rename, Verzeichnis-Historie und Dateiaktionen.",
+      "en": "Keyboard-driven dual-pane file manager for power users with tabs, multi-rename, directory history, and file actions.",
+      "fr": "Gestionnaire de fichiers à double panneau piloté au clavier pour utilisateurs avancés, avec onglets, renommage multiple, historique des répertoires et actions sur fichiers.",
+      "es": "Gestor de archivos de doble panel centrado en el teclado para usuarios avanzados, con pestañas, renombrado múltiple, historial de directorios y acciones de archivo.",
+      "pl": "Dwupanelowy menedżer plików nastawiony na klawiaturę dla zaawansowanych użytkowników z kartami, grupową zmianą nazw, historią katalogów i akcjami na plikach.",
+      "ru": "Двухпанельный файловый менеджер с управлением с клавиатуры для опытных пользователей: вкладки, массовое переименование, история каталогов и файловые операции."
+    },
     "category": "files",
     "githubOwner": "krocon",
     "githubRepo": "files-and-folders-tauri",
@@ -223,7 +399,23 @@
     "id": "editlicious",
     "name": "Editlicious",
     "tagline": "Ruhiger, tastaturzentrierter Texteditor für riesige Dateien",
+    "taglineI18n": {
+      "de": "Ruhiger, tastaturzentrierter Texteditor für riesige Dateien",
+      "en": "Calm, keyboard-centric text editor for huge files",
+      "fr": "Éditeur de texte sobre et centré sur le clavier pour les fichiers volumineux",
+      "es": "Editor de texto sereno y centrado en el teclado para archivos enormes",
+      "pl": "Spokojny, klawiaturowy edytor tekstu do ogromnych plików",
+      "ru": "Спокойный текстовый редактор с фокусом на клавиатуру для огромных файлов"
+    },
     "description": "Minimalistischer Editor für Millionen Zeilen und extrem lange Zeilen mit blitzschneller Suche, vielen Shortcuts und minimalem Chrome.",
+    "descriptionI18n": {
+      "de": "Minimalistischer Editor für Millionen Zeilen und extrem lange Zeilen mit blitzschneller Suche, vielen Shortcuts und minimalem Chrome.",
+      "en": "Minimalist editor built for millions of lines and extremely long lines with lightning-fast search, rich shortcuts, and minimal UI chrome.",
+      "fr": "Éditeur minimaliste conçu pour des millions de lignes et des lignes très longues, avec recherche ultra-rapide, nombreux raccourcis et interface épurée.",
+      "es": "Editor minimalista para millones de líneas y líneas extremadamente largas con búsqueda ultrarrápida, abundantes atajos e interfaz despejada.",
+      "pl": "Minimalistyczny edytor do milionów wierszy i bardzo długich linii z błyskawicznym wyszukiwaniem, bogatymi skrótami i oszczędnym interfejsem.",
+      "ru": "Минималистичный редактор для миллионов строк и сверхдлинных строк с молниеносным поиском, множеством горячих клавиш и лаконичным интерфейсом."
+    },
     "category": "files",
     "githubOwner": "krocon",
     "githubRepo": "editlicious",
@@ -238,5 +430,41 @@
     "defaultLocalRepoPath": "/Users/marckronberg/dev.nosync/editlicious",
     "parentToolId": null,
     "supportsCliOpenPath": true
+  },
+  {
+    "id": "task-commander",
+    "name": "Task Commander",
+    "tagline": "Cross-Plattform System- & Prozess-Monitor (CPU, GPU, RAM, Disk)",
+    "taglineI18n": {
+      "de": "Cross-Plattform System- & Prozess-Monitor (CPU, GPU, RAM, Disk)",
+      "en": "Cross-platform system & process monitor (CPU, GPU, RAM, Disk)",
+      "fr": "Moniteur système et de processus multiplateforme (CPU, GPU, RAM, Disque)",
+      "es": "Monitor de sistema y procesos multiplataforma (CPU, GPU, RAM, Disco)",
+      "pl": "Wieloplatformowy monitor systemu i procesów (CPU, GPU, RAM, Dysk)",
+      "ru": "Кроссплатформенный монитор системы и процессов (CPU, GPU, RAM, диск)"
+    },
+    "description": "Echtzeit-System- & Prozess-Monitor für macOS, Windows und Linux mit Pro-Kern-CPU, GPU/VRAM, Speicher, Netzwerk, Prozess-Baumansicht und 17 Themes.",
+    "descriptionI18n": {
+      "de": "Echtzeit-System- & Prozess-Monitor für macOS, Windows und Linux mit Pro-Kern-CPU, GPU/VRAM, Speicher, Netzwerk, Prozess-Baumansicht und 17 Themes.",
+      "en": "Real-time system & process monitor for macOS, Windows, and Linux with per-core CPU, GPU/VRAM, memory, network, process tree view, and 17 themes.",
+      "fr": "Moniteur système et de processus en temps réel pour macOS, Windows et Linux avec CPU par cœur, GPU/VRAM, mémoire, réseau, arborescence des processus et 17 thèmes.",
+      "es": "Monitor de sistema y procesos en tiempo real para macOS, Windows y Linux con CPU por núcleo, GPU/VRAM, memoria, red, árbol de procesos y 17 temas.",
+      "pl": "Monitor systemu i procesów w czasie rzeczywistym dla macOS, Windows i Linux z użyciem CPU na rdzeń, GPU/VRAM, pamięcią, siecią, drzewem procesów i 17 motywami.",
+      "ru": "Монитор системы и процессов в реальном времени для macOS, Windows и Linux с загрузкой CPU по ядрам, GPU/VRAM, памятью, сетью, деревом процессов и 17 темами."
+    },
+    "category": "diagnostics",
+    "githubOwner": "krocon",
+    "githubRepo": "task-commander",
+    "bundleIdentifier": "dev.krocon.task-commander",
+    "macAppName": "Task Commander.app",
+    "windowsExeNames": ["Task Commander.exe", "task-commander.exe"],
+    "linuxBinaryNames": ["task-commander", "Task.Commander"],
+    "assetPrefixes": ["Task.Commander", "Task-Commander"],
+    "iconKey": "app-icons/task-commander.svg",
+    "appDataDirNames": ["dev.krocon.task-commander", "task-commander"],
+    "defaultCliAlias": "task-commander",
+    "defaultLocalRepoPath": "/Users/marckronberg/dev.nosync/task-commander",
+    "parentToolId": null,
+    "supportsCliOpenPath": false
   }
 ]

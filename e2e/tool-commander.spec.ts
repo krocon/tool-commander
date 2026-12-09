@@ -32,6 +32,7 @@ test.describe('Tool Commander E2E Suite', () => {
       'Color Commander',
       'Network Commander',
       'AppIconic',
+      'Task Commander',
     ]) {
       await expect(page.getByText(appName, { exact: true }).first()).toBeVisible();
     }
@@ -120,6 +121,9 @@ test.describe('Tool Commander E2E Suite', () => {
     const langSelect = page.locator('#language-select');
     await langSelect.selectOption('en');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await page.getByRole('link', { name: 'Tools' }).click();
+    await expect(page.getByText('Cross-platform IDE with Super-Editor, LSP & Git')).toBeVisible();
+    await page.getByLabel('Open settings').click();
     await langSelect.selectOption('fr');
     await expect(page.getByRole('heading', { name: 'Paramètres' })).toBeVisible();
     await langSelect.selectOption('es');

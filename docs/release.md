@@ -1,5 +1,7 @@
 # Release Checklist & Pipeline Guide
 
+> **[English](release.md)** · [Deutsch](de/release.md) · [Français](fr/release.md) · [Español](es/release.md) · [Polski](pl/release.md) · [Русский](ru/release.md)
+
 Tool Commander uses `.github/workflows/release.yml` to build cross-platform packages for **macOS (universal `.dmg` + `.app.tar.gz`)**, **Windows (`.msi` + NSIS `-setup.exe`)**, and **Linux (`.AppImage`, `.deb`, `.rpm`)** along with **`SHA256SUMS.txt`**.
 
 ## 1. Pre-Release Checklist

@@ -52,10 +52,10 @@ mod tests {
     #[test]
     fn builtin_catalog_is_valid_and_complete() -> AppResult<()> {
         let tools = CatalogService::builtin_tools()?;
-        assert_eq!(tools.len(), 12);
+        assert_eq!(tools.len(), 13);
 
         let primary_count = tools.iter().filter(|t| t.parent_tool_id.is_none()).count();
-        assert_eq!(primary_count, 8);
+        assert_eq!(primary_count, 9);
 
         let mut ids = HashSet::new();
         for tool in &tools {
@@ -65,6 +65,30 @@ mod tests {
             assert!(!tool.bundle_identifier.is_empty());
             assert!(!tool.asset_prefixes.is_empty());
             assert!(!tool.icon_key.is_empty());
+
+            for locale in crate::i18n::Locale::ALL {
+                let code = locale.as_code();
+                let tagline = tool
+                    .tagline_i18n
+                    .get(code)
+                    .map(String::as_str)
+                    .unwrap_or("");
+                let desc = tool
+                    .description_i18n
+                    .get(code)
+                    .map(String::as_str)
+                    .unwrap_or("");
+                assert!(
+                    !tagline.trim().is_empty(),
+                    "missing tagline_i18n[{code}] for {}",
+                    tool.id
+                );
+                assert!(
+                    !desc.trim().is_empty(),
+                    "missing description_i18n[{code}] for {}",
+                    tool.id
+                );
+            }
         }
 
         for expected in [
@@ -76,6 +100,7 @@ mod tests {
             "network-commander",
             "files-and-folders",
             "editlicious",
+            "task-commander",
         ] {
             assert!(ids.contains(expected), "missing required tool {expected}");
         }

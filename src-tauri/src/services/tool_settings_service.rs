@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::error::{AppError, AppResult};
@@ -241,6 +243,28 @@ pub fn build_custom_tool(
         mac_app_name.trim().to_string()
     };
 
+    let url = format!("https://github.com/{owner}/{repo}");
+    let description_i18n = BTreeMap::from([
+        (
+            "de".to_string(),
+            format!("Benutzerdefinierte App aus {url}"),
+        ),
+        ("en".to_string(), format!("Custom app from {url}")),
+        (
+            "fr".to_string(),
+            format!("Application personnalisée depuis {url}"),
+        ),
+        (
+            "es".to_string(),
+            format!("Aplicación personalizada de {url}"),
+        ),
+        ("pl".to_string(), format!("Własna aplikacja z {url}")),
+        (
+            "ru".to_string(),
+            format!("Пользовательское приложение из {url}"),
+        ),
+    ]);
+
     let tool = CatalogTool {
         id,
         name: clean_name.to_string(),
@@ -249,7 +273,9 @@ pub fn build_custom_tool(
         } else {
             tagline.trim().to_string()
         },
-        description: format!("Benutzerdefinierte App aus https://github.com/{owner}/{repo}"),
+        tagline_i18n: BTreeMap::new(),
+        description: format!("Benutzerdefinierte App aus {url}"),
+        description_i18n,
         category,
         github_owner: owner.clone(),
         github_repo: repo.clone(),
@@ -312,10 +338,10 @@ mod tests {
             "Comic Commander.app",
         )?;
         assert!(added.is_custom);
-        assert_eq!(CatalogService::all_tools(&storage)?.len(), 13);
+        assert_eq!(CatalogService::all_tools(&storage)?.len(), 14);
 
         storage.delete_custom_tool(&added.id)?;
-        assert_eq!(CatalogService::all_tools(&storage)?.len(), 12);
+        assert_eq!(CatalogService::all_tools(&storage)?.len(), 13);
         Ok(())
     }
 

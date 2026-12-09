@@ -1,6 +1,6 @@
 # Tool Commander
 
-> [English](README.md) · **[Deutsch](README-de.md)**
+> [English](README.md) · **[Deutsch](README-de.md)** · [Français](README-fr.md) · [Español](README-es.md) · [Polski](README-pl.md) · [Русский](README-ru.md)
 
 **Tool Commander** ist eine native Desktop- und System-Tray-Toolbox – nach dem Vorbild der [JetBrains Toolbox App](https://www.jetbrains.com/toolbox-app/) –, um alle eigenen Commander-/Krocon-Desktop-Apps sowie lokale Projekte zentral zu entdecken, installieren, aktualisieren, zurückzurollen und direkt zu starten.
 
@@ -28,7 +28,7 @@ Entwickelt mit **Tauri 2 (Rust, Edition 2024)**, **Angular 22 (vollständig zone
 
 ## Eingebundene Apps (Standard-Katalog)
 
-Tool Commander bringt einen vorkonfigurierten Katalog aller 8 Commander-/Krocon-Apps (sowie 4 optionale Dev-Commander-Begleit-Apps) mit und erlaubt das Hinzufügen beliebiger eigener GitHub-Desktop-Apps zur Laufzeit:
+Tool Commander bringt einen vorkonfigurierten Katalog aller 9 Commander-/Krocon-Apps (sowie 4 optionale Dev-Commander-Begleit-Apps) mit und erlaubt das Hinzufügen beliebiger eigener GitHub-Desktop-Apps zur Laufzeit:
 
 | App                   | Repository                                                                            | Kategorie        | Besonderheiten                                                                                                   |
 | --------------------- | ------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -40,6 +40,7 @@ Tool Commander bringt einen vorkonfigurierten Katalog aller 8 Commander-/Krocon-
 | **Network Commander** | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Netzwerk         | LAN-Scanner, Speedtest & Packet Analyzer                                                                         |
 | **Files and Folders** | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Dateien & Editor | Dual-Pane-Dateimanager (FnF) mit Tastaturfokus                                                                   |
 | **Editlicious**       | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Dateien & Editor | Minimalistischer Texteditor für riesige Dateien                                                                  |
+| **Task Commander**    | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnose         | Echtzeit-System- & Prozess-Monitor (CPU, GPU, RAM, Speicher, Netzwerk) mit 17 Themes                             |
 
 ---
 
@@ -54,6 +55,7 @@ Tool Commander bringt einen vorkonfigurierten Katalog aller 8 Commander-/Krocon-
 - **Shell-Scripts, `dc` CLI & Dev-Workspace-Modus:** Generiert sichere `PATH`-Launcher (fremde Dateien werden über einen Eigentums-Marker geschützt), installiert die `dc`-CLI und verknüpft lokale Git-Checkouts (`DEV`-Badge, Branch, lokale Version & Start lokaler Builds).
 - **Auto-Updates, Speicher-Manager & Custom GitHub Apps:** Ruhiger Hintergrund-Scheduler mit nativen OS-Benachrichtigungen, Per-Tool-Channels (`Stable`/`Pre-release`), validierten Start-Argumenten & Umgebungsvariablen, Ein-Klick-Cache-/Rollback-Bereinigung sowie „Von GitHub erkennen“-Assistent für eigene Repos.
 - **Self-Update, redigierte System-Diagnose & Konfig-Backup:** Prüft `krocon/tool-commander` auf neue Versionen, erstellt geheimnisfreie Diagnoseberichte als Markdown und exportiert/importiert Konfigurations-Backups transaktional (streng ohne Tokens).
+- **Vollständige Mehrsprachigkeit (6 Sprachen):** Unterstützt Deutsch, Englisch, Französisch, Spanisch, Polnisch und Russisch (inkl. automatischer Systemsprachen-Erkennung) in der UI, im nativen System-Tray-Menü, in OS-Benachrichtigungen, im App-Katalog, in der Dokumentation und auf der Website.
 
 ---
 
@@ -106,9 +108,9 @@ pnpm tauri:build          # Erzeugt native Release-Installer
 
 ## Dokumentation
 
-- [Architektur & Sicherheitsmodell](docs/architecture.md)
-- [Theme-Tokens & WCAG-AA-Kontrast](docs/themes.md)
-- [Release-Checkliste & Code-Signing](docs/release.md)
+- [Architektur & Sicherheitsmodell](docs/de/architecture.md)
+- [Theme-Tokens & WCAG-AA-Kontrast](docs/de/themes.md)
+- [Release-Checkliste & Code-Signing](docs/de/release.md)
 - [Entwickler-Richtlinien (`CLAUDE.md`)](CLAUDE.md)
 
 ## Lizenz

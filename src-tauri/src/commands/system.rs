@@ -32,6 +32,7 @@ pub fn settings_update(
 ) -> AppResult<AppSettings> {
     let saved = SettingsService::save(&state.storage, &patch)?;
     state.scheduler.notify.notify_one();
+    let _ = crate::tray::refresh_tray_language(&app, &saved.language);
     let _ = app.emit("settings://changed", &saved);
     Ok(saved)
 }

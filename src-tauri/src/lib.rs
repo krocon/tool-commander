@@ -1,16 +1,19 @@
 pub mod commands;
 pub mod error;
+pub mod i18n;
 pub mod models;
 pub mod services;
 pub mod tray;
 
 use std::path::PathBuf;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use tauri::{Emitter, Manager, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
+use crate::i18n::{Locale, activity_app_started_title};
 use crate::models::activity::{ActivityLevel, NewActivityEvent};
 use crate::models::settings::WindowMode;
 use crate::services::download_service::DownloadService;
@@ -19,7 +22,7 @@ use crate::services::scheduler_service::SchedulerState;
 use crate::services::settings_service::SettingsService;
 use crate::services::storage::Storage;
 use crate::tray::{
-    apply_window_mode, now_epoch_ms, setup_tray, show_main_window, toggle_main_window,
+    TraySnapshot, apply_window_mode, now_epoch_ms, setup_tray, show_main_window, toggle_main_window,
 };
 
 pub struct AppState {
@@ -32,6 +35,7 @@ pub struct AppState {
     pub is_quitting: AtomicBool,
     pub popover_pinned: AtomicBool,
     pub last_blur_ms: AtomicU64,
+    pub tray_snapshot: Mutex<TraySnapshot>,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -69,12 +73,13 @@ pub fn run() {
                 .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
 
             let settings = SettingsService::load(&storage).unwrap_or_default();
+            let startup_locale = Locale::from_setting(&settings.language);
 
             let _ = storage.record_event(&NewActivityEvent {
                 level: ActivityLevel::Info,
                 kind: "app_started".to_string(),
                 tool_id: None,
-                title: "Tool Commander gestartet".to_string(),
+                title: activity_app_started_title(startup_locale).to_string(),
                 detail: Some(format!("v{}", env!("CARGO_PKG_VERSION"))),
             });
 
@@ -88,6 +93,7 @@ pub fn run() {
                 is_quitting: AtomicBool::new(false),
                 popover_pinned: AtomicBool::new(false),
                 last_blur_ms: AtomicU64::new(0),
+                tray_snapshot: Mutex::new(TraySnapshot::default()),
             });
 
             commands::activity::spawn_background_scheduler(app.handle().clone());

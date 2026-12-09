@@ -1,5 +1,8 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
+use crate::i18n::Locale;
 use crate::models::release::{ToolRelease, UpdateStatus};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -66,7 +69,11 @@ pub struct CatalogTool {
     pub id: String,
     pub name: String,
     pub tagline: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tagline_i18n: BTreeMap<String, String>,
     pub description: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub description_i18n: BTreeMap<String, String>,
     pub category: ToolCategory,
     pub github_owner: String,
     pub github_repo: String,
@@ -86,6 +93,24 @@ pub struct CatalogTool {
 }
 
 impl CatalogTool {
+    pub fn localized_tagline(&self, locale: Locale) -> &str {
+        self.tagline_i18n
+            .get(locale.as_code())
+            .or_else(|| self.tagline_i18n.get("en"))
+            .map(String::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(&self.tagline)
+    }
+
+    pub fn localized_description(&self, locale: Locale) -> &str {
+        self.description_i18n
+            .get(locale.as_code())
+            .or_else(|| self.description_i18n.get("en"))
+            .map(String::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(&self.description)
+    }
+
     pub fn repo_slug(&self) -> String {
         format!("{}/{}", self.github_owner, self.github_repo)
     }

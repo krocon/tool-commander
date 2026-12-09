@@ -7,6 +7,9 @@ use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, Size};
 
 use crate::AppState;
 use crate::error::{AppError, AppResult};
+use crate::i18n::{
+    Locale, tray_check_updates_label, tray_launch_tool_label, tray_texts, tray_tooltip,
+};
 use crate::models::settings::WindowMode;
 use crate::services::settings_service::SettingsService;
 use crate::services::window_layout::{
@@ -17,9 +20,16 @@ pub const MAIN_TRAY_ID: &str = "main-tray";
 const BLUR_DEBOUNCE_MS: u64 = 200;
 
 #[derive(Debug, Clone)]
-pub struct TrayToolItem {
+pub struct TrayQuickTool {
     pub id: String,
-    pub label: String,
+    pub name: String,
+    pub version: Option<String>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct TraySnapshot {
+    pub quick_tools: Vec<TrayQuickTool>,
+    pub update_count: usize,
 }
 
 pub fn now_epoch_ms() -> u64 {
@@ -29,8 +39,18 @@ pub fn now_epoch_ms() -> u64 {
         .unwrap_or(0)
 }
 
+fn active_locale(app: &AppHandle) -> Locale {
+    let setting = app
+        .try_state::<AppState>()
+        .and_then(|s| SettingsService::load(&s.storage).ok())
+        .map(|s| s.language)
+        .unwrap_or_else(|| "de".to_string());
+    Locale::from_setting(&setting)
+}
+
 pub fn setup_tray(app: &AppHandle) -> AppResult<()> {
-    let menu = build_tray_menu(app, &[], 0)?;
+    let locale = active_locale(app);
+    let menu = build_tray_menu(app, &[], 0, locale)?;
 
     let mut builder = TrayIconBuilder::with_id(MAIN_TRAY_ID)
         .menu(&menu)
@@ -80,42 +100,59 @@ pub fn setup_tray(app: &AppHandle) -> AppResult<()> {
 
 pub fn rebuild_tray_menu(
     app: &AppHandle,
-    quick_tools: &[TrayToolItem],
+    quick_tools: &[TrayQuickTool],
     update_count: usize,
+) -> AppResult<()> {
+    if let Some(state) = app.try_state::<AppState>()
+        && let Ok(mut snap) = state.tray_snapshot.lock()
+    {
+        snap.quick_tools = quick_tools.to_vec();
+        snap.update_count = update_count;
+    }
+
+    let locale = active_locale(app);
+    apply_tray_contents(app, quick_tools, update_count, locale)
+}
+
+pub fn refresh_tray_language(app: &AppHandle, language_setting: &str) -> AppResult<()> {
+    let snapshot = app
+        .try_state::<AppState>()
+        .and_then(|s| s.tray_snapshot.lock().ok().map(|guard| guard.clone()))
+        .unwrap_or_default();
+
+    let locale = Locale::from_setting(language_setting);
+    apply_tray_contents(app, &snapshot.quick_tools, snapshot.update_count, locale)
+}
+
+fn apply_tray_contents(
+    app: &AppHandle,
+    quick_tools: &[TrayQuickTool],
+    update_count: usize,
+    locale: Locale,
 ) -> AppResult<()> {
     let Some(tray) = app.tray_by_id(MAIN_TRAY_ID) else {
         return Ok(());
     };
-    let menu = build_tray_menu(app, quick_tools, update_count)?;
+    let menu = build_tray_menu(app, quick_tools, update_count, locale)?;
     tray.set_menu(Some(menu))
         .map_err(|e| AppError::internal("Failed to update tray menu", e))?;
 
-    let tooltip = if update_count == 0 {
-        "Tool Commander".to_string()
-    } else if update_count == 1 {
-        "Tool Commander (1 Update verfügbar)".to_string()
-    } else {
-        format!("Tool Commander ({update_count} Updates verfügbar)")
-    };
+    let tooltip = tray_tooltip(locale, update_count);
     let _ = tray.set_tooltip(Some(tooltip));
     Ok(())
 }
 
 fn build_tray_menu(
     app: &AppHandle,
-    quick_tools: &[TrayToolItem],
+    quick_tools: &[TrayQuickTool],
     update_count: usize,
+    locale: Locale,
 ) -> AppResult<Menu<tauri::Wry>> {
+    let texts = tray_texts(locale);
     let mut builder = MenuBuilder::new(app);
 
-    let open_item = MenuItem::with_id(
-        app,
-        "tray_open",
-        "Tool Commander öffnen",
-        true,
-        None::<&str>,
-    )
-    .map_err(|e| AppError::internal("Failed to create tray menu item", e))?;
+    let open_item = MenuItem::with_id(app, "tray_open", texts.open_app, true, None::<&str>)
+        .map_err(|e| AppError::internal("Failed to create tray menu item", e))?;
     builder = builder.item(&open_item);
 
     if !quick_tools.is_empty() {
@@ -124,10 +161,11 @@ fn build_tray_menu(
         builder = builder.item(&sep);
 
         for tool in quick_tools.iter().take(10) {
+            let label = tray_launch_tool_label(locale, &tool.name, tool.version.as_deref());
             let item = MenuItem::with_id(
                 app,
                 format!("tray_launch:{}", tool.id),
-                &tool.label,
+                label,
                 true,
                 None::<&str>,
             )
@@ -140,32 +178,22 @@ fn build_tray_menu(
         .map_err(|e| AppError::internal("Failed to create tray separator", e))?;
     builder = builder.item(&sep_mid);
 
-    let updates_label = if update_count > 0 {
-        format!("Nach Updates suchen ({update_count} verfügbar)")
-    } else {
-        "Nach Updates suchen".to_string()
-    };
+    let updates_label = tray_check_updates_label(locale, update_count);
     let check_updates =
         MenuItem::with_id(app, "tray_check_updates", updates_label, true, None::<&str>)
             .map_err(|e| AppError::internal("Failed to create update menu item", e))?;
     let toggle_mode = MenuItem::with_id(
         app,
         "tray_toggle_mode",
-        "Fenster-Modus wechseln",
+        texts.toggle_mode,
         true,
         None::<&str>,
     )
     .map_err(|e| AppError::internal("Failed to create mode menu item", e))?;
     let sep_end = PredefinedMenuItem::separator(app)
         .map_err(|e| AppError::internal("Failed to create tray separator", e))?;
-    let quit_item = MenuItem::with_id(
-        app,
-        "tray_quit",
-        "Tool Commander beenden",
-        true,
-        None::<&str>,
-    )
-    .map_err(|e| AppError::internal("Failed to create quit menu item", e))?;
+    let quit_item = MenuItem::with_id(app, "tray_quit", texts.quit_app, true, None::<&str>)
+        .map_err(|e| AppError::internal("Failed to create quit menu item", e))?;
 
     builder
         .item(&check_updates)

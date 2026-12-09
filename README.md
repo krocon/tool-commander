@@ -1,6 +1,6 @@
 # Tool Commander
 
-> **[English](README.md)** · [Deutsch](README-de.md)
+> **[English](README.md)** · [Deutsch](README-de.md) · [Français](README-fr.md) · [Español](README-es.md) · [Polski](README-pl.md) · [Русский](README-ru.md)
 
 **Tool Commander** is a native desktop and system-tray toolbox — inspired by the [JetBrains Toolbox App](https://www.jetbrains.com/toolbox-app/) — for discovering, installing, updating, rolling back, and launching the Commander / Krocon suite of desktop applications and local projects from one place.
 
@@ -28,7 +28,7 @@ Built with **Tauri 2 (Rust, Edition 2024)**, **Angular 22 (zoneless Signals & St
 
 ## Included Applications
 
-Tool Commander ships with a curated catalog of all 8 Commander / Krocon desktop applications (plus 4 optional Dev Commander companion apps) and lets you add any custom GitHub-based desktop app at runtime:
+Tool Commander ships with a curated catalog of all 9 Commander / Krocon desktop applications (plus 4 optional Dev Commander companion apps) and lets you add any custom GitHub-based desktop app at runtime:
 
 | Application           | Repository                                                                            | Category       | Highlights                                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -40,6 +40,7 @@ Tool Commander ships with a curated catalog of all 8 Commander / Krocon desktop 
 | **Network Commander** | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Network        | LAN scanner, speedtest & packet analyzer                                                                            |
 | **Files and Folders** | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Files & Editor | Dual-pane file manager (FnF) with keyboard focus                                                                    |
 | **Editlicious**       | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Files & Editor | Minimalist text editor built for multi-gigabyte files                                                               |
+| **Task Commander**    | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnostics    | Real-time CPU, GPU, RAM, storage, network & process monitor with 17 themes                                          |
 
 ---
 
@@ -54,6 +55,7 @@ Tool Commander ships with a curated catalog of all 8 Commander / Krocon desktop 
 - **Shell-Scripts, `dc` CLI & Dev-Workspace Mode:** Generates safe `PATH` launcher wrappers (protecting foreign files via ownership markers), installs the `dc` CLI binary, and connects local source checkouts (`DEV` badge, Git branch, local version & local build launcher).
 - **Background Auto-Updates, Storage Manager & Custom Apps:** Quiet scheduled checks with native OS notifications, per-tool release channels (`Stable` / `Pre-release`), custom launch arguments & validated environment variables, one-click cache/rollback cleanup, and a _"Detect from GitHub"_ wizard for custom apps.
 - **Self-Update, Redacted Diagnostics & Config Backup:** Checks `krocon/tool-commander` for updates, produces secret-redacted Markdown diagnostics reports, and exports/imports configuration backups transactionally without secrets.
+- **Full 6-Language Localization:** Supports English, German, French, Spanish, Polish, and Russian (plus automatic system language detection) across the UI, native system tray menu, OS notifications, app catalog, documentation, and website.
 
 ---
 

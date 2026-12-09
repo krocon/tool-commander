@@ -1,4 +1,5 @@
 import { makeSampleTools } from '../../../testing/fake-backend-api';
+import { localizedToolDescription, localizedToolTagline } from '../../core/models/tool.models';
 import { filterAndGroupTools } from './tools-logic';
 
 describe('tools-logic', () => {
@@ -54,9 +55,10 @@ describe('tools-logic', () => {
     expect(shownComp.flat.map((t) => t.tool.id)).toEqual(['dev-commander-shell']);
   });
 
-  it('orders the 8 suite apps in the canonical order', () => {
+  it('orders the 9 suite apps in the canonical order', () => {
     const sample = makeSampleTools()[0];
     const shuffledIds = [
+      'task-commander',
       'editlicious',
       'app-iconic',
       'files-and-folders',
@@ -90,6 +92,26 @@ describe('tools-logic', () => {
       'network-commander',
       'files-and-folders',
       'editlicious',
+      'task-commander',
     ]);
+  });
+
+  it('resolves localized catalog taglines/descriptions and searches across active locale', () => {
+    const tools = makeSampleTools();
+    const editlicious = tools[1].tool;
+    expect(localizedToolTagline(editlicious, 'en')).toBe('Text editor for huge files');
+    expect(localizedToolTagline(editlicious, 'fr')).toBe(
+      'Éditeur de texte pour fichiers volumineux',
+    );
+    expect(localizedToolDescription(editlicious, 'ru')).toBe('Минималистичный текстовый редактор.');
+    expect(localizedToolTagline(editlicious, 'ja')).toBe('Text editor for huge files');
+
+    const frSearch = filterAndGroupTools(tools, {
+      query: 'volumineux',
+      category: 'all',
+      showCompanions: false,
+      locale: 'fr',
+    });
+    expect(frSearch.flat.map((t) => t.tool.id)).toEqual(['editlicious']);
   });
 });

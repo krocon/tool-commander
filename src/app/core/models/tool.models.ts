@@ -8,7 +8,9 @@ export interface CatalogTool {
   id: string;
   name: string;
   tagline: string;
+  taglineI18n?: Partial<Record<string, string>>;
   description: string;
+  descriptionI18n?: Partial<Record<string, string>>;
   category: ToolCategory;
   githubOwner: string;
   githubRepo: string;
@@ -68,4 +70,14 @@ export interface LaunchResult {
   toolId: string;
   launchedPath: string;
   pid: number | null;
+}
+
+export function localizedToolTagline(tool: CatalogTool, locale: string): string {
+  const translated = tool.taglineI18n?.[locale]?.trim() || tool.taglineI18n?.['en']?.trim();
+  return translated || tool.tagline;
+}
+
+export function localizedToolDescription(tool: CatalogTool, locale: string): string {
+  const translated = tool.descriptionI18n?.[locale]?.trim() || tool.descriptionI18n?.['en']?.trim();
+  return translated || tool.description;
 }

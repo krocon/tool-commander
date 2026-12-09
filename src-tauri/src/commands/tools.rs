@@ -10,7 +10,7 @@ use crate::models::release::UpdateStatus;
 use crate::services::catalog_service::CatalogService;
 use crate::services::discovery_service::{DiscoveryService, SysinfoProcessInspector};
 use crate::services::launcher_service::LauncherService;
-use crate::tray::{TrayToolItem, rebuild_tray_menu};
+use crate::tray::{TrayQuickTool, rebuild_tray_menu};
 
 pub fn sync_tray_tools(app: &AppHandle, overviews: &[ToolOverview], update_count: usize) {
     let mut installed: Vec<&ToolOverview> = overviews
@@ -18,18 +18,12 @@ pub fn sync_tray_tools(app: &AppHandle, overviews: &[ToolOverview], update_count
         .filter(|o| o.active_installation.is_some())
         .collect();
     installed.sort_by_key(|a| std::cmp::Reverse(a.preference.pinned));
-    let items: Vec<TrayToolItem> = installed
+    let items: Vec<TrayQuickTool> = installed
         .into_iter()
-        .map(|o| {
-            let ver = o
-                .active_installation
-                .as_ref()
-                .map(|i| format!(" ({})", i.version))
-                .unwrap_or_default();
-            TrayToolItem {
-                id: o.tool.id.clone(),
-                label: format!("{} öffnen{ver}", o.tool.name),
-            }
+        .map(|o| TrayQuickTool {
+            id: o.tool.id.clone(),
+            name: o.tool.name.clone(),
+            version: o.active_installation.as_ref().map(|i| i.version.clone()),
         })
         .collect();
     let _ = rebuild_tray_menu(app, &items, update_count);

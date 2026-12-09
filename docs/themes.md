@@ -1,5 +1,7 @@
 # Themes & WCAG AA Contrast
 
+> **[English](themes.md)** · [Deutsch](de/themes.md) · [Français](fr/themes.md) · [Español](es/themes.md) · [Polski](pl/themes.md) · [Русский](ru/themes.md)
+
 Tool Commander ships with **14 curated color themes** (plus **Follow system**) defined in [`src/app/core/theme/builtin-themes.json`](../src/app/core/theme/builtin-themes.json). The active theme's tokens are applied onto `:root`, paired with `data-theme="dark" | "light"`, `data-theme-id="<id>"`, `color-scheme`, and `<meta name="color-scheme" content="light dark">` so native scrollbars, form controls, and `<dialog>` backdrops always match.
 
 ## Built-in Themes

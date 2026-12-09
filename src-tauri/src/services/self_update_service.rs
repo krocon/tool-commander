@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use semver::Version;
 use serde::{Deserialize, Serialize};
 
@@ -27,7 +29,34 @@ pub fn self_catalog_tool() -> CatalogTool {
         id: "tool-commander".to_string(),
         name: "Tool Commander".to_string(),
         tagline: "Zentrale Verwaltung für Krocon Desktop-Apps".to_string(),
+        tagline_i18n: BTreeMap::from([
+            (
+                "de".to_string(),
+                "Zentrale Verwaltung für Krocon Desktop-Apps".to_string(),
+            ),
+            (
+                "en".to_string(),
+                "Central toolbox for Krocon desktop apps".to_string(),
+            ),
+            (
+                "fr".to_string(),
+                "Boîte à outils centrale pour les applications Krocon".to_string(),
+            ),
+            (
+                "es".to_string(),
+                "Caja de herramientas central para las apps de Krocon".to_string(),
+            ),
+            (
+                "pl".to_string(),
+                "Centralny menedżer aplikacji desktopowych Krocon".to_string(),
+            ),
+            (
+                "ru".to_string(),
+                "Единый менеджер настольных приложений Krocon".to_string(),
+            ),
+        ]),
         description: "Tool Commander Self-Update".to_string(),
+        description_i18n: BTreeMap::new(),
         category: ToolCategory::Ide,
         github_owner: "krocon".to_string(),
         github_repo: "tool-commander".to_string(),

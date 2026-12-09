@@ -1,4 +1,9 @@
-import { ToolCategory, ToolOverview } from '../../core/models/tool.models';
+import {
+  ToolCategory,
+  ToolOverview,
+  localizedToolDescription,
+  localizedToolTagline,
+} from '../../core/models/tool.models';
 
 export type CategoryFilter = 'all' | ToolCategory;
 
@@ -40,6 +45,7 @@ export const CANONICAL_TOOL_ORDER: readonly string[] = [
   'network-commander',
   'files-and-folders',
   'editlicious',
+  'task-commander',
 ];
 
 function toolOrderRank(toolId: string): number {
@@ -53,9 +59,13 @@ export function filterAndGroupTools(
     query: string;
     category: CategoryFilter;
     showCompanions: boolean;
+    locale?: string;
+    categoryLabelFn?: (category: ToolCategory) => string;
   },
 ): GroupedTools {
   const needle = options.query.trim().toLowerCase();
+  const locale = options.locale ?? 'de';
+  const resolveCategoryLabel = options.categoryLabelFn ?? categoryLabel;
 
   const visible = tools.filter((entry) => {
     if (entry.preference.hidden) {
@@ -73,10 +83,12 @@ export function filterAndGroupTools(
     const haystack = [
       entry.tool.name,
       entry.tool.tagline,
+      localizedToolTagline(entry.tool, locale),
       entry.tool.description,
+      localizedToolDescription(entry.tool, locale),
       entry.tool.githubRepo,
       entry.tool.defaultCliAlias,
-      categoryLabel(entry.tool.category),
+      resolveCategoryLabel(entry.tool.category),
     ]
       .join(' ')
       .toLowerCase();
@@ -91,7 +103,7 @@ export function filterAndGroupTools(
     if (rankDiff !== 0) {
       return rankDiff;
     }
-    return a.tool.name.localeCompare(b.tool.name, 'de');
+    return a.tool.name.localeCompare(b.tool.name, locale);
   };
 
   const installed = visible.filter((t) => t.activeInstallation !== null).sort(sortTools);
