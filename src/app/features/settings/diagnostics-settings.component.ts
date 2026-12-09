@@ -17,8 +17,12 @@ import {
   SystemDiagnostics,
 } from '../../core/models/diagnostics.models';
 import { SettingsStore } from '../../core/settings/settings.store';
+import { StatusService } from '../../core/status/status.service';
 import { ToolsStore } from '../tools/tools.store';
 import { buildDiagnosticRows } from './diagnostics-logic';
+
+/** Tag of errors from loading the diagnostics: the next load clears only its own error. */
+const LOAD_SOURCE = 'diagnostics.load';
 
 @Component({
   selector: 'app-diagnostics-settings',
@@ -32,13 +36,6 @@ import { buildDiagnosticRows } from './diagnostics-logic';
           {{ checking() ? i18n.t('tools.checking') : i18n.t('diag.checkUpdate') }}
         </button>
       </div>
-
-      @if (message(); as msg) {
-        <p class="status-msg" role="status">{{ msg }}</p>
-      }
-      @if (error(); as err) {
-        <p class="err-msg" role="alert">{{ err }}</p>
-      }
 
       @if (selfUpdate(); as su) {
         <div class="update-box">
@@ -285,17 +282,6 @@ import { buildDiagnosticRows } from './diagnostics-logic';
         font-size: 11px;
         word-break: break-all;
       }
-      .status-msg {
-        margin: 0;
-        font-size: 12px;
-        color: var(--status-success);
-      }
-      .err-msg {
-        margin: 0;
-        font-size: 12px;
-        color: var(--status-danger);
-      }
-
       @container (max-width: 440px) {
         .card {
           padding: 8px 10px;
@@ -317,6 +303,7 @@ import { buildDiagnosticRows } from './diagnostics-logic';
 })
 export class DiagnosticsSettingsComponent implements OnInit {
   private readonly api = inject(BackendApi);
+  private readonly status = inject(StatusService);
   private readonly settingsStore = inject(SettingsStore);
   private readonly toolsStore = inject(ToolsStore);
   protected readonly i18n = inject(I18nService);
@@ -326,8 +313,6 @@ export class DiagnosticsSettingsComponent implements OnInit {
   protected readonly checking = signal(false);
   protected readonly anonymizeHome = signal(true);
   protected readonly importSelection = signal<ConfigImportDialogSelection | null>(null);
-  protected readonly message = signal<string | null>(null);
-  protected readonly error = signal<string | null>(null);
 
   protected readonly rows = computed(() => {
     const diag = this.diagnostics();
@@ -343,45 +328,45 @@ export class DiagnosticsSettingsComponent implements OnInit {
   }
 
   protected async loadDiagnostics(): Promise<void> {
+    this.status.clearSource(LOAD_SOURCE);
     try {
       this.diagnostics.set(await this.api.collectDiagnostics());
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message, { source: LOAD_SOURCE });
     }
   }
 
   protected async checkSelfUpdate(): Promise<void> {
     this.checking.set(true);
-    this.error.set(null);
-    this.message.set(null);
+    this.status.clear();
     try {
       const info = await this.api.checkSelfUpdate();
       this.selfUpdate.set(info);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     } finally {
       this.checking.set(false);
     }
   }
 
   protected async downloadSelfUpdate(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const job = await this.api.downloadSelfUpdate();
-      this.message.set(`Update-Paket heruntergeladen: ${job.assetName}.`);
+      this.status.info(`Update-Paket heruntergeladen: ${job.assetName}.`, { lifetime: 'long' });
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   protected async copyDiagnostics(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const md = await this.api.formatDiagnosticsMarkdown(this.anonymizeHome());
       await navigator.clipboard?.writeText(md);
-      this.message.set('Diagnosebericht (ohne Geheimnisse) in die Zwischenablage kopiert.');
+      this.status.info('Diagnosebericht (ohne Geheimnisse) in die Zwischenablage kopiert.');
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -389,7 +374,7 @@ export class DiagnosticsSettingsComponent implements OnInit {
     try {
       await this.api.openLogsDir();
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -397,29 +382,29 @@ export class DiagnosticsSettingsComponent implements OnInit {
     try {
       await this.api.openExternalUrl(url);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   protected async exportConfig(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const target = await this.api.exportConfigDialog();
       if (target) {
-        this.message.set(`Konfiguration exportiert: ${target}`);
+        this.status.info(`Konfiguration exportiert: ${target}`, { lifetime: 'long' });
       }
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   protected async previewImport(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const sel = await this.api.previewConfigImportDialog();
       this.importSelection.set(sel);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -428,17 +413,18 @@ export class DiagnosticsSettingsComponent implements OnInit {
     if (!sel) {
       return;
     }
-    this.error.set(null);
+    this.status.clear();
     try {
       const res = await this.api.applyConfigImport(sel.path, mode);
       this.importSelection.set(null);
       await this.settingsStore.init();
       await this.toolsStore.load(true);
-      this.message.set(
+      this.status.info(
         `Backup importiert: ${res.importedPreferences} Tool-Settings, ${res.importedCustomTools} Custom-Apps.`,
+        { lifetime: 'long' },
       );
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 }

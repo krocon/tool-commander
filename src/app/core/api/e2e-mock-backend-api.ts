@@ -40,6 +40,8 @@ import { BackendApi } from './backend-api';
 
 interface E2eConfig {
   showSelfUpdate?: boolean;
+  /** Tools whose launch fails, to get an error message in the status line. */
+  failLaunchToolIds?: string[];
   theme?: ThemeMode;
   windowMode?: WindowMode;
 }
@@ -895,6 +897,9 @@ export class E2eMockBackendApi extends BackendApi {
   }
 
   override async launchTool(toolId: string): Promise<LaunchResult> {
+    if (getE2eConfig().failLaunchToolIds?.includes(toolId)) {
+      throw new AppError('NOT_FOUND', `Tool ${toolId} konnte nicht gestartet werden.`);
+    }
     return { toolId, launchedPath: `/Applications/${toolId}.app`, pid: 5510 };
   }
 

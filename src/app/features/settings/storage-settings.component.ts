@@ -11,8 +11,12 @@ import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { StorageBreakdown } from '../../core/models/storage.models';
+import { StatusService } from '../../core/status/status.service';
 import { formatBytes } from '../activity/downloads-logic';
 import { computeStorageShares } from './storage-logic';
+
+/** Tag of errors from reloads: the next reload clears only its own error. */
+const LOAD_SOURCE = 'storage.load';
 
 @Component({
   selector: 'app-storage-settings',
@@ -26,13 +30,6 @@ import { computeStorageShares } from './storage-logic';
           {{ loading() ? i18n.t('storage.analyzing') : i18n.t('storage.recalculate') }}
         </button>
       </div>
-
-      @if (message(); as msg) {
-        <p class="status-msg" role="status">{{ msg }}</p>
-      }
-      @if (error(); as err) {
-        <p class="err-msg" role="alert">{{ err }}</p>
-      }
 
       @if (breakdown(); as b) {
         <div class="summary-grid">
@@ -227,17 +224,6 @@ import { computeStorageShares } from './storage-logic';
         font-size: 11px;
         color: var(--text-secondary);
       }
-      .status-msg {
-        margin: 0;
-        font-size: 12px;
-        color: var(--status-success);
-      }
-      .err-msg {
-        margin: 0;
-        font-size: 12px;
-        color: var(--status-danger);
-      }
-
       @container (max-width: 440px) {
         .card {
           padding: 8px 10px;
@@ -262,12 +248,11 @@ import { computeStorageShares } from './storage-logic';
 })
 export class StorageSettingsComponent implements OnInit {
   private readonly api = inject(BackendApi);
+  private readonly status = inject(StatusService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly loading = signal(false);
   protected readonly breakdown = signal<StorageBreakdown | null>(null);
-  protected readonly message = signal<string | null>(null);
-  protected readonly error = signal<string | null>(null);
 
   protected readonly shares = computed(() => {
     const b = this.breakdown();
@@ -284,52 +269,55 @@ export class StorageSettingsComponent implements OnInit {
 
   protected async refresh(): Promise<void> {
     this.loading.set(true);
-    this.error.set(null);
+    this.status.clearSource(LOAD_SOURCE);
     try {
       this.breakdown.set(await this.api.analyzeStorage());
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message, { source: LOAD_SOURCE });
     } finally {
       this.loading.set(false);
     }
   }
 
   protected async clearCache(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const res = await this.api.clearDownloadCache();
-      this.message.set(
+      this.status.info(
         `Cache geleert: ${res.removedItems} Dateien (${formatBytes(res.freedBytes)} freigegeben).`,
+        { lifetime: 'long' },
       );
       await this.refresh();
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   protected async pruneAll(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const res = await this.api.pruneInactiveVersions();
-      this.message.set(
+      this.status.info(
         `${res.removedItems} Vorversionen entfernt (${formatBytes(res.freedBytes)} freigegeben).`,
+        { lifetime: 'long' },
       );
       await this.refresh();
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   protected async pruneTool(toolId: string): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const res = await this.api.pruneInactiveVersions(toolId);
-      this.message.set(
+      this.status.info(
         `${res.removedItems} Vorversionen bereinigt (${formatBytes(res.freedBytes)} freigegeben).`,
+        { lifetime: 'long' },
       );
       await this.refresh();
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 }

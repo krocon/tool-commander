@@ -8,6 +8,7 @@ import { InstallProgressEvent } from '../../core/models/install.models';
 import { RefreshSummary, ToolRelease } from '../../core/models/release.models';
 import { ToolCategory, ToolOverview, ToolPreference } from '../../core/models/tool.models';
 import { SettingsStore } from '../../core/settings/settings.store';
+import { StatusService } from '../../core/status/status.service';
 import { CategoryFilter, filterAndGroupTools } from './tools-logic';
 
 const CATEGORY_KEY_MAP: Record<ToolCategory, TranslationKey> = {
@@ -19,11 +20,15 @@ const CATEGORY_KEY_MAP: Record<ToolCategory, TranslationKey> = {
   network: 'cat.network',
 };
 
+/** Tag of errors from (background) reloads: the next reload clears only its own error. */
+const LOAD_SOURCE = 'tools.load';
+
 @Injectable({ providedIn: 'root' })
 export class ToolsStore {
   private readonly api = inject(BackendApi);
   private readonly settingsStore = inject(SettingsStore);
   private readonly i18n = inject(I18nService);
+  private readonly status = inject(StatusService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly tools = signal<ToolOverview[]>([]);
@@ -34,8 +39,6 @@ export class ToolsStore {
   readonly devWorkspacesByTool = signal<Record<string, DevWorkspaceInfo>>({});
   readonly lastRefresh = signal<RefreshSummary | null>(null);
   readonly selectedToolReleases = signal<ToolRelease[]>([]);
-  readonly error = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
   readonly searchQuery = signal('');
   readonly selectedCategory = signal<CategoryFilter>('all');
   readonly selectedToolId = signal<string | null>(null);
@@ -107,7 +110,7 @@ export class ToolsStore {
       return;
     }
     this.loading.set(true);
-    this.error.set(null);
+    this.status.clearSource(LOAD_SOURCE);
     try {
       const list = force ? await this.api.rescanTools() : await this.api.listTools();
       this.tools.set(list);
@@ -130,7 +133,7 @@ export class ToolsStore {
         }
       }
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message, { source: LOAD_SOURCE });
     } finally {
       this.loading.set(false);
     }
@@ -142,8 +145,7 @@ export class ToolsStore {
     }
     this.refreshingReleases.set(true);
     if (!silent) {
-      this.error.set(null);
-      this.notice.set(null);
+      this.status.clear();
     }
     try {
       const summary = await this.api.refreshReleases(force);
@@ -151,16 +153,17 @@ export class ToolsStore {
       await this.load(true);
       if (!silent) {
         if (summary.errors.length > 0) {
-          this.error.set(summary.errors[0]);
+          this.status.error(summary.errors[0]);
         } else {
-          this.notice.set(
+          this.status.info(
             `Releases geprüft: ${summary.checkedRepos} Repos (${summary.updatesAvailable} Updates verfügbar).`,
+            { lifetime: 'long' },
           );
         }
       }
     } catch (err: unknown) {
       if (!silent) {
-        this.error.set(AppError.fromUnknown(err).message);
+        this.status.error(AppError.fromUnknown(err).message);
       }
     } finally {
       this.refreshingReleases.set(false);
@@ -168,30 +171,28 @@ export class ToolsStore {
   }
 
   async install(toolId: string, version?: string, makeActive = true): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     this.setBusy(toolId, version ?? 'neueste', 'Installiere…');
     try {
       const res = await this.api.installTool(toolId, version, makeActive);
       await this.load(true);
-      this.notice.set(`v${res.version} wurde erfolgreich installiert.`);
+      this.status.info(`v${res.version} wurde erfolgreich installiert.`, { lifetime: 'long' });
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     } finally {
       this.clearBusy(toolId);
     }
   }
 
   async update(toolId: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     this.setBusy(toolId, 'Update', 'Aktualisiere…');
     try {
       const res = await this.api.updateTool(toolId);
       await this.load(true);
-      this.notice.set(`Auf v${res.version} aktualisiert.`);
+      this.status.info(`Auf v${res.version} aktualisiert.`, { lifetime: 'long' });
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     } finally {
       this.clearBusy(toolId);
     }
@@ -199,8 +200,7 @@ export class ToolsStore {
 
   async updateAll(): Promise<void> {
     this.updatingAll.set(true);
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       const report = await this.api.updateAllTools();
       await this.load(true);
@@ -211,35 +211,39 @@ export class ToolsStore {
       if (report.failed.length > 0) {
         parts.push(`${report.failed.length} fehlgeschlagen`);
       }
-      this.notice.set(`Batch-Update abgeschlossen: ${parts.join(', ')}.`);
+      const summary = `Batch-Update abgeschlossen: ${parts.join(', ')}.`;
+      if (report.skippedRunning.length > 0 || report.failed.length > 0) {
+        // Something was left out: stays until the user has seen it.
+        this.status.warn(summary);
+      } else {
+        this.status.info(summary, { lifetime: 'long' });
+      }
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     } finally {
       this.updatingAll.set(false);
     }
   }
 
   async switchVersion(toolId: string, version: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       const updated = await this.api.switchToolVersion(toolId, version);
       this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
-      this.notice.set(`${updated.tool.name} auf v${version} umgeschaltet.`);
+      this.status.info(`${updated.tool.name} auf v${version} umgeschaltet.`);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async uninstall(toolId: string, version?: string, removeAppData = false): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       const updated = await this.api.uninstallTool(toolId, version, removeAppData);
       this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
-      this.notice.set(`${updated.tool.name} wurde entfernt.`);
+      this.status.info(`${updated.tool.name} wurde entfernt.`);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -258,33 +262,32 @@ export class ToolsStore {
   }
 
   async launch(toolId: string, version?: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       const res = await this.api.launchTool(toolId, version);
       const name = this.tools().find((t) => t.tool.id === res.toolId)?.tool.name ?? res.toolId;
-      this.notice.set(`${name} wurde gestartet.`);
+      this.status.info(`${name} wurde gestartet.`);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async togglePin(toolId: string, pinned: boolean): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const updated = await this.api.toggleToolPin(toolId, pinned);
       this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async reveal(toolId: string, version?: string): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       await this.api.revealToolLocation(toolId, version);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -302,70 +305,66 @@ export class ToolsStore {
   }
 
   async launchLocalDev(toolId: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       await this.api.launchLocalDevBuild(toolId);
-      this.notice.set(`Lokaler Dev-Build für ${toolId} gestartet.`);
+      this.status.info(`Lokaler Dev-Build für ${toolId} gestartet.`);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async openRepo(toolId: string): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       await this.api.openToolRepo(toolId);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async updatePreference(pref: ToolPreference): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       const updated = await this.api.updateToolPreference(pref);
       this.tools.update((list) =>
         list.map((item) => (item.tool.id === pref.toolId ? updated : item)),
       );
       await this.loadReleasesForTool(pref.toolId);
-      this.notice.set(`Einstellungen für ${updated.tool.name} gespeichert.`);
+      this.status.info(`Einstellungen für ${updated.tool.name} gespeichert.`);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async openAppDataDir(toolId: string): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       await this.api.openToolAppDataDir(toolId);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async pruneInactiveForTool(toolId: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       const res = await this.api.pruneInactiveVersions(toolId);
       await this.load(true);
-      this.notice.set(`${res.removedItems} ältere Versionen bereinigt.`);
+      this.status.info(`${res.removedItems} ältere Versionen bereinigt.`, { lifetime: 'long' });
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async deleteCustomTool(toolId: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
+    this.status.clear();
     try {
       await this.api.deleteCustomTool(toolId);
       await this.load(true);
-      this.notice.set('Custom-App aus dem Katalog entfernt.');
+      this.status.info('Custom-App aus dem Katalog entfernt.');
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 

@@ -4,6 +4,7 @@ import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ToolCategory } from '../../core/models/tool.models';
+import { StatusService } from '../../core/status/status.service';
 import { ToolsStore } from '../tools/tools.store';
 
 @Component({
@@ -14,13 +15,6 @@ import { ToolsStore } from '../tools/tools.store';
     <div class="card">
       <h2>{{ i18n.t('customApps.title') }}</h2>
       <p class="hint">{{ i18n.t('customApps.hint') }}</p>
-
-      @if (message(); as msg) {
-        <p class="status-msg" role="status">{{ msg }}</p>
-      }
-      @if (error(); as err) {
-        <p class="err-msg" role="alert">{{ err }}</p>
-      }
 
       <div class="grid">
         <input
@@ -178,17 +172,6 @@ import { ToolsStore } from '../tools/tools.store';
         display: flex;
         gap: 5px;
       }
-      .status-msg {
-        margin: 0;
-        font-size: 12px;
-        color: var(--status-success);
-      }
-      .err-msg {
-        margin: 0;
-        font-size: 12px;
-        color: var(--status-danger);
-      }
-
       @container (max-width: 440px) {
         .card {
           padding: 8px 10px;
@@ -212,6 +195,7 @@ import { ToolsStore } from '../tools/tools.store';
 })
 export class CustomAppsComponent {
   private readonly api = inject(BackendApi);
+  private readonly status = inject(StatusService);
   private readonly toolsStore = inject(ToolsStore);
   protected readonly i18n = inject(I18nService);
 
@@ -223,16 +207,13 @@ export class CustomAppsComponent {
   protected readonly assetPrefix = signal('');
   protected readonly macAppName = signal('');
   protected readonly probing = signal(false);
-  protected readonly message = signal<string | null>(null);
-  protected readonly error = signal<string | null>(null);
 
   protected val(event: Event): string {
     return (event.target as HTMLInputElement).value;
   }
 
   protected async probe(): Promise<void> {
-    this.error.set(null);
-    this.message.set(null);
+    this.status.clear();
     this.probing.set(true);
     try {
       const proposal = await this.api.probeCustomToolGithub(this.owner(), this.repo());
@@ -240,19 +221,19 @@ export class CustomAppsComponent {
       this.tagline.set(proposal.tagline);
       this.assetPrefix.set(proposal.assetPrefix);
       this.macAppName.set(proposal.macAppName);
-      this.message.set(
+      this.status.info(
         `Metadaten von ${proposal.owner}/${proposal.repo} erkannt (${proposal.detectedAssetCount} Release-Assets).`,
+        { lifetime: 'long' },
       );
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     } finally {
       this.probing.set(false);
     }
   }
 
   protected async addCustomApp(): Promise<void> {
-    this.error.set(null);
-    this.message.set(null);
+    this.status.clear();
     try {
       const created = await this.api.addCustomTool({
         owner: this.owner(),
@@ -268,21 +249,21 @@ export class CustomAppsComponent {
       this.tagline.set('');
       this.assetPrefix.set('');
       this.macAppName.set('');
-      this.message.set(`„${created.name}“ wurde dem Katalog hinzugefügt.`);
+      this.status.info(`„${created.name}“ wurde dem Katalog hinzugefügt.`);
       await this.toolsStore.load(true);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   protected async exportJson(): Promise<void> {
-    this.error.set(null);
+    this.status.clear();
     try {
       const json = await this.api.exportCustomCatalogJson();
       await navigator.clipboard?.writeText(json);
-      this.message.set('Custom-Katalog als JSON in die Zwischenablage kopiert.');
+      this.status.info('Custom-Katalog als JSON in die Zwischenablage kopiert.');
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 }

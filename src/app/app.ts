@@ -20,6 +20,7 @@ import { DownloadsStore } from './features/activity/downloads.store';
 import { shouldShowSelfUpdateBanner } from './features/settings/diagnostics-logic';
 import { DownloadQueueBarComponent } from './shared/download-queue-bar.component';
 import { IconComponent } from './shared/icon.component';
+import { StatusBarComponent } from './shared/status-bar.component';
 import { ThemePickerComponent } from './shared/theme-picker/theme-picker.component';
 
 @Component({
@@ -31,6 +32,7 @@ import { ThemePickerComponent } from './shared/theme-picker/theme-picker.compone
     RouterLinkActive,
     IconComponent,
     DownloadQueueBarComponent,
+    StatusBarComponent,
     ThemePickerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -139,6 +141,7 @@ import { ThemePickerComponent } from './shared/theme-picker/theme-picker.compone
         <router-outlet />
       </main>
       <app-download-queue-bar />
+      <app-status-bar />
       <app-theme-picker />
     </div>
   `,

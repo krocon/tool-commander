@@ -1,9 +1,17 @@
-import { expect, Page, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 interface BootOptions {
   theme?: 'dark' | 'light';
   windowMode?: 'popover' | 'window';
   showSelfUpdate?: boolean;
+  failLaunchToolIds?: string[];
 }
 
 async function bootApp(page: Page, options: BootOptions = {}): Promise<void> {
@@ -245,6 +253,112 @@ test.describe('Tool Commander E2E Suite', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `Horizontal overflow on ${route} (380x560)`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('Scenario 8: Status line is a fixed footer – the list never moves, confirmations fade, errors stay', async ({
+    page,
+  }) => {
+    const box = async (locator: Locator): Promise<Box> => {
+      const rect = await locator.boundingBox();
+      expect(rect).not.toBeNull();
+      return rect as Box;
+    };
+
+    // Fake timers: the 12 s of a confirmation pass with `fastForward` instead of waiting.
+    await page.clock.install();
+    // No fade-in of the panes: positions are measured right after the page is there.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const vp of [
+      { width: 440, height: 680, windowMode: 'popover' as const },
+      { width: 1040, height: 720, windowMode: 'window' as const },
+    ]) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await bootApp(page, {
+        theme: 'dark',
+        windowMode: vp.windowMode,
+        failLaunchToolIds: ['schema-commander'],
+      });
+
+      const statusBar = page.locator('app-status-bar footer');
+      const info = statusBar.getByRole('status');
+      const alert = statusBar.getByRole('alert');
+      const heading = page.getByRole('heading', { name: /^Installiert \(/ });
+      const firstRow = page.locator('.tool-row').first();
+      const listPane = page.locator('.list-pane');
+
+      // The footer is there before anything was reported: empty, at the very bottom of the window.
+      await expect(statusBar).toBeVisible();
+      await expect(info).toHaveText('');
+      await expect(alert).toHaveText('');
+      const barBefore = await box(statusBar);
+      const headingBefore = await box(heading);
+      const rowBefore = await box(firstRow);
+      expect(barBefore.y + barBefore.height).toBe(vp.height);
+      expect(barBefore.width).toBe(vp.width);
+
+      // (1) A confirmation appears: nothing above moves, (2) and it sits in the footer below the list.
+      await page.getByRole('button', { name: 'Files and Folders Öffnen' }).click();
+      await expect(info).toHaveText('Files and Folders wurde gestartet.');
+      await expect(statusBar).toHaveAttribute('data-kind', 'info');
+      expect(await box(firstRow)).toEqual(rowBefore);
+      expect(await box(heading)).toEqual(headingBefore);
+      expect(await box(statusBar)).toEqual(barBefore);
+      const paneBox = await box(listPane);
+      expect(paneBox.y + paneBox.height).toBeLessThanOrEqual(barBefore.y);
+      await expect(page.locator('.list-pane').getByText('wurde gestartet')).toHaveCount(0);
+
+      // (3) It is still there after 11 s and gone after 12 s – again without moving the list.
+      await page.clock.fastForward(11_000);
+      await expect(info).toHaveText('Files and Folders wurde gestartet.');
+      await page.clock.fastForward(1_100);
+      await expect(info).toHaveText('');
+      await expect(statusBar).toHaveAttribute('data-kind', 'idle');
+      expect(await box(firstRow)).toEqual(rowBefore);
+      expect(await box(statusBar)).toEqual(barBefore);
+
+      // A new message restarts the timer: 8 s + new message + 8 s is still inside its 12 s.
+      await page.getByRole('button', { name: 'Files and Folders Öffnen' }).click();
+      await expect(info).toHaveText('Files and Folders wurde gestartet.');
+      await page.clock.fastForward(8_000);
+      await page.getByRole('button', { name: 'Dev Commander Öffnen' }).click();
+      await expect(info).toHaveText('Dev Commander wurde gestartet.');
+      await page.clock.fastForward(8_000);
+      await expect(info).toHaveText('Dev Commander wurde gestartet.');
+
+      // An error replaces it, is announced as an alert and stays – even after minutes.
+      await page.getByRole('button', { name: 'Schema Commander Öffnen' }).click();
+      await expect(alert).toHaveText('Tool schema-commander konnte nicht gestartet werden.');
+      await expect(info).toHaveText('');
+      await expect(statusBar).toHaveAttribute('data-kind', 'error');
+      await page.clock.fastForward(5 * 60_000);
+      await expect(alert).toHaveText('Tool schema-commander konnte nicht gestartet werden.');
+      expect(await box(firstRow)).toEqual(rowBefore);
+      expect(await box(statusBar)).toEqual(barBefore);
+
+      // The same footer on the other tabs: the error is still shown, at the same place.
+      await page.getByRole('link', { name: 'Aktivität' }).click();
+      await expect(page.getByRole('heading', { name: 'Aktivität' })).toBeVisible();
+      await expect(alert).toHaveText('Tool schema-commander konnte nicht gestartet werden.');
+      expect(await box(statusBar)).toEqual(barBefore);
+
+      // A message of that tab lands in the footer too and does not move the tab's content.
+      const activityHead = page.locator('.activity-page .page-head');
+      const activityList = page.locator('.activity-page .page-head + *');
+      const headBefore = await box(activityHead);
+      const listBefore = await box(activityList);
+      await page.getByRole('button', { name: '>30d leeren' }).click();
+      await expect(info).toHaveText(/ältere Einträge entfernt\./);
+      await expect(alert).toHaveText('');
+      expect(await box(activityHead)).toEqual(headBefore);
+      expect((await box(activityList)).y).toBe(listBefore.y);
+
+      // Closing by hand empties the footer but keeps it in place.
+      await statusBar.getByRole('button', { name: 'Meldung schließen' }).click();
+      await expect(info).toHaveText('');
+      await expect(statusBar).toHaveAttribute('data-kind', 'idle');
+      expect(await box(statusBar)).toEqual(barBefore);
     }
   });
 });

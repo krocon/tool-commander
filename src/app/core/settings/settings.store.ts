@@ -3,11 +3,15 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { BackendApi } from '../api/backend-api';
 import { AppError } from '../errors/app-error';
 import { AppInfo, AppSettings } from '../models/app.models';
+import { StatusService } from '../status/status.service';
 import { DEFAULT_SETTINGS, mergeSettings } from './settings.models';
+
+const STATUS_SOURCE = 'settings';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsStore {
   private readonly api = inject(BackendApi);
+  private readonly status = inject(StatusService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly settings = signal<AppSettings>({ ...DEFAULT_SETTINGS });
@@ -24,7 +28,7 @@ export class SettingsStore {
     }
     this.initialized = true;
     this.loading.set(true);
-    this.error.set(null);
+    this.setError(null);
 
     try {
       const [info, loaded, unlisten] = await Promise.all([
@@ -38,7 +42,7 @@ export class SettingsStore {
       this.settings.set(mergeSettings(loaded));
       this.destroyRef.onDestroy(() => unlisten());
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.setError(AppError.fromUnknown(err).message);
     } finally {
       this.loading.set(false);
     }
@@ -47,16 +51,26 @@ export class SettingsStore {
   async patch(partial: Partial<AppSettings>): Promise<boolean> {
     const next = mergeSettings({ ...this.settings(), ...partial });
     this.saving.set(true);
-    this.error.set(null);
+    this.setError(null);
     try {
       const saved = await this.api.updateSettings(next);
       this.settings.set(mergeSettings(saved));
       return true;
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.setError(AppError.fromUnknown(err).message);
       return false;
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Keeps `error` for callers and shows it in the status line (cleared by the next attempt). */
+  private setError(message: string | null): void {
+    this.error.set(message);
+    if (message === null) {
+      this.status.clearSource(STATUS_SOURCE);
+    } else {
+      this.status.error(message, { source: STATUS_SOURCE });
     }
   }
 }

@@ -18,6 +18,8 @@ export const PL_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.download': 'Pobierz',
   'shell.whatsNew': 'Co nowego',
   'shell.dismissUpdate': 'Ukryj powiadomienie',
+  'shell.statusAria': 'Pasek stanu',
+  'shell.dismissStatus': 'Zamknij komunikat',
 
   'cat.all': 'Wszystkie',
   'cat.ide': 'IDE i Kod',
@@ -264,6 +266,8 @@ export const RU_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.download': 'Скачать',
   'shell.whatsNew': 'Что нового',
   'shell.dismissUpdate': 'Скрыть уведомление',
+  'shell.statusAria': 'Строка состояния',
+  'shell.dismissStatus': 'Закрыть сообщение',
 
   'cat.all': 'Все',
   'cat.ide': 'IDE и Код',

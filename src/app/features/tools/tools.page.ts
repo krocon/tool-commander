@@ -113,13 +113,6 @@ import { ToolsStore } from './tools.store';
           </div>
         }
 
-        @if (store.error(); as err) {
-          <div class="banner error" role="alert">{{ err }}</div>
-        }
-        @if (store.notice(); as note) {
-          <div class="banner info" role="status">{{ note }}</div>
-        }
-
         @if (store.loading() && store.tools().length === 0) {
           <p class="empty-msg">{{ i18n.t('tools.scanning') }}</p>
         } @else if (store.grouped().flat.length === 0) {
@@ -664,14 +657,6 @@ import { ToolsStore } from './tools.store';
         gap: 8px;
         border: 1px solid transparent;
         flex-shrink: 0;
-      }
-      .banner.error {
-        background: var(--status-danger-bg);
-        color: var(--status-danger);
-      }
-      .banner.info {
-        background: var(--status-info-bg);
-        color: var(--status-info);
       }
       .banner.update {
         background: var(--status-success-bg);

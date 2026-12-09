@@ -4,9 +4,13 @@ import { BackendApi } from '../../core/api/backend-api';
 import { AppError } from '../../core/errors/app-error';
 import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { ActivityEvent, SchedulerStatus } from '../../core/models/app.models';
+import { StatusService } from '../../core/status/status.service';
 import { IconComponent } from '../../shared/icon.component';
 import { calcProgressPercent, formatBytes, formatSpeed } from './downloads-logic';
 import { DownloadsStore } from './downloads.store';
+
+/** Tag of errors from reloads: the next reload clears only its own error. */
+const LOAD_SOURCE = 'activity.load';
 
 @Component({
   selector: 'app-activity-page',
@@ -80,13 +84,6 @@ import { DownloadsStore } from './downloads.store';
           }
         </div>
       </div>
-
-      @if (error(); as err) {
-        <div class="alert" role="alert">{{ err }}</div>
-      }
-      @if (notice(); as msg) {
-        <div class="notice" role="status">{{ msg }}</div>
-      }
 
       @if (downloads.jobs().length > 0) {
         <div class="downloads-box">
@@ -273,18 +270,6 @@ import { DownloadsStore } from './downloads.store';
       .btn-secondary:hover {
         background: var(--accent-hover);
       }
-      .alert {
-        padding: 7px 10px;
-        border-radius: var(--radius-sm);
-        background: var(--status-danger-bg);
-        color: var(--status-danger);
-      }
-      .notice {
-        padding: 7px 10px;
-        border-radius: var(--radius-sm);
-        background: var(--status-info-bg);
-        color: var(--status-info);
-      }
       .empty {
         margin: 20px 0;
         text-align: center;
@@ -430,14 +415,13 @@ export class ActivityPage implements OnInit {
   private readonly api = inject(BackendApi);
   readonly downloads = inject(DownloadsStore);
   readonly i18n = inject(I18nService);
+  private readonly status = inject(StatusService);
 
   readonly events = signal<ActivityEvent[]>([]);
   readonly scheduler = signal<SchedulerStatus | null>(null);
   readonly triggering = signal(false);
   readonly searchQuery = signal('');
   readonly levelFilter = signal<string>('');
-  readonly error = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
 
   readonly levels: readonly { id: string; labelKey: TranslationKey }[] = [
     { id: '', labelKey: 'activity.levelAll' },
@@ -455,7 +439,7 @@ export class ActivityPage implements OnInit {
   }
 
   async reload(): Promise<void> {
-    this.error.set(null);
+    this.status.clearSource(LOAD_SOURCE);
     try {
       const [list, sched] = await Promise.all([
         this.api.queryActivity({
@@ -468,7 +452,7 @@ export class ActivityPage implements OnInit {
       this.events.set(list);
       this.scheduler.set(sched);
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message, { source: LOAD_SOURCE });
     }
   }
 
@@ -484,13 +468,16 @@ export class ActivityPage implements OnInit {
 
   async triggerNow(): Promise<void> {
     this.triggering.set(true);
-    this.error.set(null);
+    this.status.clear();
     try {
       const sum = await this.api.triggerSchedulerNow();
-      this.notice.set(`Update-Prüfung abgeschlossen (${sum.updatesAvailable} Updates verfügbar).`);
+      this.status.info(
+        `Update-Prüfung abgeschlossen (${sum.updatesAvailable} Updates verfügbar).`,
+        { lifetime: 'long' },
+      );
       await this.reload();
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     } finally {
       this.triggering.set(false);
     }
@@ -499,10 +486,10 @@ export class ActivityPage implements OnInit {
   async pruneOld(): Promise<void> {
     try {
       const removed = await this.api.clearActivityOlderThan(30);
-      this.notice.set(`${removed} ältere Einträge entfernt.`);
+      this.status.info(`${removed} ältere Einträge entfernt.`);
       await this.reload();
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -510,10 +497,10 @@ export class ActivityPage implements OnInit {
     try {
       const saved = await this.api.exportActivityJson();
       if (saved) {
-        this.notice.set(`Protokoll exportiert nach ${saved}`);
+        this.status.info(`Protokoll exportiert nach ${saved}`, { lifetime: 'long' });
       }
     } catch (err: unknown) {
-      this.error.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 }

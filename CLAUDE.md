@@ -15,7 +15,7 @@ Always run before committing:
 
 ```bash
 pnpm check            # format:check + lint + contrast + test + build + rust:fmt + rust:lint + rust:test
-pnpm e2e              # Playwright E2E suite (6 scenarios, 440x680 popover & 1040x720 window, dark & light)
+pnpm e2e              # Playwright E2E suite (8 scenarios, 440x680 popover & 1040x720 window, dark & light)
 pnpm versions:check   # Ensure package.json and src-tauri/Cargo.toml versions match
 pnpm licenses:check   # Ensure THIRD-PARTY-NOTICES.txt is current
 ```

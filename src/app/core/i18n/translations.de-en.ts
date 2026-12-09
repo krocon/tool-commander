@@ -17,6 +17,8 @@ export const DE_TRANSLATIONS = {
   'shell.download': 'Herunterladen',
   'shell.whatsNew': 'Was ist neu',
   'shell.dismissUpdate': 'Update-Hinweis ausblenden',
+  'shell.statusAria': 'Statuszeile',
+  'shell.dismissStatus': 'Meldung schließen',
 
   // Categories
   'cat.all': 'Alle',
@@ -276,6 +278,8 @@ export const EN_TRANSLATIONS: Record<TranslationKey, string> = {
   'shell.download': 'Download',
   'shell.whatsNew': "What's new",
   'shell.dismissUpdate': 'Dismiss update notice',
+  'shell.statusAria': 'Status line',
+  'shell.dismissStatus': 'Dismiss message',
 
   'cat.all': 'All',
   'cat.ide': 'IDE & Code',

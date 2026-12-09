@@ -84,13 +84,6 @@ import { ProjectsStore } from './projects.store';
         </div>
       }
 
-      @if (store.error(); as err) {
-        <div class="banner error" role="alert">{{ err }}</div>
-      }
-      @if (store.notice(); as note) {
-        <div class="banner info" role="status">{{ note }}</div>
-      }
-
       @if (store.loading() && store.entries().length === 0) {
         <p class="empty-msg">{{ i18n.t('projects.scanning') }}</p>
       } @else if (store.filtered().length === 0) {
@@ -275,19 +268,6 @@ import { ProjectsStore } from './projects.store';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-      }
-      .banner {
-        padding: 7px 10px;
-        border-radius: var(--radius-sm);
-        font-size: 12px;
-      }
-      .banner.error {
-        background: var(--status-danger-bg);
-        color: var(--status-danger);
-      }
-      .banner.info {
-        background: var(--status-info-bg);
-        color: var(--status-info);
       }
       .empty-card {
         padding: 22px 14px;

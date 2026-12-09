@@ -7,6 +7,7 @@ import { ThemeMode, WindowMode } from '../../core/models/app.models';
 import { ShellScriptsStatus } from '../../core/models/developer.models';
 import { TokenStatus } from '../../core/models/release.models';
 import { SettingsStore } from '../../core/settings/settings.store';
+import { StatusService } from '../../core/status/status.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { IconComponent } from '../../shared/icon.component';
 import { CustomAppsComponent } from './custom-apps.component';
@@ -26,14 +27,6 @@ import { StorageSettingsComponent } from './storage-settings.component';
   template: `
     <section class="settings-page" aria-labelledby="settings-heading">
       <h1 id="settings-heading">{{ i18n.t('settings.title') }}</h1>
-
-      @if (store.error(); as err) {
-        <div class="alert" role="alert">{{ err }}</div>
-      }
-
-      @if (statusMessage(); as msg) {
-        <div class="status-note" role="status">{{ msg }}</div>
-      }
 
       <div class="settings-grid">
         <div class="card">
@@ -523,19 +516,12 @@ import { StorageSettingsComponent } from './storage-settings.component';
         cursor: pointer;
         flex-shrink: 0;
       }
-      .alert,
       .field-error {
         margin: 0;
         padding: 7px 10px;
         border-radius: var(--radius-sm);
         background: var(--status-danger-bg);
         color: var(--status-danger);
-      }
-      .status-note {
-        padding: 7px 10px;
-        border-radius: var(--radius-sm);
-        background: var(--status-info-bg);
-        color: var(--status-info);
       }
       dl {
         margin: 0;
@@ -612,6 +598,7 @@ export class SettingsPage implements OnInit {
   readonly theme = inject(ThemeService);
   readonly i18n = inject(I18nService);
   private readonly api = inject(BackendApi);
+  private readonly status = inject(StatusService);
 
   readonly languageOptions = LANGUAGE_OPTIONS;
   readonly modernThemes = this.theme.themes.filter((t) => t.group === 'modern');
@@ -619,7 +606,6 @@ export class SettingsPage implements OnInit {
   readonly autostartEnabled = signal(false);
   readonly shortcutDraft = signal('');
   readonly shortcutError = signal<string | null>(null);
-  readonly statusMessage = signal<string | null>(null);
   readonly tokenStatus = signal<TokenStatus | null>(null);
   readonly tokenDraft = signal('');
   readonly shellStatus = signal<ShellScriptsStatus | null>(null);
@@ -649,7 +635,7 @@ export class SettingsPage implements OnInit {
     try {
       this.shellStatus.set(await this.api.configureShellScripts(enabled));
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -663,26 +649,32 @@ export class SettingsPage implements OnInit {
   }
 
   async syncShellScripts(): Promise<void> {
-    this.shortcutError.set(null);
+    this.status.clear();
     try {
       const rep = await this.api.syncShellScripts();
       await this.loadShellStatus();
-      this.statusMessage.set(
-        `Shell-Scripts synchronisiert: ${rep.written.length} geschrieben, ${rep.conflicts.length} Konflikte.`,
-      );
+      const summary = `Shell-Scripts synchronisiert: ${rep.written.length} geschrieben, ${rep.conflicts.length} Konflikte.`;
+      if (rep.conflicts.length > 0) {
+        // Conflicts need a look: stays until the user has seen it.
+        this.status.warn(summary);
+      } else {
+        this.status.info(summary, { lifetime: 'long' });
+      }
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async installDcCli(): Promise<void> {
-    this.shortcutError.set(null);
+    this.status.clear();
     try {
       const res = await this.api.installDcCli();
       await this.loadShellStatus();
-      this.statusMessage.set(`dc CLI v${res.version} installiert (${res.binaryPath}).`);
+      this.status.info(`dc CLI v${res.version} installiert (${res.binaryPath}).`, {
+        lifetime: 'long',
+      });
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -692,16 +684,18 @@ export class SettingsPage implements OnInit {
   }
 
   async scanDevBaseDir(): Promise<void> {
-    this.shortcutError.set(null);
+    this.status.clear();
     const picked = await this.api.pickFolderDialog();
     if (!picked) {
       return;
     }
     try {
       const bound = await this.api.scanDevWorkspaceBase(picked);
-      this.statusMessage.set(`${bound.length} lokale Repositories automatisch verknüpft.`);
+      this.status.info(`${bound.length} lokale Repositories automatisch verknüpft.`, {
+        lifetime: 'long',
+      });
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -718,7 +712,7 @@ export class SettingsPage implements OnInit {
   }
 
   async saveGithubToken(): Promise<void> {
-    this.shortcutError.set(null);
+    this.status.clear();
     const raw = this.tokenDraft().trim();
     if (!raw) {
       return;
@@ -727,20 +721,20 @@ export class SettingsPage implements OnInit {
       const updated = await this.api.setGithubToken(raw);
       this.tokenDraft.set('');
       this.tokenStatus.set(updated);
-      this.statusMessage.set('GitHub-Token sicher im Schlüsselbund gespeichert.');
+      this.status.info('GitHub-Token sicher im Schlüsselbund gespeichert.');
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async clearGithubToken(): Promise<void> {
-    this.shortcutError.set(null);
+    this.status.clear();
     try {
       const updated = await this.api.clearGithubToken();
       this.tokenStatus.set(updated);
-      this.statusMessage.set('GitHub-Token entfernt.');
+      this.status.info('GitHub-Token entfernt.');
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -763,7 +757,7 @@ export class SettingsPage implements OnInit {
     try {
       await this.api.setWindowMode(value);
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
@@ -781,24 +775,24 @@ export class SettingsPage implements OnInit {
   }
 
   async sendTestNotification(): Promise<void> {
-    this.shortcutError.set(null);
+    this.status.clear();
     try {
       await this.api.sendTestNotification();
-      this.statusMessage.set('Test-Benachrichtigung wurde gesendet.');
+      this.status.info('Test-Benachrichtigung wurde gesendet.');
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
     }
   }
 
   async onAutostartChange(event: Event): Promise<void> {
     const checked = (event.target as HTMLInputElement).checked;
-    this.shortcutError.set(null);
+    this.status.clear();
     try {
       const actual = await this.api.setAutostart(checked);
       this.autostartEnabled.set(actual);
-      this.statusMessage.set(actual ? 'Autostart aktiviert.' : 'Autostart deaktiviert.');
+      this.status.info(actual ? 'Autostart aktiviert.' : 'Autostart deaktiviert.');
     } catch (err: unknown) {
-      this.shortcutError.set(AppError.fromUnknown(err).message);
+      this.status.error(AppError.fromUnknown(err).message);
       this.autostartEnabled.set(!checked);
     }
   }
@@ -809,11 +803,15 @@ export class SettingsPage implements OnInit {
 
   async saveShortcut(): Promise<void> {
     this.shortcutError.set(null);
+    this.status.clear();
     try {
       const result = await this.api.setGlobalShortcut(this.shortcutDraft().trim() || null);
       this.shortcutDraft.set(result.shortcut ?? '');
-      this.statusMessage.set(result.message);
+      if (result.message) {
+        this.status.info(result.message);
+      }
     } catch (err: unknown) {
+      // Belongs to the shortcut field: shown right under it.
       this.shortcutError.set(AppError.fromUnknown(err).message);
     }
   }
