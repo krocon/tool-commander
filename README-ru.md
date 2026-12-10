@@ -28,19 +28,20 @@
 
 ## Встроенные приложения
 
-Tool Commander поставляется с преднастроенным каталогом всех 9 настольных приложений Commander / Krocon (плюс 4 дополнительных приложения-компаньона Dev Commander) и позволяет добавлять любые собственные GitHub-приложения во время работы:
+Tool Commander поставляется с преднастроенным каталогом всех 10 настольных приложений Commander / Krocon (плюс 4 дополнительных приложения-компаньона Dev Commander) и позволяет добавлять любые собственные GitHub-приложения во время работы:
 
-| Приложение            | Репозиторий                                                                           | Категория        | Особенности                                                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Dev Commander**     | [`krocon/dev-commander`](https://github.com/krocon/dev-commander)                     | IDE и код        | Кроссплатформенная IDE + 4 компаньона (`Super-Editor`, `File-Compare`, `Git-Browser`, `Shell Console`) и CLI `dc` |
-| **Log Commander**     | [`krocon/log-commander`](https://github.com/krocon/log-commander)                     | Диагностика      | Просмотрщик логов в реальном времени с конвейерами фильтров и MCP-сайдкаром                                       |
-| **Schema Commander**  | [`krocon/schema-commander`](https://github.com/krocon/schema-commander)               | Базы данных      | Современный SQL-клиент (релизы проверяются по `SHA256SUMS.txt`)                                                   |
-| **Color Commander**   | [`krocon/color-commander`](https://github.com/krocon/color-commander)                 | Дизайн           | Студия цветов, палитр и контрастности WCAG                                                                        |
-| **AppIconic**         | [`krocon/app-iconic`](https://github.com/krocon/app-iconic)                           | Дизайн           | Многослойный редактор Apple `.icon` (с поддержкой локального режима Dev-Workspace)                                |
-| **Network Commander** | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Сеть             | LAN-сканер, тест скорости и анализатор пакетов                                                                    |
-| **Files and Folders** | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Файлы и редактор | Двухпанельный файловый менеджер (FnF) с управлением с клавиатуры                                                  |
-| **Editlicious**       | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Файлы и редактор | Минималистичный текстовый редактор для многогигабайтных файлов                                                    |
-| **Task Commander**    | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Диагностика      | Монитор CPU, GPU, RAM, дисков, сети и процессов в реальном времени с 17 темами                                    |
+| Приложение               | Репозиторий                                                                           | Категория        | Особенности                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Dev Commander**        | [`krocon/dev-commander`](https://github.com/krocon/dev-commander)                     | IDE и код        | Кроссплатформенная IDE + 4 компаньона (`Super-Editor`, `File-Compare`, `Git-Browser`, `Shell Console`) и CLI `dc` |
+| **Log Commander**        | [`krocon/log-commander`](https://github.com/krocon/log-commander)                     | Диагностика      | Просмотрщик логов в реальном времени с конвейерами фильтров и MCP-сайдкаром                                       |
+| **Schema Commander**     | [`krocon/schema-commander`](https://github.com/krocon/schema-commander)               | Базы данных      | Современный SQL-клиент (релизы проверяются по `SHA256SUMS.txt`)                                                   |
+| **Color Commander**      | [`krocon/color-commander`](https://github.com/krocon/color-commander)                 | Дизайн           | Студия цветов, палитр и контрастности WCAG                                                                        |
+| **Screenshot Commander** | [`krocon/screenshot-commander`](https://github.com/krocon/screenshot-commander)       | Дизайн           | Быстрый инструмент для снимков экрана и пометок с текстом, маркером, стрелками и линиями от руки                  |
+| **AppIconic**            | [`krocon/app-iconic`](https://github.com/krocon/app-iconic)                           | Дизайн           | Многослойный редактор Apple `.icon` (с поддержкой локального режима Dev-Workspace)                                |
+| **Network Commander**    | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Сеть             | LAN-сканер, тест скорости и анализатор пакетов                                                                    |
+| **Files and Folders**    | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Файлы и редактор | Двухпанельный файловый менеджер (FnF) с управлением с клавиатуры                                                  |
+| **Editlicious**          | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Файлы и редактор | Минималистичный текстовый редактор для многогигабайтных файлов                                                    |
+| **Task Commander**       | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Диагностика      | Монитор CPU, GPU, RAM, дисков, сети и процессов в реальном времени с 17 темами                                    |
 
 ---
 

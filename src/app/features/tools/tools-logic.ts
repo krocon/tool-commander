@@ -41,6 +41,7 @@ export const CANONICAL_TOOL_ORDER: readonly string[] = [
   'log-commander',
   'schema-commander',
   'color-commander',
+  'screenshot-commander',
   'app-iconic',
   'network-commander',
   'files-and-folders',

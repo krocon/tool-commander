@@ -153,6 +153,12 @@ function buildInitialTools(): ToolOverview[] {
     '0.6.0',
     'Color.Commander_universal.app.tar.gz',
   );
+  const sscRel = makeRelease(
+    'screenshot-commander',
+    'v0.1.0',
+    '0.1.0',
+    'Screenshot.Commander_0.1.0_universal.dmg',
+  );
   const ncRel = makeRelease(
     'network-commander',
     'v0.8.0',
@@ -560,6 +566,59 @@ function buildInitialTools(): ToolOverview[] {
       updateStatus: { status: 'notInstalled', latest: '0.6.0' },
       availableReleaseCount: 1,
       hasChecksum: true,
+    },
+    {
+      tool: {
+        id: 'screenshot-commander',
+        name: 'Screenshot Commander',
+        tagline: 'Schneller Screenshot- & Markierungshelfer für macOS, Windows und Linux',
+        taglineI18n: {
+          de: 'Schneller Screenshot- & Markierungshelfer für macOS, Windows und Linux',
+          en: 'Fast screenshot & markup helper for macOS, Windows, and Linux',
+          fr: "Outil rapide de capture d'écran et d'annotation pour macOS, Windows et Linux",
+          es: 'Herramienta rápida de capturas de pantalla y anotaciones para macOS, Windows y Linux',
+          pl: 'Szybki pomocnik do zrzutów ekranu i adnotacji dla macOS, Windows i Linux',
+          ru: 'Быстрый инструмент для снимков экрана и пометок для macOS, Windows и Linux',
+        },
+        description:
+          'Bereich per Tastenkürzel aufnehmen, mit Text, Marker, Pfeilen und Freihandlinien annotieren und direkt als PNG kopieren oder speichern.',
+        descriptionI18n: {
+          de: 'Bereich per Tastenkürzel aufnehmen, mit Text, Marker, Pfeilen und Freihandlinien annotieren und direkt als PNG kopieren oder speichern.',
+          en: 'Capture a screen region via shortcut, annotate with text, highlights, arrows, and freehand lines, and copy or save directly as PNG.',
+          fr: "Capturez une zone d'écran par raccourci, annotez avec du texte, des surlignages, des flèches et des traits à main levée, puis copiez ou enregistrez en PNG.",
+          es: 'Captura una zona de la pantalla con un atajo, anota con texto, resaltados, flechas y líneas a mano alzada, y copia o guarda directamente como PNG.',
+          pl: 'Zrób zrzut wybranego obszaru skrótem klawiszowym, dodaj tekst, zakreślenia, strzałki i linie odręczne, a następnie skopiuj lub zapisz jako PNG.',
+          ru: 'Выделите область экрана по горячей клавише, добавьте текст, маркер, стрелки или линии от руки и сразу скопируйте или сохраните как PNG.',
+        },
+        category: 'design',
+        githubOwner: 'krocon',
+        githubRepo: 'screenshot-commander',
+        bundleIdentifier: 'com.krocon.screenshot-commander',
+        macAppName: 'Screenshot Commander.app',
+        windowsExeNames: ['Screenshot Commander.exe', 'screenshot-commander.exe'],
+        linuxBinaryNames: ['screenshot-commander', 'Screenshot.Commander'],
+        assetPrefixes: [
+          'Screenshot.Commander',
+          'Screenshot-Commander',
+          'Screenshot Commander',
+          'screenshot-commander',
+        ],
+        iconKey: 'app-icons/screenshot-commander.svg',
+        appDataDirNames: ['com.krocon.screenshot-commander', 'screenshot-commander'],
+        defaultCliAlias: 'screenshot-commander',
+        defaultLocalRepoPath: '/Users/marckronberg/dev.nosync/screenshot-commander',
+        parentToolId: null,
+        supportsCliOpenPath: false,
+      },
+      preference: makePref('screenshot-commander', false),
+      installations: [],
+      activeInstallation: null,
+      isRunning: false,
+      runningPids: [],
+      latestRelease: sscRel,
+      updateStatus: { status: 'notInstalled', latest: '0.1.0' },
+      availableReleaseCount: 1,
+      hasChecksum: false,
     },
     {
       tool: {

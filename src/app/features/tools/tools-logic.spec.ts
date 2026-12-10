@@ -55,12 +55,13 @@ describe('tools-logic', () => {
     expect(shownComp.flat.map((t) => t.tool.id)).toEqual(['dev-commander-shell']);
   });
 
-  it('orders the 9 suite apps in the canonical order', () => {
+  it('orders the 10 suite apps in the canonical order', () => {
     const sample = makeSampleTools()[0];
     const shuffledIds = [
       'task-commander',
       'editlicious',
       'app-iconic',
+      'screenshot-commander',
       'files-and-folders',
       'schema-commander',
       'network-commander',
@@ -88,6 +89,7 @@ describe('tools-logic', () => {
       'log-commander',
       'schema-commander',
       'color-commander',
+      'screenshot-commander',
       'app-iconic',
       'network-commander',
       'files-and-folders',

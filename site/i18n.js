@@ -25,11 +25,13 @@
         'Tool Commander showing installed Commander desktop apps, version rollback, and update banner',
       appsHeading: 'Built-in Commander Suite',
       appsLead:
-        'All 9 Krocon desktop apps pre-configured out of the box — plus 4 Dev Commander companion apps and support for adding any custom GitHub desktop repository.',
+        'All 10 Krocon desktop apps pre-configured out of the box — plus 4 Dev Commander companion apps and support for adding any custom GitHub desktop repository.',
       appDevCommander: 'Cross-platform IDE with Super-Editor, LSP, Git-Browser & {{code:dc}} CLI.',
       appLogCommander: 'Live log viewer with filter pipelines and MCP sidecar.',
       appSchemaCommander: 'Modern SQL client & database explorer with verified releases.',
       appColorCommander: 'Color palettes, conversions, and WCAG contrast studio.',
+      appScreenshotCommander:
+        'Fast screenshot & markup helper with text, highlights, arrows, and freehand lines.',
       appAppIconic: 'Multi-layer Apple {{code:.icon}} composer with Dev-Workspace support.',
       appNetworkCommander: 'LAN scanner, speedtest, and packet inspection toolkit.',
       appFilesAndFolders: 'Keyboard-first dual-pane file manager for developers.',
@@ -71,11 +73,13 @@
         'Tool Commander mit installierten Commander-Desktop-Apps, Versions-Rollback und Update-Banner',
       appsHeading: 'Integrierte Commander-Suite',
       appsLead:
-        'Alle 9 Krocon-Desktop-Apps direkt vorkonfiguriert — plus 4 Dev-Commander-Begleit-Apps und Unterstützung für beliebige eigene GitHub-Repositories.',
+        'Alle 10 Krocon-Desktop-Apps direkt vorkonfiguriert — plus 4 Dev-Commander-Begleit-Apps und Unterstützung für beliebige eigene GitHub-Repositories.',
       appDevCommander: 'Cross-Plattform-IDE mit Super-Editor, LSP, Git-Browser & {{code:dc}}-CLI.',
       appLogCommander: 'Live-Log-Viewer mit Filter-Pipelines und MCP-Sidecar.',
       appSchemaCommander: 'Moderner SQL-Client & Datenbank-Explorer mit geprüften Releases.',
       appColorCommander: 'Farbpaletten, Umrechnungen und WCAG-Kontrast-Studio.',
+      appScreenshotCommander:
+        'Schneller Screenshot- und Markierungshelfer mit Text, Marker, Pfeilen und Freihandlinien.',
       appAppIconic: 'Mehrschichtiger Apple-{{code:.icon}}-Komposer mit Dev-Workspace-Modus.',
       appNetworkCommander: 'LAN-Scanner, Speedtest und Packet-Analyzer-Toolkit.',
       appFilesAndFolders: 'Tastaturorientierter Dual-Pane-Dateimanager für Entwickler.',
@@ -117,12 +121,14 @@
         'Tool Commander affichant les apps Commander installées, le rollback de versions et la bannière de mise à jour',
       appsHeading: 'Suite Commander intégrée',
       appsLead:
-        'Les 9 applications de bureau Krocon préconfigurées — plus 4 apps compagnons Dev Commander et la prise en charge de tout dépôt GitHub personnalisé.',
+        'Les 10 applications de bureau Krocon préconfigurées — plus 4 apps compagnons Dev Commander et la prise en charge de tout dépôt GitHub personnalisé.',
       appDevCommander:
         'IDE multiplateforme avec Super-Editor, LSP, Git-Browser et CLI {{code:dc}}.',
       appLogCommander: 'Visionneuse de logs en direct avec pipelines de filtres et sidecar MCP.',
       appSchemaCommander: 'Client SQL moderne et explorateur de bases avec versions vérifiées.',
       appColorCommander: 'Palettes de couleurs, conversions et studio de contraste WCAG.',
+      appScreenshotCommander:
+        "Outil rapide de capture d'écran et d'annotation avec texte, surlignages, flèches et traits à main levée.",
       appAppIconic: 'Compositeur Apple {{code:.icon}} multicouche avec support Dev-Workspace.',
       appNetworkCommander: 'Scanner LAN, test de débit et boîte à outils d’analyse de paquets.',
       appFilesAndFolders: 'Gestionnaire de fichiers à double panneau orienté clavier.',
@@ -164,11 +170,13 @@
         'Tool Commander mostrando apps Commander instaladas, reversión de versiones y aviso de actualización',
       appsHeading: 'Suite Commander integrada',
       appsLead:
-        'Las 9 aplicaciones de escritorio de Krocon preconfiguradas de fábrica — más 4 apps complementarias de Dev Commander y soporte para añadir cualquier repositorio GitHub.',
+        'Las 10 aplicaciones de escritorio de Krocon preconfiguradas de fábrica — más 4 apps complementarias de Dev Commander y soporte para añadir cualquier repositorio GitHub.',
       appDevCommander: 'IDE multiplataforma con Super-Editor, LSP, Git-Browser y CLI {{code:dc}}.',
       appLogCommander: 'Visor de registros en vivo con pipelines de filtros y sidecar MCP.',
       appSchemaCommander: 'Cliente SQL moderno y explorador de bases con versiones verificadas.',
       appColorCommander: 'Paletas de colores, conversiones y estudio de contraste WCAG.',
+      appScreenshotCommander:
+        'Herramienta rápida de capturas de pantalla y anotaciones con texto, resaltados, flechas y líneas a mano alzada.',
       appAppIconic: 'Compositor Apple {{code:.icon}} multicapa con soporte Dev-Workspace.',
       appNetworkCommander: 'Escáner LAN, prueba de velocidad y análisis de paquetes.',
       appFilesAndFolders: 'Gestor de archivos de doble panel centrado en el teclado.',
@@ -210,12 +218,14 @@
         'Tool Commander pokazujący zainstalowane aplikacje Commander, rollback wersji i baner aktualizacji',
       appsHeading: 'Wbudowany pakiet Commander',
       appsLead:
-        'Wszystkie 9 aplikacji desktopowych Krocon wstępnie skonfigurowanych — plus 4 aplikacje towarzyszące Dev Commander i obsługa dowolnego własnego repozytorium GitHub.',
+        'Wszystkie 10 aplikacji desktopowych Krocon wstępnie skonfigurowanych — plus 4 aplikacje towarzyszące Dev Commander i obsługa dowolnego własnego repozytorium GitHub.',
       appDevCommander:
         'Wieloplatformowe IDE z Super-Editorem, LSP, Git-Browserem i CLI {{code:dc}}.',
       appLogCommander: 'Przeglądarka logów na żywo z potokami filtrów i sidecarem MCP.',
       appSchemaCommander: 'Nowoczesny klient SQL i eksplorator baz ze zweryfikowanymi wydaniami.',
       appColorCommander: 'Palety kolorów, konwersje i studio kontrastu WCAG.',
+      appScreenshotCommander:
+        'Szybki pomocnik do zrzutów ekranu i adnotacji z tekstem, zakreśleniami, strzałkami i liniami odręcznymi.',
       appAppIconic: 'Wielowarstwowy kompozytor Apple {{code:.icon}} z trybem Dev-Workspace.',
       appNetworkCommander: 'Skaner LAN, test prędkości i zestaw do inspekcji pakietów.',
       appFilesAndFolders: 'Dwupanelowy menedżer plików nastawiony na klawiaturę dla programistów.',
@@ -257,11 +267,13 @@
         'Tool Commander с установленными приложениями Commander, откатом версий и баннером обновлений',
       appsHeading: 'Встроенный пакет Commander',
       appsLead:
-        'Все 9 настольных приложений Krocon уже настроены из коробки — плюс 4 приложения-компаньона Dev Commander и поддержка любых собственных GitHub-репозиториев.',
+        'Все 10 настольных приложений Krocon уже настроены из коробки — плюс 4 приложения-компаньона Dev Commander и поддержка любых собственных GitHub-репозиториев.',
       appDevCommander: 'Кроссплатформенная IDE с Super-Editor, LSP, Git-Browser и CLI {{code:dc}}.',
       appLogCommander: 'Просмотрщик логов в реальном времени с фильтрами и MCP-сайдкаром.',
       appSchemaCommander: 'Современный SQL-клиент и обозреватель БД с проверенными релизами.',
       appColorCommander: 'Цветовые палитры, конвертация и студия контрастности WCAG.',
+      appScreenshotCommander:
+        'Быстрый инструмент для снимков экрана и пометок с текстом, маркером, стрелками и линиями от руки.',
       appAppIconic: 'Многослойный редактор Apple {{code:.icon}} с поддержкой Dev-Workspace.',
       appNetworkCommander: 'LAN-сканер, тест скорости и инструменты анализа пакетов.',
       appFilesAndFolders: 'Двухпанельный файловый менеджер с приоритетом клавиатуры.',

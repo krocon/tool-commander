@@ -338,10 +338,10 @@ mod tests {
             "Comic Commander.app",
         )?;
         assert!(added.is_custom);
-        assert_eq!(CatalogService::all_tools(&storage)?.len(), 14);
+        assert_eq!(CatalogService::all_tools(&storage)?.len(), 15);
 
         storage.delete_custom_tool(&added.id)?;
-        assert_eq!(CatalogService::all_tools(&storage)?.len(), 13);
+        assert_eq!(CatalogService::all_tools(&storage)?.len(), 14);
         Ok(())
     }
 

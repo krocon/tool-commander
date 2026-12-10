@@ -52,10 +52,10 @@ mod tests {
     #[test]
     fn builtin_catalog_is_valid_and_complete() -> AppResult<()> {
         let tools = CatalogService::builtin_tools()?;
-        assert_eq!(tools.len(), 13);
+        assert_eq!(tools.len(), 14);
 
         let primary_count = tools.iter().filter(|t| t.parent_tool_id.is_none()).count();
-        assert_eq!(primary_count, 9);
+        assert_eq!(primary_count, 10);
 
         let mut ids = HashSet::new();
         for tool in &tools {
@@ -96,6 +96,7 @@ mod tests {
             "log-commander",
             "schema-commander",
             "color-commander",
+            "screenshot-commander",
             "app-iconic",
             "network-commander",
             "files-and-folders",

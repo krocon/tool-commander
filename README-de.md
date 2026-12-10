@@ -28,19 +28,20 @@ Entwickelt mit **Tauri 2 (Rust, Edition 2024)**, **Angular 22 (vollständig zone
 
 ## Eingebundene Apps (Standard-Katalog)
 
-Tool Commander bringt einen vorkonfigurierten Katalog aller 9 Commander-/Krocon-Apps (sowie 4 optionale Dev-Commander-Begleit-Apps) mit und erlaubt das Hinzufügen beliebiger eigener GitHub-Desktop-Apps zur Laufzeit:
+Tool Commander bringt einen vorkonfigurierten Katalog aller 10 Commander-/Krocon-Apps (sowie 4 optionale Dev-Commander-Begleit-Apps) mit und erlaubt das Hinzufügen beliebiger eigener GitHub-Desktop-Apps zur Laufzeit:
 
-| App                   | Repository                                                                            | Kategorie        | Besonderheiten                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Dev Commander**     | [`krocon/dev-commander`](https://github.com/krocon/dev-commander)                     | IDE & Code       | Cross-Plattform-IDE + 4 Begleit-Apps (`Super-Editor`, `File-Compare`, `Git-Browser`, `Shell Console`) & `dc` CLI |
-| **Log Commander**     | [`krocon/log-commander`](https://github.com/krocon/log-commander)                     | Diagnose         | Live-Log-Viewer mit Filter-Pipelines & MCP-Sidecar                                                               |
-| **Schema Commander**  | [`krocon/schema-commander`](https://github.com/krocon/schema-commander)               | Datenbanken      | Moderner SQL-Client (`SHA256SUMS.txt`-geprüfte Releases)                                                         |
-| **Color Commander**   | [`krocon/color-commander`](https://github.com/krocon/color-commander)                 | Design           | Farben-, Paletten- & WCAG-Kontrast-Studio                                                                        |
-| **AppIconic**         | [`krocon/app-iconic`](https://github.com/krocon/app-iconic)                           | Design           | Apple-`.icon`-Komposer (inkl. lokalem Dev-Workspace-Modus)                                                       |
-| **Network Commander** | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Netzwerk         | LAN-Scanner, Speedtest & Packet Analyzer                                                                         |
-| **Files and Folders** | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Dateien & Editor | Dual-Pane-Dateimanager (FnF) mit Tastaturfokus                                                                   |
-| **Editlicious**       | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Dateien & Editor | Minimalistischer Texteditor für riesige Dateien                                                                  |
-| **Task Commander**    | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnose         | Echtzeit-System- & Prozess-Monitor (CPU, GPU, RAM, Speicher, Netzwerk) mit 17 Themes                             |
+| App                      | Repository                                                                            | Kategorie        | Besonderheiten                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Dev Commander**        | [`krocon/dev-commander`](https://github.com/krocon/dev-commander)                     | IDE & Code       | Cross-Plattform-IDE + 4 Begleit-Apps (`Super-Editor`, `File-Compare`, `Git-Browser`, `Shell Console`) & `dc` CLI |
+| **Log Commander**        | [`krocon/log-commander`](https://github.com/krocon/log-commander)                     | Diagnose         | Live-Log-Viewer mit Filter-Pipelines & MCP-Sidecar                                                               |
+| **Schema Commander**     | [`krocon/schema-commander`](https://github.com/krocon/schema-commander)               | Datenbanken      | Moderner SQL-Client (`SHA256SUMS.txt`-geprüfte Releases)                                                         |
+| **Color Commander**      | [`krocon/color-commander`](https://github.com/krocon/color-commander)                 | Design           | Farben-, Paletten- & WCAG-Kontrast-Studio                                                                        |
+| **Screenshot Commander** | [`krocon/screenshot-commander`](https://github.com/krocon/screenshot-commander)       | Design           | Schneller Screenshot- & Markierungshelfer mit Text, Marker, Pfeilen & Freihandlinien                             |
+| **AppIconic**            | [`krocon/app-iconic`](https://github.com/krocon/app-iconic)                           | Design           | Apple-`.icon`-Komposer (inkl. lokalem Dev-Workspace-Modus)                                                       |
+| **Network Commander**    | [`krocon/network-commander`](https://github.com/krocon/network-commander)             | Netzwerk         | LAN-Scanner, Speedtest & Packet Analyzer                                                                         |
+| **Files and Folders**    | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Dateien & Editor | Dual-Pane-Dateimanager (FnF) mit Tastaturfokus                                                                   |
+| **Editlicious**          | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Dateien & Editor | Minimalistischer Texteditor für riesige Dateien                                                                  |
+| **Task Commander**       | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnose         | Echtzeit-System- & Prozess-Monitor (CPU, GPU, RAM, Speicher, Netzwerk) mit 17 Themes                             |
 
 ---
 

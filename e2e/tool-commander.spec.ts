@@ -38,6 +38,7 @@ test.describe('Tool Commander E2E Suite', () => {
       'Files and Folders',
       'Log Commander',
       'Color Commander',
+      'Screenshot Commander',
       'Network Commander',
       'AppIconic',
       'Task Commander',
