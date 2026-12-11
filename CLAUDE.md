@@ -28,3 +28,11 @@ pnpm licenses:check   # Ensure THIRD-PARTY-NOTICES.txt is current
 4. **Download & Archive Hardening:** Enforce HTTPS allowlist (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `github-releases.githubusercontent.com`) on every redirect hop, verify `SHA256SUMS.txt`, and guard against Tar-Slip, Zip-Slip, symlink escape, and zip bombs.
 5. **Secrets Protection:** GitHub PATs live strictly in the OS keychain (`keyring`). Never log, export in config backups, or include tokens in diagnostics reports (`redact_secrets`).
 6. **Loader Env Blocklist:** Per-tool custom environment variables reject `LD_PRELOAD`, `LD_LIBRARY_PATH`, `DYLD_INSERT_LIBRARIES`, `DYLD_LIBRARY_PATH`, `DYLD_FRAMEWORK_PATH`, and `DYLD_FALLBACK_LIBRARY_PATH`.
+
+## Promo Website (`site/`) Sync
+
+- The promo website lives in `site/` and is published to `krocon.de` via the local Astro CV repository at
+  `/Users/marckronberg/dev.nosync/astro-krocon-de/public/products/tool-commander/`.
+- **Required whenever `site/` changes:** Mirror the updated contents of `site/` to
+  `/Users/marckronberg/dev.nosync/astro-krocon-de/public/products/tool-commander/` (when that local path exists), e.g.:
+  `rsync -a --delete site/ /Users/marckronberg/dev.nosync/astro-krocon-de/public/products/tool-commander/`.
