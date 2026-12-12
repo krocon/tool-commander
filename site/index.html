@@ -20,13 +20,19 @@
     />
     <link rel="canonical" href="https://krocon.de/products/tool-commander/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Tool Commander — Central Toolbox for All Commander Desktop Apps" />
+    <meta
+      property="og:title"
+      content="Tool Commander — Central Toolbox for All Commander Desktop Apps"
+    />
     <meta
       property="og:description"
       content="Click any app in the interactive showcase to explore the full 10-app Commander suite. SHA-256 verified installs, instant rollback, menu-bar popover, and Projects Hub."
     />
     <meta property="og:url" content="https://krocon.de/products/tool-commander/" />
-    <meta property="og:image" content="https://krocon.de/products/tool-commander/assets/screenshots/tools-dark.png" />
+    <meta
+      property="og:image"
+      content="https://krocon.de/products/tool-commander/assets/screenshots/tools-dark.png"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
@@ -67,11 +73,33 @@
             data-i18n-aria-label="themeToggleAria"
             title="Switch light / dark"
           >
-            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
             </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
@@ -114,14 +142,23 @@
         <div class="container hero-inner">
           <p class="eyebrow hero-stagger" style="--stagger: 0">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span data-i18n="heroEyebrow">Tauri 2 · Angular 22 · Rust · macOS, Windows &amp; Linux</span>
+            <span data-i18n="heroEyebrow"
+              >Tauri 2 · Angular 22 · Rust · macOS, Windows &amp; Linux</span
+            >
           </p>
-          <h1 id="main-heading" tabindex="-1" class="hero-stagger" style="--stagger: 1" data-i18n="heroTitle">
+          <h1
+            id="main-heading"
+            tabindex="-1"
+            class="hero-stagger"
+            style="--stagger: 1"
+            data-i18n="heroTitle"
+          >
             One native tray toolbox for all 10 Commander apps.
           </h1>
           <p class="lead hero-stagger" style="--stagger: 2" data-i18n="heroLead">
-            Discover local installations, fetch SHA-256 verified GitHub releases, update in one click,
-            keep side-by-side versions for instant rollback, and jump straight into your Git workspaces.
+            Discover local installations, fetch SHA-256 verified GitHub releases, update in one
+            click, keep side-by-side versions for instant rollback, and jump straight into your Git
+            workspaces.
           </p>
 
           <div class="hero-actions hero-stagger" style="--stagger: 3">
@@ -133,11 +170,7 @@
             >
               Download Latest Release
             </a>
-            <a
-              class="btn btn-secondary"
-              href="#apps"
-              data-i18n="heroExploreSuite"
-            >
+            <a class="btn btn-secondary" href="#apps" data-i18n="heroExploreSuite">
               Explore All 10 Apps
             </a>
             <a
@@ -176,19 +209,46 @@
               <div class="stage-hint">
                 <span class="hint-beacon" aria-hidden="true"></span>
                 <span data-i18n="stageClickHint">
-                  Interactive screenshot — click any app row inside the window to open its promo page
+                  Interactive screenshot — click any app row inside the window to open its promo
+                  page
                 </span>
               </div>
 
               <div class="stage-controls">
-                <div class="view-tabs" role="tablist" aria-label="Screenshot views" data-i18n-aria-label="stageViewsAria">
-                  <button type="button" class="view-tab is-active" role="tab" aria-selected="true" data-stage-view="tools" data-i18n="viewTools">
+                <div
+                  class="view-tabs"
+                  role="tablist"
+                  aria-label="Screenshot views"
+                  data-i18n-aria-label="stageViewsAria"
+                >
+                  <button
+                    type="button"
+                    class="view-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-stage-view="tools"
+                    data-i18n="viewTools"
+                  >
                     All 10 Apps
                   </button>
-                  <button type="button" class="view-tab" role="tab" aria-selected="false" data-stage-view="projects" data-i18n="viewProjects">
+                  <button
+                    type="button"
+                    class="view-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-stage-view="projects"
+                    data-i18n="viewProjects"
+                  >
                     Projects Hub
                   </button>
-                  <button type="button" class="view-tab" role="tab" aria-selected="false" data-stage-view="popover" data-i18n="viewPopover">
+                  <button
+                    type="button"
+                    class="view-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-stage-view="popover"
+                    data-i18n="viewPopover"
+                  >
                     Tray Popover
                   </button>
                 </div>
@@ -201,12 +261,29 @@
                   data-i18n-aria-label="tourPauseAria"
                   title="Pause / Play tour"
                 >
-                  <svg class="icon-pause" viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <svg
+                    class="icon-pause"
+                    viewBox="0 0 18 18"
+                    width="14"
+                    height="14"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
                     <rect x="3.5" y="2.5" width="4" height="13" rx="1.2" />
                     <rect x="10.5" y="2.5" width="4" height="13" rx="1.2" />
                   </svg>
-                  <svg class="icon-play" viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true" hidden>
-                    <path d="M5 2.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 5 2.6z" />
+                  <svg
+                    class="icon-play"
+                    viewBox="0 0 18 18"
+                    width="14"
+                    height="14"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    hidden
+                  >
+                    <path
+                      d="M5 2.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 5 2.6z"
+                    />
                   </svg>
                   <span class="tour-btn-label" data-i18n="tourPause">Pause</span>
                 </button>
@@ -254,7 +331,12 @@
                   </div>
 
                   <!-- Precision-measured clickable overlays for EVERY ONE of the 10 apps -->
-                  <div class="hotspot-layer" role="navigation" aria-label="Commander apps inside screenshot" data-i18n-aria-label="hotspotNavAria">
+                  <div
+                    class="hotspot-layer"
+                    role="navigation"
+                    aria-label="Commander apps inside screenshot"
+                    data-i18n-aria-label="hotspotNavAria"
+                  >
                     <a
                       class="shot-hotspot"
                       href="/products/dev-commander/"
@@ -263,7 +345,7 @@
                       data-title="Dev Commander"
                       data-version="v1.0.0"
                       data-i18n-desc="appDevCommander"
-                      style="left: 1.071%; top: 24.336%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 24.336%; width: 54.675%; height: 6.282%"
                       aria-label="Open Dev Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -281,7 +363,7 @@
                       data-title="Schema Commander"
                       data-version="v1.1.0"
                       data-i18n-desc="appSchemaCommander"
-                      style="left: 1.071%; top: 31.216%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 31.216%; width: 54.675%; height: 6.282%"
                       aria-label="Open Schema Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -299,7 +381,7 @@
                       data-title="Files and Folders"
                       data-version="v1.12.0"
                       data-i18n-desc="appFilesAndFolders"
-                      style="left: 1.071%; top: 38.096%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 38.096%; width: 54.675%; height: 6.282%"
                       aria-label="Open Files and Folders product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -317,7 +399,7 @@
                       data-title="Editlicious"
                       data-version="v1.4.0"
                       data-i18n-desc="appEditlicious"
-                      style="left: 1.071%; top: 44.976%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 44.976%; width: 54.675%; height: 6.282%"
                       aria-label="Open Editlicious product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -335,7 +417,7 @@
                       data-title="Log Commander"
                       data-version="v1.2.0"
                       data-i18n-desc="appLogCommander"
-                      style="left: 1.071%; top: 55.471%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 55.471%; width: 54.675%; height: 6.282%"
                       aria-label="Open Log Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -353,7 +435,7 @@
                       data-title="Color Commander"
                       data-version="v1.1.0"
                       data-i18n-desc="appColorCommander"
-                      style="left: 1.071%; top: 62.350%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 62.35%; width: 54.675%; height: 6.282%"
                       aria-label="Open Color Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -371,7 +453,7 @@
                       data-title="Screenshot Commander"
                       data-version="v0.1.0"
                       data-i18n-desc="appScreenshotCommander"
-                      style="left: 1.071%; top: 69.230%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 69.23%; width: 54.675%; height: 6.282%"
                       aria-label="Open Screenshot Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -389,7 +471,7 @@
                       data-title="AppIconic"
                       data-version="v1.0.0"
                       data-i18n-desc="appAppIconic"
-                      style="left: 1.071%; top: 76.110%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 76.11%; width: 54.675%; height: 6.282%"
                       aria-label="Open AppIconic product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -407,7 +489,7 @@
                       data-title="Network Commander"
                       data-version="v1.1.0"
                       data-i18n-desc="appNetworkCommander"
-                      style="left: 1.071%; top: 82.990%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 82.99%; width: 54.675%; height: 6.282%"
                       aria-label="Open Network Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -425,7 +507,7 @@
                       data-title="Task Commander"
                       data-version="v1.1.0"
                       data-i18n-desc="appTaskCommander"
-                      style="left: 1.071%; top: 89.870%; width: 54.675%; height: 6.282%;"
+                      style="left: 1.071%; top: 89.87%; width: 54.675%; height: 6.282%"
                       aria-label="Open Task Commander product page"
                     >
                       <span class="hotspot-ring" aria-hidden="true"></span>
@@ -439,13 +521,21 @@
                   <!-- Floating live preview card tethered cleanly in the lower-right corner of the screenshot -->
                   <div class="shot-inspector" id="shot-inspector" aria-live="polite">
                     <div class="inspector-head">
-                      <img id="inspector-icon" src="assets/icons/dev-commander.svg" alt="" width="34" height="34" />
+                      <img
+                        id="inspector-icon"
+                        src="assets/icons/dev-commander.svg"
+                        alt=""
+                        width="34"
+                        height="34"
+                      />
                       <div class="inspector-meta">
                         <div class="inspector-title-row">
                           <strong id="inspector-name">Dev Commander</strong>
                           <span class="inspector-ver" id="inspector-ver">v1.0.0</span>
                         </div>
-                        <span class="inspector-url" id="inspector-url">/products/dev-commander/</span>
+                        <span class="inspector-url" id="inspector-url"
+                          >/products/dev-commander/</span
+                        >
                       </div>
                     </div>
                     <p class="inspector-desc" id="inspector-desc" data-i18n="appDevCommander">
@@ -514,9 +604,15 @@
                       with zero background polling.
                     </p>
                     <ul class="popover-bullets">
-                      <li data-i18n="popoverB1">Compact 440×680 tray popover or full desktop window</li>
-                      <li data-i18n="popoverB2">Global keyboard shortcut &amp; instant fuzzy search (⌘K)</li>
-                      <li data-i18n="popoverB3">Pin-to-top keeps your daily tools at the top of the list</li>
+                      <li data-i18n="popoverB1">
+                        Compact 440×680 tray popover or full desktop window
+                      </li>
+                      <li data-i18n="popoverB2">
+                        Global keyboard shortcut &amp; instant fuzzy search (⌘K)
+                      </li>
+                      <li data-i18n="popoverB3">
+                        Pin-to-top keeps your daily tools at the top of the list
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -530,7 +626,10 @@
                   <span class="step-bar"><span class="step-fill"></span></span>
                   <span class="step-num">01</span>
                   <strong data-i18n="step1Title">Spot &amp; Click Any App</strong>
-                  <span class="step-desc" data-i18n="step1Desc">All 10 suite apps live in one keyboard-first catalog — click directly in the screenshot to jump to any tool.</span>
+                  <span class="step-desc" data-i18n="step1Desc"
+                    >All 10 suite apps live in one keyboard-first catalog — click directly in the
+                    screenshot to jump to any tool.</span
+                  >
                 </button>
               </li>
               <li class="rail-step" data-step="1">
@@ -538,7 +637,10 @@
                   <span class="step-bar"><span class="step-fill"></span></span>
                   <span class="step-num">02</span>
                   <strong data-i18n="step2Title">SHA-256 Verified Releases</strong>
-                  <span class="step-desc" data-i18n="step2Desc">Every archive is streamed against official GitHub SHA256SUMS.txt before touching disk.</span>
+                  <span class="step-desc" data-i18n="step2Desc"
+                    >Every archive is streamed against official GitHub SHA256SUMS.txt before
+                    touching disk.</span
+                  >
                 </button>
               </li>
               <li class="rail-step" data-step="2">
@@ -546,7 +648,10 @@
                   <span class="step-bar"><span class="step-fill"></span></span>
                   <span class="step-num">03</span>
                   <strong data-i18n="step3Title">Instant Version Rollback</strong>
-                  <span class="step-desc" data-i18n="step3Desc">Keep side-by-side versions safely archived and flip back to a known-good build in one click.</span>
+                  <span class="step-desc" data-i18n="step3Desc"
+                    >Keep side-by-side versions safely archived and flip back to a known-good build
+                    in one click.</span
+                  >
                 </button>
               </li>
               <li class="rail-step" data-step="3">
@@ -554,7 +659,10 @@
                   <span class="step-bar"><span class="step-fill"></span></span>
                   <span class="step-num">04</span>
                   <strong data-i18n="step4Title">Projects Hub &amp; Popover</strong>
-                  <span class="step-desc" data-i18n="step4Desc">Jump straight into local Git repositories with branch badges and preferred app bindings.</span>
+                  <span class="step-desc" data-i18n="step4Desc"
+                    >Jump straight into local Git repositories with branch badges and preferred app
+                    bindings.</span
+                  >
                 </button>
               </li>
             </ol>
@@ -574,18 +682,40 @@
                 adding any custom GitHub desktop repository. Click any card to open its promo page.
               </p>
             </div>
-            <div class="cat-filters" role="group" aria-label="Filter apps by category" data-i18n-aria-label="catFilterAria">
-              <button type="button" class="cat-chip is-active" data-cat="all" data-i18n="catAll">All (10)</button>
-              <button type="button" class="cat-chip" data-cat="ide" data-i18n="catIde">IDE &amp; Code</button>
-              <button type="button" class="cat-chip" data-cat="files" data-i18n="catFiles">Files &amp; Editor</button>
-              <button type="button" class="cat-chip" data-cat="data" data-i18n="catData">Data &amp; Logs</button>
-              <button type="button" class="cat-chip" data-cat="design" data-i18n="catDesign">Design</button>
-              <button type="button" class="cat-chip" data-cat="ops" data-i18n="catOps">Network &amp; System</button>
+            <div
+              class="cat-filters"
+              role="group"
+              aria-label="Filter apps by category"
+              data-i18n-aria-label="catFilterAria"
+            >
+              <button type="button" class="cat-chip is-active" data-cat="all" data-i18n="catAll">
+                All (10)
+              </button>
+              <button type="button" class="cat-chip" data-cat="ide" data-i18n="catIde">
+                IDE &amp; Code
+              </button>
+              <button type="button" class="cat-chip" data-cat="files" data-i18n="catFiles">
+                Files &amp; Editor
+              </button>
+              <button type="button" class="cat-chip" data-cat="data" data-i18n="catData">
+                Data &amp; Logs
+              </button>
+              <button type="button" class="cat-chip" data-cat="design" data-i18n="catDesign">
+                Design
+              </button>
+              <button type="button" class="cat-chip" data-cat="ops" data-i18n="catOps">
+                Network &amp; System
+              </button>
             </div>
           </div>
 
           <div class="app-grid" id="app-grid">
-            <a class="app-card reveal" href="/products/dev-commander/" data-cat="ide" style="--delay: 0s">
+            <a
+              class="app-card reveal"
+              href="/products/dev-commander/"
+              data-cat="ide"
+              style="--delay: 0s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/dev-commander.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.0.0</span>
@@ -598,7 +728,12 @@
               <span class="app-tag" data-i18n="tagIde">IDE &amp; AI Workbench · +4 Companions</span>
             </a>
 
-            <a class="app-card reveal" href="/products/log-commander/" data-cat="data" style="--delay: 0.04s">
+            <a
+              class="app-card reveal"
+              href="/products/log-commander/"
+              data-cat="data"
+              style="--delay: 0.04s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/log-commander.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.2.0</span>
@@ -611,7 +746,12 @@
               <span class="app-tag" data-i18n="tagLogs">Live Logs &amp; MCP</span>
             </a>
 
-            <a class="app-card reveal" href="/products/schema-commander/" data-cat="data" style="--delay: 0.08s">
+            <a
+              class="app-card reveal"
+              href="/products/schema-commander/"
+              data-cat="data"
+              style="--delay: 0.08s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/schema-commander.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.1.0</span>
@@ -624,7 +764,12 @@
               <span class="app-tag" data-i18n="tagSql">SQL &amp; ER Studio</span>
             </a>
 
-            <a class="app-card reveal" href="/products/color-commander/" data-cat="design" style="--delay: 0.12s">
+            <a
+              class="app-card reveal"
+              href="/products/color-commander/"
+              data-cat="design"
+              style="--delay: 0.12s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/color-commander.png" alt="" width="44" height="44" />
                 <span class="app-ver">v1.1.0</span>
@@ -637,7 +782,12 @@
               <span class="app-tag" data-i18n="tagColor">CSS Tokens &amp; Contrast</span>
             </a>
 
-            <a class="app-card reveal" href="/products/screenshot-commander/" data-cat="design" style="--delay: 0.16s">
+            <a
+              class="app-card reveal"
+              href="/products/screenshot-commander/"
+              data-cat="design"
+              style="--delay: 0.16s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/screenshot-commander.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v0.1.0</span>
@@ -645,12 +795,18 @@
               </div>
               <h3>Screenshot Commander</h3>
               <p data-i18n="appScreenshotCommander">
-                Fast screenshot &amp; markup helper with text, highlights, arrows, and freehand lines.
+                Fast screenshot &amp; markup helper with text, highlights, arrows, and freehand
+                lines.
               </p>
               <span class="app-tag" data-i18n="tagShot">Capture &amp; Annotate</span>
             </a>
 
-            <a class="app-card reveal" href="/products/app-iconic/" data-cat="design" style="--delay: 0.2s">
+            <a
+              class="app-card reveal"
+              href="/products/app-iconic/"
+              data-cat="design"
+              style="--delay: 0.2s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/app-iconic.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.0.0</span>
@@ -663,7 +819,12 @@
               <span class="app-tag" data-i18n="tagIcon">Apple .icon Composer</span>
             </a>
 
-            <a class="app-card reveal" href="/products/network-commander/" data-cat="ops" style="--delay: 0.24s">
+            <a
+              class="app-card reveal"
+              href="/products/network-commander/"
+              data-cat="ops"
+              style="--delay: 0.24s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/network-commander.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.1.0</span>
@@ -676,7 +837,12 @@
               <span class="app-tag" data-i18n="tagNet">LAN &amp; Packet Analysis</span>
             </a>
 
-            <a class="app-card reveal" href="/products/fnf/" data-cat="files" style="--delay: 0.28s">
+            <a
+              class="app-card reveal"
+              href="/products/fnf/"
+              data-cat="files"
+              style="--delay: 0.28s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/files-and-folders.png" alt="" width="44" height="44" />
                 <span class="app-ver">v1.12.0</span>
@@ -689,7 +855,12 @@
               <span class="app-tag" data-i18n="tagFnf">Dual-Pane Manager</span>
             </a>
 
-            <a class="app-card reveal" href="/products/editlicious/" data-cat="files" style="--delay: 0.32s">
+            <a
+              class="app-card reveal"
+              href="/products/editlicious/"
+              data-cat="files"
+              style="--delay: 0.32s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/editlicious.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.4.0</span>
@@ -702,7 +873,12 @@
               <span class="app-tag" data-i18n="tagEdit">Multi-GB Text Editor</span>
             </a>
 
-            <a class="app-card reveal" href="/products/task-commander/" data-cat="ops" style="--delay: 0.36s">
+            <a
+              class="app-card reveal"
+              href="/products/task-commander/"
+              data-cat="ops"
+              style="--delay: 0.36s"
+            >
               <div class="app-card-top">
                 <img src="assets/icons/task-commander.svg" alt="" width="44" height="44" />
                 <span class="app-ver">v1.1.0</span>
@@ -734,27 +910,37 @@
             <li class="pipe-node reveal" style="--delay: 0s">
               <span class="pipe-badge">01</span>
               <h3 data-i18n="pipe1Title">HTTPS Allowlist</h3>
-              <p data-i18n="pipe1Desc">Downloads restricted strictly to verified GitHub Release HTTPS hosts.</p>
+              <p data-i18n="pipe1Desc">
+                Downloads restricted strictly to verified GitHub Release HTTPS hosts.
+              </p>
             </li>
             <li class="pipe-node reveal" style="--delay: 0.1s">
               <span class="pipe-badge">02</span>
               <h3 data-i18n="pipe2Title">Streaming SHA-256</h3>
-              <p data-i18n="pipe2Desc">Cross-checks streamed digest against release <code>SHA256SUMS.txt</code>.</p>
+              <p data-i18n="pipe2Desc">
+                Cross-checks streamed digest against release <code>SHA256SUMS.txt</code>.
+              </p>
             </li>
             <li class="pipe-node reveal" style="--delay: 0.2s">
               <span class="pipe-badge">03</span>
               <h3 data-i18n="pipe3Title">Zip/Tar-Slip Guard</h3>
-              <p data-i18n="pipe3Desc">Rejects path traversal, unsafe symlinks, and oversized archive bombs.</p>
+              <p data-i18n="pipe3Desc">
+                Rejects path traversal, unsafe symlinks, and oversized archive bombs.
+              </p>
             </li>
             <li class="pipe-node reveal" style="--delay: 0.3s">
               <span class="pipe-badge">04</span>
               <h3 data-i18n="pipe4Title">Running-App Check</h3>
-              <p data-i18n="pipe4Desc">Detects active processes before replacing binaries so work stays safe.</p>
+              <p data-i18n="pipe4Desc">
+                Detects active processes before replacing binaries so work stays safe.
+              </p>
             </li>
             <li class="pipe-node reveal" style="--delay: 0.4s">
               <span class="pipe-badge">05</span>
               <h3 data-i18n="pipe5Title">Atomic Rollback</h3>
-              <p data-i18n="pipe5Desc">Retains side-by-side versions so you can revert in a single click.</p>
+              <p data-i18n="pipe5Desc">
+                Retains side-by-side versions so you can revert in a single click.
+              </p>
             </li>
           </ol>
         </div>
@@ -807,10 +993,22 @@
           <div class="shortcuts-strip reveal">
             <h3 data-i18n="keysHeading">Keyboard-First Control</h3>
             <dl class="keys-list">
-              <div class="key-item"><dt><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></dt><dd data-i18n="keySearch">Filter apps &amp; projects</dd></div>
-              <div class="key-item"><dt><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></dt><dd data-i18n="keyTabs">Switch Tools, Projects, Activity</dd></div>
-              <div class="key-item"><dt><kbd>⌘R</kbd></dt><dd data-i18n="keyRefresh">Check GitHub releases</dd></div>
-              <div class="key-item"><dt><kbd>Enter</kbd></dt><dd data-i18n="keyLaunch">Launch selected tool</dd></div>
+              <div class="key-item">
+                <dt><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></dt>
+                <dd data-i18n="keySearch">Filter apps &amp; projects</dd>
+              </div>
+              <div class="key-item">
+                <dt><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></dt>
+                <dd data-i18n="keyTabs">Switch Tools, Projects, Activity</dd>
+              </div>
+              <div class="key-item">
+                <dt><kbd>⌘R</kbd></dt>
+                <dd data-i18n="keyRefresh">Check GitHub releases</dd>
+              </div>
+              <div class="key-item">
+                <dt><kbd>Enter</kbd></dt>
+                <dd data-i18n="keyLaunch">Launch selected tool</dd>
+              </div>
             </dl>
           </div>
         </div>
@@ -826,20 +1024,36 @@
 
           <div class="faq-list">
             <details class="reveal">
-              <summary data-i18n="faq1Q">Does Tool Commander run background daemons or telemetry?</summary>
-              <p data-i18n="faq1A">No. Zero telemetry, zero cloud accounts, and zero idle polling. Release checks run only when you trigger them or on your chosen schedule.</p>
+              <summary data-i18n="faq1Q">
+                Does Tool Commander run background daemons or telemetry?
+              </summary>
+              <p data-i18n="faq1A">
+                No. Zero telemetry, zero cloud accounts, and zero idle polling. Release checks run
+                only when you trigger them or on your chosen schedule.
+              </p>
             </details>
             <details class="reveal">
-              <summary data-i18n="faq2Q">Can I manage my own GitHub desktop apps alongside the 10 built-in tools?</summary>
-              <p data-i18n="faq2A">Yes. Paste any GitHub repository URL under Settings → Custom Apps and Tool Commander probes release assets, checksums, and platform installers automatically.</p>
+              <summary data-i18n="faq2Q">
+                Can I manage my own GitHub desktop apps alongside the 10 built-in tools?
+              </summary>
+              <p data-i18n="faq2A">
+                Yes. Paste any GitHub repository URL under Settings → Custom Apps and Tool Commander
+                probes release assets, checksums, and platform installers automatically.
+              </p>
             </details>
             <details class="reveal">
               <summary data-i18n="faq3Q">How does instant version rollback work?</summary>
-              <p data-i18n="faq3A">Each managed release is extracted into its own versioned directory. Switching back to an earlier release atomically updates the active version without redownloading.</p>
+              <p data-i18n="faq3A">
+                Each managed release is extracted into its own versioned directory. Switching back
+                to an earlier release atomically updates the active version without redownloading.
+              </p>
             </details>
             <details class="reveal">
               <summary data-i18n="faq4Q">Which platforms are supported?</summary>
-              <p data-i18n="faq4A">macOS (Apple Silicon &amp; Intel Universal), Windows (x64 &amp; ARM64), and Linux (AppImage, .deb, .rpm). Built natively with Tauri 2, Rust, and Angular 22.</p>
+              <p data-i18n="faq4A">
+                macOS (Apple Silicon &amp; Intel Universal), Windows (x64 &amp; ARM64), and Linux
+                (AppImage, .deb, .rpm). Built natively with Tauri 2, Rust, and Angular 22.
+              </p>
             </details>
           </div>
         </div>
@@ -851,7 +1065,12 @@
         <span data-i18n="footerLicense">MIT License © 2026 Marc Kronberg</span>
         <div class="footer-links">
           <a href="/products/" data-i18n="footerAllProducts">All Products</a>
-          <a href="https://github.com/krocon/tool-commander/releases" rel="noopener noreferrer" data-i18n="footerReleases">Releases</a>
+          <a
+            href="https://github.com/krocon/tool-commander/releases"
+            rel="noopener noreferrer"
+            data-i18n="footerReleases"
+            >Releases</a
+          >
           <a href="https://github.com/krocon/tool-commander" rel="noopener noreferrer">
             github.com/krocon/tool-commander
           </a>

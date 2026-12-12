@@ -157,7 +157,9 @@
 
       if (inspectorDesc) {
         if (descKey && window.__TC_I18N_GET__) {
-          inspectorDesc.textContent = window.__TC_I18N_GET__(descKey).replace(/\{\{code:([^}]+)\}\}/g, '$1');
+          inspectorDesc.textContent = window
+            .__TC_I18N_GET__(descKey)
+            .replace(/\{\{code:([^}]+)\}\}/g, '$1');
         }
         inspectorDesc.setAttribute('data-i18n', descKey);
       }
@@ -185,8 +187,12 @@
     });
 
     if (inspector) {
-      inspector.addEventListener('pointerenter', () => { userHovering = true; });
-      inspector.addEventListener('pointerleave', () => { userHovering = false; });
+      inspector.addEventListener('pointerenter', () => {
+        userHovering = true;
+      });
+      inspector.addEventListener('pointerleave', () => {
+        userHovering = false;
+      });
     }
 
     // Tour state machine (4 workflow steps, each 5.5s, gentle & purposeful)
@@ -231,7 +237,10 @@
     }
 
     function syncTourButton() {
-      stage.classList.toggle('is-touring', playing && !userHovering && stage.dataset.activeView === 'tools');
+      stage.classList.toggle(
+        'is-touring',
+        playing && !userHovering && stage.dataset.activeView === 'tools',
+      );
       if (!tourBtn) return;
       if (iconPause) iconPause.hidden = !playing;
       if (iconPlay) iconPlay.hidden = playing;
@@ -323,7 +332,10 @@
         }
       }
 
-      stage.classList.toggle('is-touring', playing && !userHovering && stage.dataset.activeView === 'tools');
+      stage.classList.toggle(
+        'is-touring',
+        playing && !userHovering && stage.dataset.activeView === 'tools',
+      );
       window.requestAnimationFrame(tick);
     };
 

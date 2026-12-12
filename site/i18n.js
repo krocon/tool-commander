@@ -31,7 +31,8 @@
       metricRollbackLabel: 'Version Rollback',
       metricRollbackVal: '1-Click',
       metricPollingLabel: 'Idle Tray Polling',
-      stageClickHint: 'Interactive screenshot — click any app row inside the window to open its promo page',
+      stageClickHint:
+        'Interactive screenshot — click any app row inside the window to open its promo page',
       stageViewsAria: 'Screenshot views',
       viewTools: 'All 10 Apps',
       viewProjects: 'Projects Hub',
@@ -40,7 +41,8 @@
       tourPlay: 'Play',
       tourPauseAria: 'Pause interactive spotlight tour',
       tourPlayAria: 'Play interactive spotlight tour',
-      heroShotAlt: 'Tool Commander showing all 10 Commander desktop apps; click any app row to open its product page',
+      heroShotAlt:
+        'Tool Commander showing all 10 Commander desktop apps; click any app row to open its product page',
       projectsShotAlt: 'Tool Commander Projects Hub with local Git repositories and branch badges',
       popoverShotAlt: 'Compact menu-bar popover showing installed Commander desktop apps',
       hotspotNavAria: 'Commander apps inside screenshot',
@@ -53,13 +55,17 @@
       popoverB2: 'Global keyboard shortcut & instant fuzzy search (⌘K)',
       popoverB3: 'Pin-to-top keeps your daily tools at the top of the list',
       step1Title: 'Spot & Click Any App',
-      step1Desc: 'All 10 suite apps live in one keyboard-first catalog — click directly in the screenshot to jump to any tool.',
+      step1Desc:
+        'All 10 suite apps live in one keyboard-first catalog — click directly in the screenshot to jump to any tool.',
       step2Title: 'SHA-256 Verified Releases',
-      step2Desc: 'Every archive is streamed against official GitHub SHA256SUMS.txt before touching disk.',
+      step2Desc:
+        'Every archive is streamed against official GitHub SHA256SUMS.txt before touching disk.',
       step3Title: 'Instant Version Rollback',
-      step3Desc: 'Keep side-by-side versions safely archived and flip back to a known-good build in one click.',
+      step3Desc:
+        'Keep side-by-side versions safely archived and flip back to a known-good build in one click.',
       step4Title: 'Projects Hub & Popover',
-      step4Desc: 'Jump straight into local Git repositories with branch badges and preferred app bindings.',
+      step4Desc:
+        'Jump straight into local Git repositories with branch badges and preferred app bindings.',
       appsEyebrow: 'Commander Ecosystem',
       appsHeading: 'All 10 Built-in Commander Apps',
       appsLead:
@@ -75,12 +81,14 @@
       appLogCommander: 'Live log viewer with filter pipelines and MCP sidecar.',
       appSchemaCommander: 'Modern SQL client & database explorer with verified releases.',
       appColorCommander: 'Color palettes, conversions, and WCAG contrast studio.',
-      appScreenshotCommander: 'Fast screenshot & markup helper with text, highlights, arrows, and freehand lines.',
+      appScreenshotCommander:
+        'Fast screenshot & markup helper with text, highlights, arrows, and freehand lines.',
       appAppIconic: 'Multi-layer Apple {{code:.icon}} composer with Dev-Workspace support.',
       appNetworkCommander: 'LAN scanner, speedtest, and packet inspection toolkit.',
       appFilesAndFolders: 'Keyboard-first dual-pane file manager for developers.',
       appEditlicious: 'Calm, ultra-fast text editor designed for multi-gigabyte files.',
-      appTaskCommander: 'Real-time system & process monitor for CPU, GPU, RAM, storage, and network.',
+      appTaskCommander:
+        'Real-time system & process monitor for CPU, GPU, RAM, storage, and network.',
       tagIde: 'IDE & AI Workbench · +4 Companions',
       tagLogs: 'Live Logs & MCP',
       tagSql: 'SQL & ER Studio',
@@ -127,13 +135,17 @@
       faqEyebrow: 'Questions & Answers',
       faqHeading: 'Good to Know',
       faq1Q: 'Does Tool Commander run background daemons or telemetry?',
-      faq1A: 'No. Zero telemetry, zero cloud accounts, and zero idle polling. Release checks run only when you trigger them or on your chosen schedule.',
+      faq1A:
+        'No. Zero telemetry, zero cloud accounts, and zero idle polling. Release checks run only when you trigger them or on your chosen schedule.',
       faq2Q: 'Can I manage my own GitHub desktop apps alongside the 10 built-in tools?',
-      faq2A: 'Yes. Paste any GitHub repository URL under Settings → Custom Apps and Tool Commander probes release assets, checksums, and platform installers automatically.',
+      faq2A:
+        'Yes. Paste any GitHub repository URL under Settings → Custom Apps and Tool Commander probes release assets, checksums, and platform installers automatically.',
       faq3Q: 'How does instant version rollback work?',
-      faq3A: 'Each managed release is extracted into its own versioned directory. Switching back to an earlier release atomically updates the active version without redownloading.',
+      faq3A:
+        'Each managed release is extracted into its own versioned directory. Switching back to an earlier release atomically updates the active version without redownloading.',
       faq4Q: 'Which platforms are supported?',
-      faq4A: 'macOS (Apple Silicon & Intel Universal), Windows (x64 & ARM64), and Linux (AppImage, .deb, .rpm). Built natively with Tauri 2, Rust, and Angular 22.',
+      faq4A:
+        'macOS (Apple Silicon & Intel Universal), Windows (x64 & ARM64), and Linux (AppImage, .deb, .rpm). Built natively with Tauri 2, Rust, and Angular 22.',
       footerLicense: 'MIT License © 2026 Marc Kronberg',
       footerAllProducts: 'All Products',
       footerReleases: 'Releases',
@@ -164,7 +176,8 @@
       metricRollbackLabel: 'Versions-Rollback',
       metricRollbackVal: '1-Klick',
       metricPollingLabel: 'Leerlauf-Polling',
-      stageClickHint: 'Interaktiver Screenshot — klicke eine beliebige App-Zeile im Fenster an, um direkt zu ihrer Promo-Seite zu wechseln',
+      stageClickHint:
+        'Interaktiver Screenshot — klicke eine beliebige App-Zeile im Fenster an, um direkt zu ihrer Promo-Seite zu wechseln',
       stageViewsAria: 'Screenshot-Ansichten',
       viewTools: 'Alle 10 Apps',
       viewProjects: 'Projects Hub',
@@ -173,7 +186,8 @@
       tourPlay: 'Abspielen',
       tourPauseAria: 'Interaktive Spotlight-Tour pausieren',
       tourPlayAria: 'Interaktive Spotlight-Tour abspielen',
-      heroShotAlt: 'Tool Commander mit allen 10 Commander-Desktop-Apps; klicke auf eine App-Zeile für die Produktseite',
+      heroShotAlt:
+        'Tool Commander mit allen 10 Commander-Desktop-Apps; klicke auf eine App-Zeile für die Produktseite',
       projectsShotAlt: 'Tool Commander Projects Hub mit lokalen Git-Repositories und Branch-Badges',
       popoverShotAlt: 'Kompaktes Menüleisten-Popover mit installierten Commander-Apps',
       hotspotNavAria: 'Commander-Apps direkt im Screenshot',
@@ -186,13 +200,17 @@
       popoverB2: 'Globaler Tastatur-Shortcut & sofortige Fuzzy-Suche (⌘K)',
       popoverB3: 'Pin-to-Top hält deine wichtigsten Werkzeuge immer ganz oben',
       step1Title: 'App im Bild anklicken',
-      step1Desc: 'Alle 10 Suite-Apps in einem Katalog — klicke direkt im Screenshot auf ein Tool, um zu seiner Seite zu wechseln.',
+      step1Desc:
+        'Alle 10 Suite-Apps in einem Katalog — klicke direkt im Screenshot auf ein Tool, um zu seiner Seite zu wechseln.',
       step2Title: 'SHA-256-geprüfte Releases',
-      step2Desc: 'Jedes Archiv wird beim Laden gegen die offizielle GitHub-SHA256SUMS.txt verifiziert.',
+      step2Desc:
+        'Jedes Archiv wird beim Laden gegen die offizielle GitHub-SHA256SUMS.txt verifiziert.',
       step3Title: 'Sofortiger Rollback',
-      step3Desc: 'Vorversionen bleiben parallel archiviert und lassen sich mit einem Klick wieder aktivieren.',
+      step3Desc:
+        'Vorversionen bleiben parallel archiviert und lassen sich mit einem Klick wieder aktivieren.',
       step4Title: 'Projects Hub & Popover',
-      step4Desc: 'Direktzugriff auf lokale Git-Repos mit Branch-Badges und App-Zuordnung pro Projekt.',
+      step4Desc:
+        'Direktzugriff auf lokale Git-Repos mit Branch-Badges und App-Zuordnung pro Projekt.',
       appsEyebrow: 'Commander-Ökosystem',
       appsHeading: 'Alle 10 integrierten Commander-Apps',
       appsLead:
@@ -208,12 +226,14 @@
       appLogCommander: 'Live-Log-Viewer mit Filter-Pipelines und MCP-Sidecar.',
       appSchemaCommander: 'Moderner SQL-Client & Datenbank-Explorer mit geprüften Releases.',
       appColorCommander: 'Farbpaletten, Umrechnungen und WCAG-Kontrast-Studio.',
-      appScreenshotCommander: 'Schneller Screenshot- und Markierungshelfer mit Text, Marker, Pfeilen und Freihandlinien.',
+      appScreenshotCommander:
+        'Schneller Screenshot- und Markierungshelfer mit Text, Marker, Pfeilen und Freihandlinien.',
       appAppIconic: 'Mehrschichtiger Apple-{{code:.icon}}-Komposer mit Dev-Workspace-Modus.',
       appNetworkCommander: 'LAN-Scanner, Speedtest und Packet-Analyzer-Toolkit.',
       appFilesAndFolders: 'Tastaturorientierter Dual-Pane-Dateimanager für Entwickler.',
       appEditlicious: 'Ruhiger, blitzschneller Texteditor für Multi-Gigabyte-Dateien.',
-      appTaskCommander: 'Echtzeit-System- & Prozess-Monitor für CPU, GPU, RAM, Speicher und Netzwerk.',
+      appTaskCommander:
+        'Echtzeit-System- & Prozess-Monitor für CPU, GPU, RAM, Speicher und Netzwerk.',
       tagIde: 'IDE & KI-Workbench · +4 Begleit-Apps',
       tagLogs: 'Live-Logs & MCP',
       tagSql: 'SQL & ER-Studio',
@@ -237,7 +257,8 @@
       pipe4Title: 'Laufzeit-Prüfung',
       pipe4Desc: 'Erkennt laufende Prozesse vor dem Austausch, damit keine Arbeit verloren geht.',
       pipe5Title: 'Atomarer Rollback',
-      pipe5Desc: 'Behält Vorversionen parallel, sodass du jederzeit per Klick zurückwechseln kannst.',
+      pipe5Desc:
+        'Behält Vorversionen parallel, sodass du jederzeit per Klick zurückwechseln kannst.',
       featuresEyebrow: 'Für Tempo gebaut',
       featuresHeading: 'Entwickelt für Tempo & Sicherheit im Alltag',
       featTrayTitle: 'Menüleisten-Popover & Vollfenster',
@@ -260,13 +281,17 @@
       faqEyebrow: 'Fragen & Antworten',
       faqHeading: 'Gut zu wissen',
       faq1Q: 'Laufen Hintergrund-Daemons oder Telemetrie?',
-      faq1A: 'Nein. Keine Telemetrie, keine Cloud-Konten und kein Leerlauf-Polling. Release-Prüfungen laufen nur auf Wunsch oder nach deinem Zeitplan.',
+      faq1A:
+        'Nein. Keine Telemetrie, keine Cloud-Konten und kein Leerlauf-Polling. Release-Prüfungen laufen nur auf Wunsch oder nach deinem Zeitplan.',
       faq2Q: 'Kann ich eigene GitHub-Desktop-Apps neben den 10 integrierten Tools verwalten?',
-      faq2A: 'Ja. Füge unter Einstellungen → Custom Apps einfach eine GitHub-Repository-URL ein; Tool Commander erkennt Assets, Checksums und Installer automatisch.',
+      faq2A:
+        'Ja. Füge unter Einstellungen → Custom Apps einfach eine GitHub-Repository-URL ein; Tool Commander erkennt Assets, Checksums und Installer automatisch.',
       faq3Q: 'Wie funktioniert der sofortige Versions-Rollback?',
-      faq3A: 'Jedes verwaltete Release liegt sauber getrennt im eigenen Versionsordner. Der Wechsel zurück schaltet atomar um — ohne erneuten Download.',
+      faq3A:
+        'Jedes verwaltete Release liegt sauber getrennt im eigenen Versionsordner. Der Wechsel zurück schaltet atomar um — ohne erneuten Download.',
       faq4Q: 'Welche Plattformen werden unterstützt?',
-      faq4A: 'macOS (Apple Silicon & Intel Universal), Windows (x64 & ARM64) und Linux (AppImage, .deb, .rpm). Nativ gebaut mit Tauri 2, Rust und Angular 22.',
+      faq4A:
+        'macOS (Apple Silicon & Intel Universal), Windows (x64 & ARM64) und Linux (AppImage, .deb, .rpm). Nativ gebaut mit Tauri 2, Rust und Angular 22.',
       footerLicense: 'MIT-Lizenz © 2026 Marc Kronberg',
       footerAllProducts: 'Alle Produkte',
       footerReleases: 'Releases',
@@ -297,7 +322,8 @@
       metricRollbackLabel: 'Rollback',
       metricRollbackVal: '1 clic',
       metricPollingLabel: 'Polling inactif',
-      stageClickHint: 'Capture interactive — cliquez sur une application dans la fenêtre pour ouvrir sa page produit',
+      stageClickHint:
+        'Capture interactive — cliquez sur une application dans la fenêtre pour ouvrir sa page produit',
       stageViewsAria: 'Vues de capture',
       viewTools: 'Les 10 Apps',
       viewProjects: 'Projects Hub',
@@ -306,7 +332,8 @@
       tourPlay: 'Lire',
       tourPauseAria: 'Mettre la visite interactive en pause',
       tourPlayAria: 'Lancer la visite interactive',
-      heroShotAlt: 'Tool Commander affichant les 10 applications Commander ; cliquez sur une ligne pour ouvrir sa page',
+      heroShotAlt:
+        'Tool Commander affichant les 10 applications Commander ; cliquez sur une ligne pour ouvrir sa page',
       projectsShotAlt: 'Tool Commander Projects Hub avec dépôts Git locaux et badges de branches',
       popoverShotAlt: 'Popover compact de la barre de menus',
       hotspotNavAria: 'Applications Commander dans la capture',
@@ -319,7 +346,8 @@
       popoverB2: 'Raccourci global et recherche floue instantanée (⌘K)',
       popoverB3: 'Épinglage en tête pour garder vos outils quotidiens accessibles',
       step1Title: 'Cliquez dans la capture',
-      step1Desc: 'Les 10 apps sont réunies dans un catalogue — cliquez sur une ligne pour ouvrir sa page dédiée.',
+      step1Desc:
+        'Les 10 apps sont réunies dans un catalogue — cliquez sur une ligne pour ouvrir sa page dédiée.',
       step2Title: 'Vérification SHA-256',
       step2Desc: 'Chaque archive est contrôlée en flux contre le fichier SHA256SUMS.txt officiel.',
       step3Title: 'Rollback instantané',
@@ -337,16 +365,19 @@
       catData: 'Données & Logs',
       catDesign: 'Design',
       catOps: 'Réseau & Système',
-      appDevCommander: 'IDE multiplateforme avec Super-Editor, LSP, Git-Browser et CLI {{code:dc}}.',
+      appDevCommander:
+        'IDE multiplateforme avec Super-Editor, LSP, Git-Browser et CLI {{code:dc}}.',
       appLogCommander: 'Visionneuse de logs en direct avec pipelines de filtres et sidecar MCP.',
       appSchemaCommander: 'Client SQL moderne et explorateur de bases avec versions vérifiées.',
       appColorCommander: 'Palettes de couleurs, conversions et studio de contraste WCAG.',
-      appScreenshotCommander: "Outil rapide de capture d'écran et d'annotation avec texte, surlignages, flèches et traits à main levée.",
+      appScreenshotCommander:
+        "Outil rapide de capture d'écran et d'annotation avec texte, surlignages, flèches et traits à main levée.",
       appAppIconic: 'Compositeur Apple {{code:.icon}} multicouche avec support Dev-Workspace.',
       appNetworkCommander: 'Scanner LAN, test de débit et boîte à outils d’analyse de paquets.',
       appFilesAndFolders: 'Gestionnaire de fichiers à double panneau orienté clavier.',
       appEditlicious: 'Éditeur de texte sobre et ultra-rapide pour fichiers multi-gigaoctets.',
-      appTaskCommander: 'Moniteur système et processus en temps réel pour CPU, GPU, RAM, disque et réseau.',
+      appTaskCommander:
+        'Moniteur système et processus en temps réel pour CPU, GPU, RAM, disque et réseau.',
       tagIde: 'IDE & IA · +4 Compagnons',
       tagLogs: 'Logs Live & MCP',
       tagSql: 'SQL & Studio ER',
@@ -373,13 +404,17 @@
       featuresEyebrow: 'Conçu pour la vitesse',
       featuresHeading: 'Conçu pour la vitesse et la sécurité au quotidien',
       featTrayTitle: 'Popover barre de menus & fenêtre complète',
-      featTrayDesc: 'Reste discret dans la barre d’état sans polling inactif. Basculez à tout moment entre le popover 460×680 et la fenêtre complète.',
+      featTrayDesc:
+        'Reste discret dans la barre d’état sans polling inactif. Basculez à tout moment entre le popover 460×680 et la fenêtre complète.',
       featSecurityTitle: 'Installations vérifiées SHA-256 & rollback',
-      featSecurityDesc: 'Liste blanche HTTPS stricte, vérification {{code:SHA256SUMS.txt}} en streaming, protection Tar/Zip-Slip et rollback instantané.',
+      featSecurityDesc:
+        'Liste blanche HTTPS stricte, vérification {{code:SHA256SUMS.txt}} en streaming, protection Tar/Zip-Slip et rollback instantané.',
       featProjectsTitle: 'Projects Hub & branches Git',
-      featProjectsDesc: 'Réunit les espaces de travail récents et dépôts Git locaux avec badges de branche.',
+      featProjectsDesc:
+        'Réunit les espaces de travail récents et dépôts Git locaux avec badges de branche.',
       featDevTitle: 'Scripts Shell, mode Dev & apps personnalisées',
-      featDevDesc: 'Générez des wrappers {{code:PATH}}, installez la CLI {{code:dc}} et détectez vos dépôts GitHub.',
+      featDevDesc:
+        'Générez des wrappers {{code:PATH}}, installez la CLI {{code:dc}} et détectez vos dépôts GitHub.',
       keysHeading: 'Navigation clavier',
       keySearch: 'Filtrer apps & projets',
       keyTabs: 'Changer d’onglet',
@@ -392,7 +427,8 @@
       faq2Q: 'Puis-je ajouter mes propres dépôts GitHub ?',
       faq2A: 'Oui, dans Paramètres → Apps personnalisées, collez n’importe quelle URL GitHub.',
       faq3Q: 'Comment fonctionne le rollback instantané ?',
-      faq3A: 'Chaque version réside dans son propre dossier versionné et peut être réactivée instantanément.',
+      faq3A:
+        'Chaque version réside dans son propre dossier versionné et peut être réactivée instantanément.',
       faq4Q: 'Quelles plateformes sont prises en charge ?',
       faq4A: 'macOS (Universal), Windows (x64/ARM64) et Linux (AppImage, .deb, .rpm).',
       footerLicense: 'Licence MIT © 2026 Marc Kronberg',
@@ -425,7 +461,8 @@
       metricRollbackLabel: 'Rollback',
       metricRollbackVal: '1 clic',
       metricPollingLabel: 'Sondeo inactivo',
-      stageClickHint: 'Captura interactiva — haz clic en cualquier app dentro de la ventana para abrir su página',
+      stageClickHint:
+        'Captura interactiva — haz clic en cualquier app dentro de la ventana para abrir su página',
       stageViewsAria: 'Vistas de captura',
       viewTools: 'Las 10 Apps',
       viewProjects: 'Projects Hub',
@@ -434,7 +471,8 @@
       tourPlay: 'Reproducir',
       tourPauseAria: 'Pausar recorrido interactivo',
       tourPlayAria: 'Reproducir recorrido interactivo',
-      heroShotAlt: 'Tool Commander mostrando las 10 apps Commander; haz clic en una fila para abrir su página',
+      heroShotAlt:
+        'Tool Commander mostrando las 10 apps Commander; haz clic en una fila para abrir su página',
       projectsShotAlt: 'Projects Hub de Tool Commander con repositorios Git y ramas',
       popoverShotAlt: 'Popover compacto en la barra de menús',
       hotspotNavAria: 'Apps Commander dentro de la captura',
@@ -447,7 +485,8 @@
       popoverB2: 'Atajo global y búsqueda instantánea (⌘K)',
       popoverB3: 'Fija tus herramientas diarias en la parte superior',
       step1Title: 'Haz clic en la captura',
-      step1Desc: 'Las 10 apps en un catálogo — haz clic directamente en la imagen para ir a cada herramienta.',
+      step1Desc:
+        'Las 10 apps en un catálogo — haz clic directamente en la imagen para ir a cada herramienta.',
       step2Title: 'Verificación SHA-256',
       step2Desc: 'Cada archivo se verifica en streaming con SHA256SUMS.txt antes de instalarse.',
       step3Title: 'Rollback instantáneo',
@@ -469,12 +508,14 @@
       appLogCommander: 'Visor de registros en vivo con pipelines de filtros y sidecar MCP.',
       appSchemaCommander: 'Cliente SQL moderno y explorador de bases con versiones verificadas.',
       appColorCommander: 'Paletas de colores, conversiones y estudio de contraste WCAG.',
-      appScreenshotCommander: 'Herramienta rápida de capturas de pantalla y anotaciones con texto, resaltados, flechas y líneas a mano alzada.',
+      appScreenshotCommander:
+        'Herramienta rápida de capturas de pantalla y anotaciones con texto, resaltados, flechas y líneas a mano alzada.',
       appAppIconic: 'Compositor Apple {{code:.icon}} multicapa con soporte Dev-Workspace.',
       appNetworkCommander: 'Escáner LAN, prueba de velocidad y análisis de paquetes.',
       appFilesAndFolders: 'Gestor de archivos de doble panel centrado en el teclado.',
       appEditlicious: 'Editor de texto sereno y ultrarrápido para archivos de varios gigabytes.',
-      appTaskCommander: 'Monitor de sistema y procesos en tiempo real para CPU, GPU, RAM, disco y red.',
+      appTaskCommander:
+        'Monitor de sistema y procesos en tiempo real para CPU, GPU, RAM, disco y red.',
       tagIde: 'IDE e IA · +4 Complementos',
       tagLogs: 'Logs en vivo y MCP',
       tagSql: 'SQL y Estudio ER',
@@ -501,13 +542,17 @@
       featuresEyebrow: 'Velocidad diaria',
       featuresHeading: 'Diseñado para velocidad y seguridad diarias',
       featTrayTitle: 'Popover de bandeja y ventana completa',
-      featTrayDesc: 'Vive discretamente en la bandeja sin sondeo en reposo. Alterna entre popover 460×680 y ventana completa.',
+      featTrayDesc:
+        'Vive discretamente en la bandeja sin sondeo en reposo. Alterna entre popover 460×680 y ventana completa.',
       featSecurityTitle: 'Instalaciones verificadas SHA-256 y rollback',
-      featSecurityDesc: 'Lista blanca HTTPS, verificación {{code:SHA256SUMS.txt}}, protección Tar/Zip-Slip y rollback instantáneo.',
+      featSecurityDesc:
+        'Lista blanca HTTPS, verificación {{code:SHA256SUMS.txt}}, protección Tar/Zip-Slip y rollback instantáneo.',
       featProjectsTitle: 'Projects Hub y ramas Git',
-      featProjectsDesc: 'Reúne workspaces recientes y repositorios Git locales con insignias de rama.',
+      featProjectsDesc:
+        'Reúne workspaces recientes y repositorios Git locales con insignias de rama.',
       featDevTitle: 'Scripts de shell, modo Dev y apps personalizadas',
-      featDevDesc: 'Genera wrappers en {{code:PATH}}, instala la CLI {{code:dc}} y añade repositorios propios.',
+      featDevDesc:
+        'Genera wrappers en {{code:PATH}}, instala la CLI {{code:dc}} y añade repositorios propios.',
       keysHeading: 'Control con teclado',
       keySearch: 'Filtrar apps y proyectos',
       keyTabs: 'Cambiar de pestaña',
@@ -520,7 +565,8 @@
       faq2Q: '¿Puedo añadir mis propias apps de GitHub?',
       faq2A: 'Sí. En Ajustes → Apps personalizadas pega cualquier URL de GitHub.',
       faq3Q: '¿Cómo funciona el rollback instantáneo?',
-      faq3A: 'Cada versión vive en su propia carpeta y se reactiva al instante sin descargar de nuevo.',
+      faq3A:
+        'Cada versión vive en su propia carpeta y se reactiva al instante sin descargar de nuevo.',
       faq4Q: '¿Qué sistemas operativos soporta?',
       faq4A: 'macOS (Universal), Windows (x64/ARM64) y Linux (AppImage, .deb, .rpm).',
       footerLicense: 'Licencia MIT © 2026 Marc Kronberg',
@@ -553,7 +599,8 @@
       metricRollbackLabel: 'Rollback wersji',
       metricRollbackVal: '1 klik',
       metricPollingLabel: 'Odpytywanie w tle',
-      stageClickHint: 'Interaktywny zrzut — kliknij dowolną aplikację w oknie, aby przejść do jej strony',
+      stageClickHint:
+        'Interaktywny zrzut — kliknij dowolną aplikację w oknie, aby przejść do jej strony',
       stageViewsAria: 'Widoki zrzutu ekranu',
       viewTools: '10 Aplikacji',
       viewProjects: 'Projects Hub',
@@ -562,7 +609,8 @@
       tourPlay: 'Odtwórz',
       tourPauseAria: 'Wstrzymaj interaktywną prezentację',
       tourPlayAria: 'Uruchom interaktywną prezentację',
-      heroShotAlt: 'Tool Commander pokazujący 10 aplikacji Commander; kliknij wiersz, aby otworzyć stronę produktu',
+      heroShotAlt:
+        'Tool Commander pokazujący 10 aplikacji Commander; kliknij wiersz, aby otworzyć stronę produktu',
       projectsShotAlt: 'Projects Hub w Tool Commander z lokalnymi repozytoriami Git',
       popoverShotAlt: 'Kompaktowy popover w pasku menu',
       hotspotNavAria: 'Aplikacje Commander na zrzucie ekranu',
@@ -575,7 +623,8 @@
       popoverB2: 'Globalny skrót klawiszowy i szybkie wyszukiwanie (⌘K)',
       popoverB3: 'Przypinanie ulubionych aplikacji na górze listy',
       step1Title: 'Kliknij aplikację na ekranie',
-      step1Desc: 'Wszystkie 10 narzędzi w jednym katalogu — kliknij w zrzucie, aby przejść na stronę narzędzia.',
+      step1Desc:
+        'Wszystkie 10 narzędzi w jednym katalogu — kliknij w zrzucie, aby przejść na stronę narzędzia.',
       step2Title: 'Wydania z SHA-256',
       step2Desc: 'Każde archiwum jest weryfikowane strumieniowo względem SHA256SUMS.txt.',
       step3Title: 'Natychmiastowy rollback',
@@ -593,16 +642,19 @@
       catData: 'Dane i Logi',
       catDesign: 'Design',
       catOps: 'Sieć i System',
-      appDevCommander: 'Wieloplatformowe IDE z Super-Editorem, LSP, Git-Browserem i CLI {{code:dc}}.',
+      appDevCommander:
+        'Wieloplatformowe IDE z Super-Editorem, LSP, Git-Browserem i CLI {{code:dc}}.',
       appLogCommander: 'Przeglądarka logów na żywo z potokami filtrów i sidecarem MCP.',
       appSchemaCommander: 'Nowoczesny klient SQL i eksplorator baz ze zweryfikowanymi wydaniami.',
       appColorCommander: 'Palety kolorów, konwersje i studio kontrastu WCAG.',
-      appScreenshotCommander: 'Szybki pomocnik do zrzutów ekranu i adnotacji z tekstem, zakreśleniami, strzałkami i liniami odręcznymi.',
+      appScreenshotCommander:
+        'Szybki pomocnik do zrzutów ekranu i adnotacji z tekstem, zakreśleniami, strzałkami i liniami odręcznymi.',
       appAppIconic: 'Wielowarstwowy kompozytor Apple {{code:.icon}} z trybem Dev-Workspace.',
       appNetworkCommander: 'Skaner LAN, test prędkości i zestaw do inspekcji pakietów.',
       appFilesAndFolders: 'Dwupanelowy menedżer plików nastawiony na klawiaturę dla programistów.',
       appEditlicious: 'Spokojny, błyskawiczny edytor tekstu do wielogigabajtowych plików.',
-      appTaskCommander: 'Monitor systemu i procesów w czasie rzeczywistym dla CPU, GPU, RAM, dysku i sieci.',
+      appTaskCommander:
+        'Monitor systemu i procesów w czasie rzeczywistym dla CPU, GPU, RAM, dysku i sieci.',
       tagIde: 'IDE & AI · +4 Aplikacje',
       tagLogs: 'Logi na żywo & MCP',
       tagSql: 'SQL & Studio ER',
@@ -629,13 +681,17 @@
       featuresEyebrow: 'Stworzony dla szybkości',
       featuresHeading: 'Zaprojektowany z myślą o szybkości i bezpieczeństwie',
       featTrayTitle: 'Popover w zasobniku i pełne okno',
-      featTrayDesc: 'Działa cicho w zasobniku bez odpytywania w tle. Przełączaj między popoverem 460×680 a pełnym oknem.',
+      featTrayDesc:
+        'Działa cicho w zasobniku bez odpytywania w tle. Przełączaj między popoverem 460×680 a pełnym oknem.',
       featSecurityTitle: 'Instalacje z weryfikacją SHA-256 i rollback',
-      featSecurityDesc: 'Lista hostów HTTPS, weryfikacja {{code:SHA256SUMS.txt}}, ochrona Tar/Zip-Slip i natychmiastowy rollback.',
+      featSecurityDesc:
+        'Lista hostów HTTPS, weryfikacja {{code:SHA256SUMS.txt}}, ochrona Tar/Zip-Slip i natychmiastowy rollback.',
       featProjectsTitle: 'Projects Hub i gałęzie Git',
-      featProjectsDesc: 'Łączy ostatnie przestrzenie robocze i lokalne repozytoria Git z etykietami gałęzi.',
+      featProjectsDesc:
+        'Łączy ostatnie przestrzenie robocze i lokalne repozytoria Git z etykietami gałęzi.',
       featDevTitle: 'Skrypty powłoki, tryb Dev i własne aplikacje',
-      featDevDesc: 'Generuj wrappery {{code:PATH}}, instaluj CLI {{code:dc}} i dodawaj własne repozytoria GitHub.',
+      featDevDesc:
+        'Generuj wrappery {{code:PATH}}, instaluj CLI {{code:dc}} i dodawaj własne repozytoria GitHub.',
       keysHeading: 'Obsługa klawiaturą',
       keySearch: 'Filtruj aplikacje i projekty',
       keyTabs: 'Przełączaj zakładki',
@@ -648,7 +704,8 @@
       faq2Q: 'Czy mogę dodać własne aplikacje z GitHuba?',
       faq2A: 'Tak, w Ustawienia → Własne aplikacje wklej adres URL repozytorium GitHub.',
       faq3Q: 'Jak działa natychmiastowy rollback?',
-      faq3A: 'Każde wydanie znajduje się w osobnym folderze wersji i może zostać przywrócone bez ponownego pobierania.',
+      faq3A:
+        'Każde wydanie znajduje się w osobnym folderze wersji i może zostać przywrócone bez ponownego pobierania.',
       faq4Q: 'Jakie systemy są obsługiwane?',
       faq4A: 'macOS (Universal), Windows (x64/ARM64) oraz Linux (AppImage, .deb, .rpm).',
       footerLicense: 'Licencja MIT © 2026 Marc Kronberg',
@@ -681,7 +738,8 @@
       metricRollbackLabel: 'Откат версии',
       metricRollbackVal: '1 клик',
       metricPollingLabel: 'Фоновый опрос',
-      stageClickHint: 'Интерактивный скриншот — нажмите на любую строку приложения, чтобы открыть его страницу',
+      stageClickHint:
+        'Интерактивный скриншот — нажмите на любую строку приложения, чтобы открыть его страницу',
       stageViewsAria: 'Режимы просмотра скриншота',
       viewTools: 'Все 10 приложений',
       viewProjects: 'Projects Hub',
@@ -690,7 +748,8 @@
       tourPlay: 'Запуск',
       tourPauseAria: 'Приостановить интерактивный обзор',
       tourPlayAria: 'Запустить интерактивный обзор',
-      heroShotAlt: 'Tool Commander со всеми 10 приложениями Commander; нажмите на строку, чтобы перейти на страницу продукта',
+      heroShotAlt:
+        'Tool Commander со всеми 10 приложениями Commander; нажмите на строку, чтобы перейти на страницу продукта',
       projectsShotAlt: 'Projects Hub с локальными Git-репозиториями и ветками',
       popoverShotAlt: 'Компактный поповер в системном трее',
       hotspotNavAria: 'Приложения Commander на скриншоте',
@@ -703,7 +762,8 @@
       popoverB2: 'Глобальная горячая клавиша и мгновенный поиск (⌘K)',
       popoverB3: 'Закрепление нужных инструментов вверху списка',
       step1Title: 'Кликайте прямо в скриншоте',
-      step1Desc: 'Все 10 инструментов в едином каталоге — нажмите на любую строку, чтобы перейти на страницу приложения.',
+      step1Desc:
+        'Все 10 инструментов в едином каталоге — нажмите на любую строку, чтобы перейти на страницу приложения.',
       step2Title: 'Проверка SHA-256',
       step2Desc: 'Каждый архив сверяется на лету с официальным файлом SHA256SUMS.txt.',
       step3Title: 'Мгновенный откат',
@@ -725,12 +785,14 @@
       appLogCommander: 'Просмотрщик логов в реальном времени с фильтрами и MCP-сайдкаром.',
       appSchemaCommander: 'Современный SQL-клиент и обозреватель БД с проверенными релизами.',
       appColorCommander: 'Цветовые палитры, конвертация и студия контрастности WCAG.',
-      appScreenshotCommander: 'Быстрый инструмент для снимков экрана и пометок с текстом, маркером, стрелками и линиями от руки.',
+      appScreenshotCommander:
+        'Быстрый инструмент для снимков экрана и пометок с текстом, маркером, стрелками и линиями от руки.',
       appAppIconic: 'Многослойный редактор Apple {{code:.icon}} с поддержкой Dev-Workspace.',
       appNetworkCommander: 'LAN-сканер, тест скорости и инструменты анализа пакетов.',
       appFilesAndFolders: 'Двухпанельный файловый менеджер с приоритетом клавиатуры.',
       appEditlicious: 'Спокойный сверхбыстрый текстовый редактор для многогигабайтных файлов.',
-      appTaskCommander: 'Монитор системы и процессов в реальном времени для CPU, GPU, RAM, дисков и сети.',
+      appTaskCommander:
+        'Монитор системы и процессов в реальном времени для CPU, GPU, RAM, дисков и сети.',
       tagIde: 'IDE и ИИ · +4 компаньона',
       tagLogs: 'Логи Live и MCP',
       tagSql: 'SQL и ER-студия',
@@ -757,13 +819,17 @@
       featuresEyebrow: 'Создано для скорости',
       featuresHeading: 'Создано для ежедневной скорости и безопасности',
       featTrayTitle: 'Поповер в трее и полное окно',
-      featTrayDesc: 'Тихо работает в трее без фонового опроса. Мгновенно переключайтесь между поповером 460×680 и полным окном.',
+      featTrayDesc:
+        'Тихо работает в трее без фонового опроса. Мгновенно переключайтесь между поповером 460×680 и полным окном.',
       featSecurityTitle: 'Проверка SHA-256 и мгновенный откат',
-      featSecurityDesc: 'Белый список HTTPS, проверка {{code:SHA256SUMS.txt}}, защита Tar/Zip-Slip и быстрый откат.',
+      featSecurityDesc:
+        'Белый список HTTPS, проверка {{code:SHA256SUMS.txt}}, защита Tar/Zip-Slip и быстрый откат.',
       featProjectsTitle: 'Projects Hub и ветки Git',
-      featProjectsDesc: 'Объединяет недавние рабочие пространства и локальные Git-репозитории с бейджами веток.',
+      featProjectsDesc:
+        'Объединяет недавние рабочие пространства и локальные Git-репозитории с бейджами веток.',
       featDevTitle: 'Shell-скрипты, Dev-режим и свои приложения',
-      featDevDesc: 'Создавайте обёртки {{code:PATH}}, устанавливайте CLI {{code:dc}} и подключайте свои GitHub-репозитории.',
+      featDevDesc:
+        'Создавайте обёртки {{code:PATH}}, устанавливайте CLI {{code:dc}} и подключайте свои GitHub-репозитории.',
       keysHeading: 'Управление с клавиатуры',
       keySearch: 'Фильтр приложений и проектов',
       keyTabs: 'Переключение вкладок',
@@ -776,7 +842,8 @@
       faq2Q: 'Можно ли добавить собственные приложения с GitHub?',
       faq2A: 'Да. В Настройки → Свои приложения вставьте URL любого репозитория GitHub.',
       faq3Q: 'Как работает мгновенный откат версий?',
-      faq3A: 'Каждый релиз хранится в отдельной папке версии и активируется обратно без повторной загрузки.',
+      faq3A:
+        'Каждый релиз хранится в отдельной папке версии и активируется обратно без повторной загрузки.',
       faq4Q: 'Какие платформы поддерживаются?',
       faq4A: 'macOS (Universal), Windows (x64/ARM64) и Linux (AppImage, .deb, .rpm).',
       footerLicense: 'Лицензия MIT © 2026 Marc Kronberg',
@@ -902,7 +969,10 @@
     if (select) {
       select.addEventListener('change', (event) => {
         const next = event.target.value;
-        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (
+          document.startViewTransition &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
           document.startViewTransition(() => applyLanguage(next, true));
         } else {
           applyLanguage(next, true);
