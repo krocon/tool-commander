@@ -79,7 +79,7 @@ jobs:
             echo "- **Windows (x64):** \`-setup.exe\` (NSIS) or \`.msi\`"
             echo "- **Linux (x64):** \`.AppImage\`, \`.deb\`, or \`.rpm\`"
             echo "- **Checksums:** \`SHA256SUMS.txt\` (\`sha256sum -c SHA256SUMS.txt\`)"
-            echo "- *Note:* Unsigned builds require right-click → Open on macOS or SmartScreen → More info → Run anyway on Windows."
+            echo "- *Note:* The macOS app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are unsigned: SmartScreen → More info → Run anyway."
           } > release-body.md
           cat release-body.md >> "$GITHUB_STEP_SUMMARY"
       - name: Create or reuse draft release
