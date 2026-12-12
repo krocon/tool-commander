@@ -82,7 +82,7 @@ Lade das passende Paket für dein Betriebssystem unter [GitHub Releases](https:/
 - **Windows (x64):** `-setup.exe` (NSIS) oder `.msi`
 - **Linux (x64):** `.AppImage`, `.deb` oder `.rpm`
 
-> **Hinweis zu unsignierten Builds:** Solange keine Code-Signing-Zertifikate hinterlegt sind, auf macOS beim ersten Start **Rechtsklick → Öffnen** verwenden und unter Windows bei SmartScreen **Weitere Informationen → Trotzdem ausführen** wählen.
+> **Hinweis zum Code-Signing:** Die macOS-App ist mit einer Apple Developer ID signiert und von Apple notarisiert, sie startet also wie jede andere App. Die Windows-Installer sind noch nicht signiert: unter Windows bei SmartScreen **Weitere Informationen → Trotzdem ausführen** wählen.
 
 ---
 

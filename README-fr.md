@@ -82,7 +82,7 @@ Téléchargez le paquet adapté à votre plateforme depuis [GitHub Releases](htt
 - **Windows (x64) :** `-setup.exe` (NSIS) ou `.msi`
 - **Linux (x64) :** `.AppImage`, `.deb` ou `.rpm`
 
-> **Remarque sur les builds non signés :** Tant que les certificats de signature ne sont pas configurés, sur macOS faites un clic droit sur **Tool Commander.app → Ouvrir** au premier lancement, et sous Windows sélectionnez **Informations complémentaires → Exécuter quand même** dans SmartScreen.
+> **Remarque sur la signature de code :** L'app macOS est signée avec un Apple Developer ID et notarisée par Apple, elle s'ouvre donc comme n'importe quelle autre app. Les installeurs Windows ne sont pas encore signés : sous Windows, sélectionnez **Informations complémentaires → Exécuter quand même** dans SmartScreen.
 
 ---
 

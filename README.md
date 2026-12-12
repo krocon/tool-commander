@@ -82,7 +82,7 @@ Download the latest release package for your platform from [GitHub Releases](htt
 - **Windows (x64):** `-setup.exe` (NSIS) or `.msi`
 - **Linux (x64):** `.AppImage`, `.deb`, or `.rpm`
 
-> **Unsigned build notice:** Until code-signing certificates are configured, macOS users should right-click **Tool Commander.app → Open** on first launch, and Windows users should select **More info → Run anyway** in SmartScreen.
+> **Code-signing notice:** The macOS app is signed with an Apple Developer ID and notarized by Apple, so it opens like any other app. The Windows installers are not signed yet: Windows users should select **More info → Run anyway** in SmartScreen.
 
 ---
 

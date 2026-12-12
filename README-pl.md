@@ -82,7 +82,7 @@ Pobierz najnowszy pakiet dla swojej platformy z [GitHub Releases](https://github
 - **Windows (x64):** `-setup.exe` (NSIS) lub `.msi`
 - **Linux (x64):** `.AppImage`, `.deb` lub `.rpm`
 
-> **Uwaga dotycząca niepodpisanych kompilacji:** Dopóki certyfikaty podpisywania kodu nie zostaną skonfigurowane, użytkownicy macOS powinni przy pierwszym uruchomieniu kliknąć prawym przyciskiem **Tool Commander.app → Otwórz**, a użytkownicy Windows wybrać **Więcej informacji → Uruchom mimo to** w SmartScreen.
+> **Uwaga dotycząca podpisywania kodu:** Aplikacja dla macOS jest podpisana certyfikatem Apple Developer ID i notaryzowana przez Apple, więc otwiera się jak każda inna aplikacja. Instalatory dla Windows nie są jeszcze podpisane: użytkownicy Windows powinni wybrać **Więcej informacji → Uruchom mimo to** w SmartScreen.
 
 ---
 

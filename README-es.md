@@ -82,7 +82,7 @@ Descarga el paquete más reciente para tu plataforma desde [GitHub Releases](htt
 - **Windows (x64):** `-setup.exe` (NSIS) o `.msi`
 - **Linux (x64):** `.AppImage`, `.deb` o `.rpm`
 
-> **Aviso sobre compilaciones sin firmar:** Mientras no haya certificados de firma configurados, en macOS haz clic derecho en **Tool Commander.app → Abrir** en el primer inicio, y en Windows selecciona **Más información → Ejecutar de todas formas** en SmartScreen.
+> **Aviso sobre la firma de código:** La app de macOS está firmada con un Apple Developer ID y notarizada por Apple, así que se abre como cualquier otra app. Los instaladores de Windows aún no están firmados: en Windows selecciona **Más información → Ejecutar de todas formas** en SmartScreen.
 
 ---
 
