@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   OnInit,
+  computed,
   inject,
   signal,
   viewChild,
@@ -107,14 +108,16 @@ import { ToolsStore } from './tools.store';
                   : i18n.t('tools.updateAvailableMany')
               }}
             </span>
-            <button
-              type="button"
-              class="btn-primary"
-              [disabled]="store.updatingAll()"
-              (click)="store.updateAll()"
-            >
-              {{ store.updatingAll() ? i18n.t('tools.updating') : i18n.t('tools.updateAll') }}
-            </button>
+            @if (bannerUpdating()) {
+              <span class="updating-label">
+                <app-icon name="refresh" [size]="12" class="spinning" />
+                <span>{{ i18n.t('tools.updating') }}</span>
+              </span>
+            } @else {
+              <button type="button" class="btn-primary" (click)="store.updateAll()">
+                {{ i18n.t('tools.updateAll') }}
+              </button>
+            }
           </div>
         }
 
@@ -171,6 +174,7 @@ import { ToolsStore } from './tools.store';
                       <button
                         type="button"
                         class="btn-primary"
+                        [disabled]="store.updatingAll()"
                         [attr.aria-label]="entry.tool.name + ' ' + i18n.t('tools.update')"
                         (click)="store.update(entry.tool.id)"
                       >
@@ -333,9 +337,24 @@ import { ToolsStore } from './tools.store';
 
           <p class="detail-desc">{{ getToolDescription(detail.tool) }}</p>
 
+          @let detailBusy = store.activeInstallByTool()[detail.tool.id];
           <div class="detail-actions">
-            @if (detail.updateStatus.status === 'updateAvailable') {
-              <button type="button" class="btn-primary" (click)="store.update(detail.tool.id)">
+            @if (detailBusy) {
+              <span class="updating-label detail-updating">
+                <app-icon name="refresh" [size]="12" class="spinning" />
+                <span>{{
+                  detail.updateStatus.status === 'updateAvailable'
+                    ? i18n.t('tools.updating')
+                    : detailBusy.message
+                }}</span>
+              </span>
+            } @else if (detail.updateStatus.status === 'updateAvailable') {
+              <button
+                type="button"
+                class="btn-primary"
+                [disabled]="store.updatingAll()"
+                (click)="store.update(detail.tool.id)"
+              >
                 <app-icon name="download" [size]="14" />
                 <span>{{
                   i18n.t('tools.updateToVersion', { version: detail.updateStatus.latest })
@@ -357,7 +376,7 @@ import { ToolsStore } from './tools.store';
                 <app-icon name="folder-open" [size]="14" />
                 <span>{{ i18n.t('tools.revealInFinder') }}</span>
               </button>
-            } @else if (detail.latestRelease?.assets?.primaryAsset) {
+            } @else if (!detailBusy && detail.latestRelease?.assets?.primaryAsset) {
               <button type="button" class="btn-primary" (click)="store.install(detail.tool.id)">
                 <app-icon name="download" [size]="14" />
                 <span>{{ i18n.t('tools.install') }}</span>
@@ -731,6 +750,21 @@ import { ToolsStore } from './tools.store';
         color: var(--status-success);
         border-color: color-mix(in oklab, var(--status-success) 25%, transparent);
       }
+      .updating-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 2px;
+        min-block-size: 26px;
+        font-size: 12px;
+        font-weight: 500;
+        color: inherit;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .detail-updating {
+        color: var(--text-secondary);
+      }
       .group-title {
         margin: 4px 2px 0;
         font-size: 10.5px;
@@ -924,10 +958,10 @@ import { ToolsStore } from './tools.store';
             transform var(--dur-fast) var(--ease-out);
         }
       }
-      .btn-primary:active,
-      .btn-tonal:active,
-      .btn-secondary:active,
-      .btn-ghost:active {
+      .btn-primary:active:not(:disabled),
+      .btn-tonal:active:not(:disabled),
+      .btn-secondary:active:not(:disabled),
+      .btn-ghost:active:not(:disabled) {
         @media (prefers-reduced-motion: no-preference) {
           transform: scale(0.97);
         }
@@ -936,7 +970,7 @@ import { ToolsStore } from './tools.store';
         background: var(--accent);
         color: var(--accent-fg);
       }
-      .btn-primary:hover {
+      .btn-primary:hover:not(:disabled) {
         background: var(--accent-hover);
       }
       .btn-tonal {
@@ -944,7 +978,7 @@ import { ToolsStore } from './tools.store';
         color: var(--accent);
         border-color: color-mix(in oklab, var(--accent) 28%, var(--border-subtle));
       }
-      .btn-tonal:hover {
+      .btn-tonal:hover:not(:disabled) {
         background: var(--accent);
         color: var(--accent-fg);
         border-color: transparent;
@@ -954,7 +988,7 @@ import { ToolsStore } from './tools.store';
         color: var(--text-primary);
         border-color: var(--border-strong);
       }
-      .btn-secondary:hover {
+      .btn-secondary:hover:not(:disabled) {
         background: var(--bg-surface-hover);
       }
       .btn-ghost {
@@ -962,9 +996,16 @@ import { ToolsStore } from './tools.store';
         color: var(--text-secondary);
         border-color: var(--border-subtle);
       }
-      .btn-ghost:hover {
+      .btn-ghost:hover:not(:disabled) {
         background: var(--bg-surface-hover);
         color: var(--text-primary);
+      }
+      .btn-primary:disabled,
+      .btn-tonal:disabled,
+      .btn-secondary:disabled,
+      .btn-ghost:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
       }
       .btn-link {
         border: none;
@@ -1304,6 +1345,11 @@ import { ToolsStore } from './tools.store';
           font-size: 11px;
           min-block-size: 24px;
         }
+        .updating-label {
+          padding: 4px 2px;
+          font-size: 11px;
+          min-block-size: 24px;
+        }
         .icon-btn {
           width: 24px;
           height: 24px;
@@ -1327,6 +1373,9 @@ import { ToolsStore } from './tools.store';
         .btn-tonal,
         .btn-secondary {
           padding: 3px 6px;
+          font-size: 10.5px;
+        }
+        .updating-label {
           font-size: 10.5px;
         }
       }
@@ -1365,6 +1414,15 @@ export class ToolsPage implements OnInit {
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly notesDialog = viewChild<ElementRef<HTMLDialogElement>>('notesDialog');
   readonly confirmDialog = viewChild<ConfirmDialogComponent>('confirmDialog');
+
+  readonly bannerUpdating = computed(() => {
+    if (this.store.updatingAll()) {
+      return true;
+    }
+    const updates = this.store.updatesAvailable();
+    const busy = this.store.activeInstallByTool();
+    return updates.length > 0 && updates.every((entry) => Boolean(busy[entry.tool.id]));
+  });
 
   ngOnInit(): void {
     void this.store.load();
