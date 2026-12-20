@@ -14,10 +14,59 @@ use crate::models::install::{
 };
 use crate::models::release::{TargetPlatform, UpdateStatus};
 use crate::services::catalog_service::CatalogService;
-use crate::services::discovery_service::{DiscoveryService, SysinfoProcessInspector};
-use crate::services::installer::{InstallService, default_user_links_dir};
+use crate::services::discovery_service::{
+    DiscoveryService, SysinfoProcessInspector, default_external_search_dirs,
+};
+use crate::services::installer::{ExternalSyncOutcome, InstallService, default_user_links_dir};
 use crate::services::settings_service::SettingsService;
 use crate::services::version_resolver::resolve_tool_releases;
+
+fn record_external_sync_outcomes(
+    state: &AppState,
+    tool_id: &str,
+    tool_name: &str,
+    version: &str,
+    outcomes: Vec<ExternalSyncOutcome>,
+) {
+    for outcome in outcomes {
+        match outcome {
+            ExternalSyncOutcome::Synced(path) => {
+                let _ = state.storage.record_event(&NewActivityEvent {
+                    level: ActivityLevel::Success,
+                    kind: "external_bundle_synced".to_string(),
+                    tool_id: Some(tool_id.to_string()),
+                    title: format!("{tool_name} in Programme auf v{version} aktualisiert"),
+                    detail: Some(path.to_string_lossy().into_owned()),
+                });
+            }
+            ExternalSyncOutcome::PermissionDenied(path) => {
+                let _ = state.storage.record_event(&NewActivityEvent {
+                    level: ActivityLevel::Warning,
+                    kind: "external_bundle_sync_skipped".to_string(),
+                    tool_id: Some(tool_id.to_string()),
+                    title: format!(
+                        "Externe Kopie von {tool_name} konnte nicht aktualisiert werden"
+                    ),
+                    detail: Some(format!(
+                        "{} (fehlende Schreibrechte)",
+                        path.to_string_lossy()
+                    )),
+                });
+            }
+            ExternalSyncOutcome::Failed(path, msg) => {
+                let _ = state.storage.record_event(&NewActivityEvent {
+                    level: ActivityLevel::Warning,
+                    kind: "external_bundle_sync_failed".to_string(),
+                    tool_id: Some(tool_id.to_string()),
+                    title: format!(
+                        "Externe Kopie von {tool_name} konnte nicht aktualisiert werden"
+                    ),
+                    detail: Some(format!("{} ({msg})", path.to_string_lossy())),
+                });
+            }
+        }
+    }
+}
 
 fn emit_phase(app: &AppHandle, tool_id: &str, version: &str, phase: InstallPhase, message: &str) {
     let _ = app.emit(
@@ -170,7 +219,7 @@ pub async fn install_tool_internal(
         .unwrap_or(settings.keep_previous_versions);
 
     let result = tokio::task::spawn_blocking(move || {
-        InstallService::install_from_archive(
+        let res = InstallService::install_from_archive(
             &storage,
             &tool_clone,
             &ver_clone,
@@ -180,13 +229,31 @@ pub async fn install_tool_internal(
             links_dir.as_deref(),
             make_active,
             keep,
-        )
+        )?;
+        let sync_outcomes = if make_active {
+            let ext_dirs = default_external_search_dirs();
+            InstallService::sync_external_macos_bundles(
+                &tool_clone,
+                std::path::Path::new(&res.install_path),
+                &ext_dirs,
+            )
+        } else {
+            Vec::new()
+        };
+        Ok::<_, AppError>((res, sync_outcomes))
     })
     .await
     .map_err(|e| AppError::internal("Install-Task fehlgeschlagen", e))?;
 
     match result {
-        Ok(res) => {
+        Ok((res, sync_outcomes)) => {
+            record_external_sync_outcomes(
+                state,
+                &tool.id,
+                &tool.name,
+                &release.version,
+                sync_outcomes,
+            );
             emit_phase(
                 app,
                 &tool.id,
@@ -325,6 +392,20 @@ pub fn tool_switch_version(
         links_dir.as_deref(),
     )?;
 
+    let ext_dirs = default_external_search_dirs();
+    let sync_outcomes = InstallService::sync_external_macos_bundles(
+        &tool,
+        std::path::Path::new(&switched.install_path),
+        &ext_dirs,
+    );
+    record_external_sync_outcomes(
+        &state,
+        &tool.id,
+        &tool.name,
+        &switched.version,
+        sync_outcomes,
+    );
+
     let _ = state.storage.record_event(&NewActivityEvent {
         level: ActivityLevel::Success,
         kind: "tool_switched".to_string(),
@@ -387,6 +468,71 @@ pub fn tool_uninstall(
         } else {
             None
         },
+    });
+
+    refresh_tray_after_mutation(&app, &state);
+    let mut inspector = SysinfoProcessInspector::new();
+    let all = DiscoveryService::list_tool_overviews(&state.storage, &mut inspector, None)?;
+    all.into_iter()
+        .find(|o| o.tool.id == tool_id)
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Tool nicht gefunden."))
+}
+
+#[tauri::command]
+pub fn tool_sync_external(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    tool_id: String,
+    external_path: String,
+) -> AppResult<ToolOverview> {
+    check_not_running(&state, &tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
+    let allowed_dirs = default_external_search_dirs();
+    let updated_path = InstallService::sync_external_macos_bundle(
+        &state.storage,
+        &tool,
+        std::path::Path::new(&external_path),
+        &allowed_dirs,
+    )?;
+
+    let _ = state.storage.record_event(&NewActivityEvent {
+        level: ActivityLevel::Success,
+        kind: "external_bundle_synced".to_string(),
+        tool_id: Some(tool.id.clone()),
+        title: format!("Externe Kopie von {} aktualisiert", tool.name),
+        detail: Some(updated_path.to_string_lossy().into_owned()),
+    });
+
+    refresh_tray_after_mutation(&app, &state);
+    let mut inspector = SysinfoProcessInspector::new();
+    let all = DiscoveryService::list_tool_overviews(&state.storage, &mut inspector, None)?;
+    all.into_iter()
+        .find(|o| o.tool.id == tool_id)
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "Tool nicht gefunden."))
+}
+
+#[tauri::command]
+pub fn tool_remove_external(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    tool_id: String,
+    external_path: String,
+) -> AppResult<ToolOverview> {
+    check_not_running(&state, &tool_id)?;
+    let tool = CatalogService::find_tool(&state.storage, &tool_id)?;
+    let allowed_dirs = default_external_search_dirs();
+    let removed_path = InstallService::remove_external_macos_bundle(
+        &tool,
+        std::path::Path::new(&external_path),
+        &allowed_dirs,
+    )?;
+
+    let _ = state.storage.record_event(&NewActivityEvent {
+        level: ActivityLevel::Info,
+        kind: "external_bundle_removed".to_string(),
+        tool_id: Some(tool.id.clone()),
+        title: format!("Externe Kopie von {} entfernt", tool.name),
+        detail: Some(removed_path.to_string_lossy().into_owned()),
     });
 
     refresh_tray_after_mutation(&app, &state);

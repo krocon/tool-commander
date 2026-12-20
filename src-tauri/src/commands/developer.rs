@@ -270,6 +270,7 @@ pub fn dev_workspace_launch_local(
         installed_at: String::new(),
         size_bytes: 0,
         sha256: None,
+        code_signed: None,
     };
     LauncherService::launch_tool(&tool, &fake_inst, &pref.custom_args, &pref.custom_env)
 }

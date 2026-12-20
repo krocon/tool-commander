@@ -14,9 +14,164 @@ use crate::error::{AppError, AppResult, ErrorCode};
 use crate::models::catalog::{CatalogTool, InstallSource, InstalledVersion};
 use crate::models::install::InstallJobResult;
 use crate::services::archive_extract::{extract_tar_gz_safe, extract_zip_safe};
-use crate::services::discovery_service::inspect_macos_bundle;
+use crate::services::discovery_service::{
+    has_macos_code_signature, inspect_macos_bundle, paths_equivalent,
+};
 use crate::services::download_service::sanitize_filename;
 use crate::services::storage::Storage;
+
+/// Result of attempting to sync one external macOS `.app` bundle (e.g. in `/Applications`)
+/// with the active Tool Commander managed version.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ExternalSyncOutcome {
+    Synced(PathBuf),
+    PermissionDenied(PathBuf),
+    Failed(PathBuf, String),
+}
+
+fn register_macos_bundle(bundle_path: &Path) {
+    #[cfg(target_os = "macos")]
+    {
+        let lsregister = Path::new(
+            "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
+        );
+        if lsregister.is_file() {
+            let _ = Command::new(lsregister)
+                .arg("-f")
+                .arg(bundle_path)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = bundle_path;
+    }
+}
+
+fn validate_mac_app_name(mac_app_name: &str) -> AppResult<&str> {
+    let trimmed = mac_app_name.trim();
+    if trimmed.is_empty()
+        || !trimmed.ends_with(".app")
+        || trimmed.contains('/')
+        || trimmed.contains('\\')
+        || trimmed.contains("..")
+    {
+        return Err(AppError::invalid_input("Ungültiger macOS-App-Bundle-Name."));
+    }
+    Ok(trimmed)
+}
+
+/// Ensures `external_path` is strictly `<allowed_dir>/<tool.mac_app_name>` inside one of
+/// `allowed_dirs` and (if present as a bundle) matches `tool.bundle_identifier`.
+fn validate_external_macos_bundle(
+    tool: &CatalogTool,
+    external_path: &Path,
+    allowed_dirs: &[PathBuf],
+) -> AppResult<PathBuf> {
+    let app_name = validate_mac_app_name(&tool.mac_app_name)?;
+    let matched = allowed_dirs.iter().find_map(|dir| {
+        let candidate = dir.join(app_name);
+        if candidate == external_path {
+            Some(candidate)
+        } else {
+            None
+        }
+    });
+
+    let Some(target) = matched else {
+        return Err(AppError::invalid_input(
+            "Externer App-Pfad liegt nicht in einem erlaubten Programme-Ordner.",
+        ));
+    };
+
+    let meta = std::fs::symlink_metadata(&target).map_err(|_| {
+        AppError::new(
+            ErrorCode::NotFound,
+            format!("Externe Kopie nicht gefunden: {}", target.display()),
+        )
+    })?;
+
+    if !meta.file_type().is_symlink() && inspect_macos_bundle(&target, tool).is_none() {
+        return Err(AppError::invalid_input(
+            "Das externe App-Bundle passt nicht zur Bundle-ID dieses Tools.",
+        ));
+    }
+
+    Ok(target)
+}
+
+fn replace_macos_bundle_atomically(active_bundle: &Path, target_bundle: &Path) -> AppResult<()> {
+    let meta = std::fs::symlink_metadata(target_bundle).map_err(|e| {
+        AppError::with_details(
+            ErrorCode::InstallFailed,
+            "Externes App-Bundle konnte nicht geprüft werden.",
+            e.to_string(),
+        )
+    })?;
+
+    if meta.file_type().is_symlink() {
+        #[cfg(unix)]
+        {
+            std::fs::remove_file(target_bundle).map_err(|e| {
+                AppError::with_details(
+                    ErrorCode::InstallFailed,
+                    "Externer App-Symlink konnte nicht ersetzt werden.",
+                    e.to_string(),
+                )
+            })?;
+            std::os::unix::fs::symlink(active_bundle, target_bundle).map_err(|e| {
+                AppError::with_details(
+                    ErrorCode::InstallFailed,
+                    "Externer App-Symlink konnte nicht neu erstellt werden.",
+                    e.to_string(),
+                )
+            })?;
+            return Ok(());
+        }
+    }
+
+    let parent = target_bundle.parent().ok_or_else(|| {
+        AppError::invalid_input("Externes App-Bundle hat keinen übergeordneten Ordner.")
+    })?;
+    let staged = parent.join(format!(".tc-sync-{}.app", Uuid::new_v4()));
+    let backup = parent.join(format!(".tc-backup-{}.app", Uuid::new_v4()));
+
+    if let Err(err) = copy_dir_preserving_symlinks(active_bundle, &staged) {
+        let _ = std::fs::remove_dir_all(&staged);
+        return Err(err);
+    }
+
+    if let Err(e) = std::fs::rename(target_bundle, &backup) {
+        let _ = std::fs::remove_dir_all(&staged);
+        return Err(AppError::with_details(
+            ErrorCode::InstallFailed,
+            format!(
+                "Externe Kopie {} konnte nicht ersetzt werden.",
+                target_bundle.display()
+            ),
+            e.to_string(),
+        ));
+    }
+
+    if let Err(e) = std::fs::rename(&staged, target_bundle) {
+        let _ = std::fs::rename(&backup, target_bundle);
+        let _ = std::fs::remove_dir_all(&staged);
+        return Err(AppError::with_details(
+            ErrorCode::InstallFailed,
+            format!(
+                "Aktualisierte Kopie konnte nicht nach {} verschoben werden.",
+                target_bundle.display()
+            ),
+            e.to_string(),
+        ));
+    }
+
+    let _ = std::fs::remove_dir_all(&backup);
+    Ok(())
+}
 
 pub fn dir_size_bytes(path: &Path) -> u64 {
     if path.is_file() {
@@ -355,6 +510,7 @@ impl InstallService {
             installed_at: Utc::now().to_rfc3339(),
             size_bytes,
             sha256: sha256.clone(),
+            code_signed: has_macos_code_signature(&install_path),
         };
 
         storage.upsert_installed_version(&record)?;
@@ -583,8 +739,140 @@ impl InstallService {
         }
         Ok(InstalledVersion {
             is_active: true,
+            code_signed: has_macos_code_signature(Path::new(&target.install_path)),
             ..target
         })
+    }
+
+    /// Synchronises existing external macOS `.app` copies (e.g. in `/Applications`) that share
+    /// the tool's `CFBundleIdentifier` with the active managed `.app` bundle, so LaunchServices
+    /// and macOS Privacy/TCC ("Quit & Reopen") never launch an outdated or unsigned duplicate.
+    pub fn sync_external_macos_bundles(
+        tool: &CatalogTool,
+        active_bundle: &Path,
+        search_dirs: &[PathBuf],
+    ) -> Vec<ExternalSyncOutcome> {
+        if active_bundle.extension().and_then(|e| e.to_str()) != Some("app")
+            || !active_bundle.is_dir()
+        {
+            return Vec::new();
+        }
+        let Ok(app_name) = validate_mac_app_name(&tool.mac_app_name) else {
+            return Vec::new();
+        };
+
+        register_macos_bundle(active_bundle);
+
+        let mut outcomes = Vec::new();
+        for dir in search_dirs {
+            if !dir.is_dir() {
+                continue;
+            }
+            let candidate = dir.join(app_name);
+            let Ok(meta) = std::fs::symlink_metadata(&candidate) else {
+                continue;
+            };
+            if paths_equivalent(&candidate, active_bundle) {
+                continue;
+            }
+            if !meta.file_type().is_symlink() && inspect_macos_bundle(&candidate, tool).is_none() {
+                continue;
+            }
+
+            match replace_macos_bundle_atomically(active_bundle, &candidate) {
+                Ok(()) => {
+                    register_macos_bundle(&candidate);
+                    outcomes.push(ExternalSyncOutcome::Synced(candidate));
+                }
+                Err(err) => {
+                    let details = err.details.as_deref().unwrap_or_default().to_lowercase();
+                    if details.contains("permission denied") || details.contains("os error 13") {
+                        outcomes.push(ExternalSyncOutcome::PermissionDenied(candidate));
+                    } else {
+                        outcomes.push(ExternalSyncOutcome::Failed(candidate, err.message));
+                    }
+                }
+            }
+        }
+
+        outcomes
+    }
+
+    /// Explicitly updates one validated external macOS `.app` bundle to the tool's active managed
+    /// version.
+    pub fn sync_external_macos_bundle(
+        storage: &Storage,
+        tool: &CatalogTool,
+        external_path: &Path,
+        allowed_dirs: &[PathBuf],
+    ) -> AppResult<PathBuf> {
+        let target = validate_external_macos_bundle(tool, external_path, allowed_dirs)?;
+        let active = storage
+            .list_installed_versions(&tool.id)?
+            .into_iter()
+            .find(|v| v.source == InstallSource::Managed && v.is_active)
+            .ok_or_else(|| {
+                AppError::new(
+                    ErrorCode::NotFound,
+                    format!(
+                        "Keine aktive verwaltete Version von {} zum Synchronisieren gefunden.",
+                        tool.name
+                    ),
+                )
+            })?;
+
+        let active_bundle = PathBuf::from(&active.install_path);
+        if active_bundle.extension().and_then(|e| e.to_str()) != Some("app")
+            || !active_bundle.is_dir()
+        {
+            return Err(AppError::invalid_input(
+                "Die aktive verwaltete Installation ist kein macOS-.app-Bundle.",
+            ));
+        }
+        if paths_equivalent(&target, &active_bundle) {
+            return Ok(target);
+        }
+
+        replace_macos_bundle_atomically(&active_bundle, &target)?;
+        register_macos_bundle(&target);
+        Ok(target)
+    }
+
+    /// Explicitly removes one validated external macOS `.app` bundle (e.g. an outdated copy in
+    /// `/Applications` that conflicts with Tool Commander's managed installation).
+    pub fn remove_external_macos_bundle(
+        tool: &CatalogTool,
+        external_path: &Path,
+        allowed_dirs: &[PathBuf],
+    ) -> AppResult<PathBuf> {
+        let target = validate_external_macos_bundle(tool, external_path, allowed_dirs)?;
+        let meta = std::fs::symlink_metadata(&target).map_err(|e| {
+            AppError::internal("Externes App-Bundle konnte nicht geprüft werden", e)
+        })?;
+        if meta.file_type().is_symlink() {
+            std::fs::remove_file(&target).map_err(|e| {
+                AppError::with_details(
+                    ErrorCode::InstallFailed,
+                    format!(
+                        "Externer Link {} konnte nicht entfernt werden.",
+                        target.display()
+                    ),
+                    e.to_string(),
+                )
+            })?;
+        } else {
+            std::fs::remove_dir_all(&target).map_err(|e| {
+                AppError::with_details(
+                    ErrorCode::InstallFailed,
+                    format!(
+                        "Externe Kopie {} konnte nicht entfernt werden.",
+                        target.display()
+                    ),
+                    e.to_string(),
+                )
+            })?;
+        }
+        Ok(target)
     }
 
     pub fn prune_old_versions(
@@ -851,6 +1139,136 @@ mod tests {
         let raw = b"MIT License\nPermission is hereby granted...\nAgree Y/N? \n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n  <key>system-entities</key>\n  <array>\n    <dict>\n      <key>mount-point</key>\n      <string>/tmp/tc-dmg-123/Dev Commander</string>\n    </dict>\n  </array>\n</dict>\n</plist>\nhdiutil: WARNING: deprecated\n";
         let mp = parse_hdiutil_mount_point(raw)?;
         assert_eq!(mp, PathBuf::from("/tmp/tc-dmg-123/Dev Commander"));
+        Ok(())
+    }
+
+    fn write_test_bundle(
+        root: &Path,
+        app_name: &str,
+        bundle_id: &str,
+        version: &str,
+        signed: bool,
+    ) -> AppResult<PathBuf> {
+        let bundle = root.join(app_name);
+        let contents = bundle.join("Contents");
+        let macos = contents.join("MacOS");
+        std::fs::create_dir_all(&macos).map_err(|e| AppError::internal("mkdir", e))?;
+        let plist_xml = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>{bundle_id}</string>
+  <key>CFBundleShortVersionString</key><string>{version}</string>
+  <key>CFBundleExecutable</key><string>app-bin</string>
+</dict></plist>"#
+        );
+        std::fs::write(contents.join("Info.plist"), plist_xml)
+            .map_err(|e| AppError::internal("write plist", e))?;
+        std::fs::write(macos.join("app-bin"), format!("bin-{version}"))
+            .map_err(|e| AppError::internal("write bin", e))?;
+        if signed {
+            let sig_dir = contents.join("_CodeSignature");
+            std::fs::create_dir_all(&sig_dir).map_err(|e| AppError::internal("mkdir sig", e))?;
+            std::fs::write(sig_dir.join("CodeResources"), b"<plist/>")
+                .map_err(|e| AppError::internal("write sig", e))?;
+        }
+        Ok(bundle)
+    }
+
+    #[test]
+    fn syncs_matching_external_macos_bundle_and_ignores_unrelated_apps() -> AppResult<()> {
+        let dir = tempdir().map_err(|e| AppError::internal("tempdir", e))?;
+        let apps_dir = dir.path().join("Applications");
+        let managed_dir = dir.path().join("managed");
+        std::fs::create_dir_all(&apps_dir).map_err(|e| AppError::internal("mkdir", e))?;
+        std::fs::create_dir_all(&managed_dir).map_err(|e| AppError::internal("mkdir", e))?;
+
+        let fnf = CatalogService::find_builtin("files-and-folders")?;
+        let edit = CatalogService::find_builtin("editlicious")?;
+
+        let old_ext = write_test_bundle(
+            &apps_dir,
+            &fnf.mac_app_name,
+            &fnf.bundle_identifier,
+            "1.10.0",
+            false,
+        )?;
+        let unrelated = write_test_bundle(
+            &apps_dir,
+            &edit.mac_app_name,
+            "com.someone.else",
+            "9.9.9",
+            false,
+        )?;
+        let active_new = write_test_bundle(
+            &managed_dir,
+            &fnf.mac_app_name,
+            &fnf.bundle_identifier,
+            "1.13.0",
+            true,
+        )?;
+
+        assert_eq!(has_macos_code_signature(&old_ext), Some(false));
+        assert_eq!(has_macos_code_signature(&active_new), Some(true));
+
+        let outcomes = InstallService::sync_external_macos_bundles(
+            &fnf,
+            &active_new,
+            std::slice::from_ref(&apps_dir),
+        );
+        assert_eq!(outcomes, vec![ExternalSyncOutcome::Synced(old_ext.clone())]);
+
+        let refreshed = inspect_macos_bundle(&old_ext, &fnf)
+            .ok_or_else(|| AppError::invalid_input("synced bundle missing"))?;
+        assert_eq!(refreshed.version, "1.13.0");
+        assert_eq!(refreshed.code_signed, Some(true));
+
+        // Mismatched bundle id must never be touched
+        let unrelated_outcomes =
+            InstallService::sync_external_macos_bundles(&edit, &active_new, &[apps_dir]);
+        assert!(unrelated_outcomes.is_empty());
+        assert!(unrelated.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn removes_validated_external_bundle_and_rejects_disallowed_paths() -> AppResult<()> {
+        let dir = tempdir().map_err(|e| AppError::internal("tempdir", e))?;
+        let apps_dir = dir.path().join("Applications");
+        let outside_dir = dir.path().join("Other");
+        std::fs::create_dir_all(&apps_dir).map_err(|e| AppError::internal("mkdir", e))?;
+        std::fs::create_dir_all(&outside_dir).map_err(|e| AppError::internal("mkdir", e))?;
+
+        let fnf = CatalogService::find_builtin("files-and-folders")?;
+        let valid_ext = write_test_bundle(
+            &apps_dir,
+            &fnf.mac_app_name,
+            &fnf.bundle_identifier,
+            "1.10.0",
+            false,
+        )?;
+        let outside = write_test_bundle(
+            &outside_dir,
+            &fnf.mac_app_name,
+            &fnf.bundle_identifier,
+            "1.10.0",
+            false,
+        )?;
+
+        // Path outside allowed dirs is rejected
+        assert!(
+            InstallService::remove_external_macos_bundle(
+                &fnf,
+                &outside,
+                std::slice::from_ref(&apps_dir)
+            )
+            .is_err()
+        );
+        assert!(outside.exists());
+
+        // Matching bundle inside allowed dir is removed cleanly
+        let removed = InstallService::remove_external_macos_bundle(&fnf, &valid_ext, &[apps_dir])?;
+        assert_eq!(removed, valid_ext);
+        assert!(!valid_ext.exists());
         Ok(())
     }
 }

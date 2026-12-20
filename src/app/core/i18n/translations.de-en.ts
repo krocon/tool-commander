@@ -80,6 +80,16 @@ export const DE_TRANSLATIONS = {
     'Version v{version} von {name} wird aus dem verwalteten Tool-Ordner entfernt.',
   'tools.uninstallCheckbox': 'App-Daten und Einstellungen ebenfalls löschen',
   'tools.uninstallConfirm': 'Deinstallieren',
+  'tools.externalConflictTitle': 'Veraltete externe App-Kopie erkannt',
+  'tools.externalConflictMessage':
+    'Unter {path} liegt noch v{version} (aktiv ist v{activeVersion}). Auf macOS kann das zu Berechtigungsproblemen (z. B. Festplattenvollzugriff) führen und bei „Beenden & erneut öffnen“ die alte Version starten.',
+  'tools.syncExternal': 'Auf v{version} aktualisieren',
+  'tools.removeExternal': 'Alte Kopie entfernen',
+  'tools.removeExternalTitle': 'Externe Kopie von {name} entfernen?',
+  'tools.removeExternalMessage':
+    'Die lokale Kopie v{version} unter {path} wird dauerhaft gelöscht.',
+  'tools.removeExternalConfirm': 'Kopie entfernen',
+  'tools.unsigned': 'unsigniert',
 
   // Per-tool settings panel
   'toolSettings.summary': 'Tool-Einstellungen & Wartung',
@@ -339,6 +349,16 @@ export const EN_TRANSLATIONS: Record<TranslationKey, string> = {
     'Version v{version} of {name} will be removed from the managed tools folder.',
   'tools.uninstallCheckbox': 'Also remove app data and preferences',
   'tools.uninstallConfirm': 'Uninstall',
+  'tools.externalConflictTitle': 'Outdated external app copy detected',
+  'tools.externalConflictMessage':
+    'An external copy v{version} still exists at {path} (active is v{activeVersion}). On macOS this can break permissions (e.g. Full Disk Access) and cause “Quit & Reopen” to launch the old version.',
+  'tools.syncExternal': 'Update to v{version}',
+  'tools.removeExternal': 'Remove old copy',
+  'tools.removeExternalTitle': 'Remove external copy of {name}?',
+  'tools.removeExternalMessage':
+    'The external copy v{version} at {path} will be permanently deleted.',
+  'tools.removeExternalConfirm': 'Remove copy',
+  'tools.unsigned': 'unsigned',
 
   'toolSettings.summary': 'Tool settings & maintenance',
   'toolSettings.channel': 'Release channel',

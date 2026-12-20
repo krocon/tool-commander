@@ -203,6 +203,14 @@ export class TauriBackendApi extends BackendApi {
     });
   }
 
+  override syncExternalTool(toolId: string, externalPath: string): Promise<ToolOverview> {
+    return callBackend<ToolOverview>('tool_sync_external', { toolId, externalPath });
+  }
+
+  override removeExternalTool(toolId: string, externalPath: string): Promise<ToolOverview> {
+    return callBackend<ToolOverview>('tool_remove_external', { toolId, externalPath });
+  }
+
   override listProjects(): Promise<ProjectEntry[]> {
     return callBackend<ProjectEntry[]>('projects_list');
   }

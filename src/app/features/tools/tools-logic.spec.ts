@@ -1,6 +1,14 @@
 import { makeSampleTools } from '../../../testing/fake-backend-api';
-import { localizedToolDescription, localizedToolTagline } from '../../core/models/tool.models';
-import { filterAndGroupTools } from './tools-logic';
+import {
+  InstalledVersion,
+  localizedToolDescription,
+  localizedToolTagline,
+} from '../../core/models/tool.models';
+import {
+  filterAndGroupTools,
+  findConflictingExternalInstallations,
+  isExternalConflicting,
+} from './tools-logic';
 
 describe('tools-logic', () => {
   it('groups installed and available tools and sorts pinned first', () => {
@@ -115,5 +123,51 @@ describe('tools-logic', () => {
       locale: 'fr',
     });
     expect(frSearch.flat.map((t) => t.tool.id)).toEqual(['editlicious']);
+  });
+
+  it('detects outdated or unsigned external macOS copies conflicting with a managed install', () => {
+    const sample = structuredClone(makeSampleTools()[0]);
+    const managed: InstalledVersion = {
+      toolId: 'files-and-folders',
+      version: '1.13.0',
+      installPath:
+        '/Users/marc/Library/Application Support/tc/apps/fnf/1.13.0/Files and Folders.app',
+      executablePath:
+        '/Users/marc/Library/Application Support/tc/apps/fnf/1.13.0/Files and Folders.app/Contents/MacOS/fnf',
+      source: 'managed',
+      isActive: true,
+      installedAt: '2026-12-20T14:00:00Z',
+      sizeBytes: 70_000_000,
+      sha256: 'abc',
+      codeSigned: true,
+    };
+    const oldExternal: InstalledVersion = {
+      ...managed,
+      version: '1.10.0',
+      installPath: '/Applications/Files and Folders.app',
+      executablePath: '/Applications/Files and Folders.app/Contents/MacOS/fnf',
+      source: 'external',
+      isActive: false,
+      codeSigned: false,
+    };
+    const sameUnsignedExternal: InstalledVersion = {
+      ...oldExternal,
+      version: '1.13.0',
+      codeSigned: false,
+    };
+    const syncedSignedExternal: InstalledVersion = {
+      ...oldExternal,
+      version: '1.13.0',
+      codeSigned: true,
+    };
+
+    expect(isExternalConflicting(oldExternal, managed)).toBe(true);
+    expect(isExternalConflicting(sameUnsignedExternal, managed)).toBe(true);
+    expect(isExternalConflicting(syncedSignedExternal, managed)).toBe(false);
+    expect(isExternalConflicting(oldExternal, oldExternal)).toBe(false);
+
+    sample.activeInstallation = managed;
+    sample.installations = [managed, oldExternal, syncedSignedExternal];
+    expect(findConflictingExternalInstallations(sample)).toEqual([oldExternal]);
   });
 });

@@ -88,6 +88,8 @@ export abstract class BackendApi {
     version?: string,
     removeAppData?: boolean,
   ): Promise<ToolOverview>;
+  abstract syncExternalTool(toolId: string, externalPath: string): Promise<ToolOverview>;
+  abstract removeExternalTool(toolId: string, externalPath: string): Promise<ToolOverview>;
 
   abstract listProjects(): Promise<ProjectEntry[]>;
   abstract rescanProjects(): Promise<ProjectEntry[]>;

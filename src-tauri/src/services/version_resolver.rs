@@ -126,6 +126,7 @@ mod tests {
             installed_at: String::new(),
             size_bytes: 0,
             sha256: None,
+            code_signed: None,
         };
         let latest = ToolRelease {
             tag_name: "v1.10.0".to_string(),

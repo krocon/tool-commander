@@ -51,6 +51,7 @@ export interface InstalledVersion {
   installedAt: string;
   sizeBytes: number;
   sha256: string | null;
+  codeSigned?: boolean | null;
 }
 
 export interface ToolOverview {

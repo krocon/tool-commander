@@ -245,6 +245,7 @@ mod tests {
             installed_at: "2026-01-01T00:00:00Z".to_string(),
             size_bytes: 4096,
             sha256: None,
+            code_signed: None,
         })?;
         storage.upsert_installed_version(&crate::models::catalog::InstalledVersion {
             tool_id: "editlicious".to_string(),
@@ -256,6 +257,7 @@ mod tests {
             installed_at: "2026-02-01T00:00:00Z".to_string(),
             size_bytes: 8192,
             sha256: None,
+            code_signed: None,
         })?;
 
         let report = analyze_storage(&storage, &install_root, &cache_dir, None)?;

@@ -247,6 +247,36 @@ export class ToolsStore {
     }
   }
 
+  async syncExternal(toolId: string, externalPath: string): Promise<void> {
+    this.status.clear();
+    try {
+      const updated = await this.api.syncExternalTool(toolId, externalPath);
+      this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
+      const ver = updated.activeInstallation?.version ?? '';
+      this.status.info(
+        ver
+          ? `${updated.tool.name} extern auf v${ver} aktualisiert.`
+          : `Externe Kopie von ${updated.tool.name} aktualisiert.`,
+        { lifetime: 'long' },
+      );
+    } catch (err: unknown) {
+      this.status.error(AppError.fromUnknown(err).message);
+    }
+  }
+
+  async removeExternal(toolId: string, externalPath: string): Promise<void> {
+    this.status.clear();
+    try {
+      const updated = await this.api.removeExternalTool(toolId, externalPath);
+      this.tools.update((list) => list.map((item) => (item.tool.id === toolId ? updated : item)));
+      this.status.info(`Externe Kopie von ${updated.tool.name} wurde entfernt.`, {
+        lifetime: 'long',
+      });
+    } catch (err: unknown) {
+      this.status.error(AppError.fromUnknown(err).message);
+    }
+  }
+
   async selectTool(toolId: string): Promise<void> {
     this.selectedToolId.set(toolId);
     await this.loadReleasesForTool(toolId);

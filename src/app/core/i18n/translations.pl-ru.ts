@@ -79,6 +79,15 @@ export const PL_TRANSLATIONS: Record<TranslationKey, string> = {
     'Wersja v{version} aplikacji {name} zostanie usunięta z zarządzanego katalogu.',
   'tools.uninstallCheckbox': 'Usuń także dane i ustawienia aplikacji',
   'tools.uninstallConfirm': 'Odinstaluj',
+  'tools.externalConflictTitle': 'Wykryto nieaktualną zewnętrzną kopię aplikacji',
+  'tools.externalConflictMessage':
+    'W {path} nadal znajduje się kopia v{version} (aktywna to v{activeVersion}). W systemie macOS może to powodować problemy z uprawnieniami (np. Pełny dostęp do dysku) i uruchamiać starą wersję po kliknięciu „Zakończ i otwórz ponownie”.',
+  'tools.syncExternal': 'Zaktualizuj do v{version}',
+  'tools.removeExternal': 'Usuń starą kopię',
+  'tools.removeExternalTitle': 'Usunąć zewnętrzną kopię {name}?',
+  'tools.removeExternalMessage': 'Zewnętrzna kopia v{version} w {path} zostanie trwale usunięta.',
+  'tools.removeExternalConfirm': 'Usuń kopię',
+  'tools.unsigned': 'niepodpisana',
 
   'toolSettings.summary': 'Ustawienia narzędzia i konserwacja',
   'toolSettings.channel': 'Kanał wydań',
@@ -327,6 +336,15 @@ export const RU_TRANSLATIONS: Record<TranslationKey, string> = {
     'Версия v{version} приложения {name} будет удалена из управляемой папки.',
   'tools.uninstallCheckbox': 'Также удалить данные и настройки приложения',
   'tools.uninstallConfirm': 'Удалить',
+  'tools.externalConflictTitle': 'Обнаружена устаревшая внешняя копия приложения',
+  'tools.externalConflictMessage':
+    'По пути {path} всё ещё находится копия v{version} (активна v{activeVersion}). В macOS это может нарушать разрешения (например, Полный доступ к диску) и запускать старую версию при «Завершить и открыть снова».',
+  'tools.syncExternal': 'Обновить до v{version}',
+  'tools.removeExternal': 'Удалить старую копию',
+  'tools.removeExternalTitle': 'Удалить внешнюю копию {name}?',
+  'tools.removeExternalMessage': 'Внешняя копия v{version} по пути {path} будет удалена навсегда.',
+  'tools.removeExternalConfirm': 'Удалить копию',
+  'tools.unsigned': 'без подписи',
 
   'toolSettings.summary': 'Настройки инструмента и обслуживание',
   'toolSettings.channel': 'Канал обновлений',

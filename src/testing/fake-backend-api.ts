@@ -584,6 +584,31 @@ export class FakeBackendApi extends BackendApi {
     return structuredClone(found);
   }
 
+  override async syncExternalTool(toolId: string, externalPath: string): Promise<ToolOverview> {
+    const found = this.tools.find((t) => t.tool.id === toolId);
+    if (!found || !found.activeInstallation) {
+      throw new AppError('NOT_FOUND', `Tool ${toolId} nicht gefunden.`);
+    }
+    const active = found.activeInstallation;
+    found.installations = found.installations.map((i) =>
+      i.source === 'external' && i.installPath === externalPath
+        ? { ...i, version: active.version, codeSigned: active.codeSigned }
+        : i,
+    );
+    return structuredClone(found);
+  }
+
+  override async removeExternalTool(toolId: string, externalPath: string): Promise<ToolOverview> {
+    const found = this.tools.find((t) => t.tool.id === toolId);
+    if (!found) {
+      throw new AppError('NOT_FOUND', `Tool ${toolId} nicht gefunden.`);
+    }
+    found.installations = found.installations.filter(
+      (i) => !(i.source === 'external' && i.installPath === externalPath),
+    );
+    return structuredClone(found);
+  }
+
   override async listProjects(): Promise<ProjectEntry[]> {
     return structuredClone(this.projects);
   }

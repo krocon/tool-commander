@@ -78,6 +78,16 @@ export const FR_TRANSLATIONS: Record<TranslationKey, string> = {
   'tools.uninstallMessage': 'La version v{version} de {name} sera supprimée du dossier géré.',
   'tools.uninstallCheckbox': 'Supprimer également les données et préférences',
   'tools.uninstallConfirm': 'Désinstaller',
+  'tools.externalConflictTitle': "Copie externe obsolète de l'application détectée",
+  'tools.externalConflictMessage':
+    'Une copie externe v{version} existe encore dans {path} (la version active est v{activeVersion}). Sous macOS, cela peut perturber les autorisations (ex. Accès complet au disque) et relancer l’ancienne version lors de « Quitter et rouvrir ».',
+  'tools.syncExternal': 'Mettre à jour vers v{version}',
+  'tools.removeExternal': 'Supprimer l’ancienne copie',
+  'tools.removeExternalTitle': 'Supprimer la copie externe de {name} ?',
+  'tools.removeExternalMessage':
+    'La copie externe v{version} dans {path} sera définitivement supprimée.',
+  'tools.removeExternalConfirm': 'Supprimer la copie',
+  'tools.unsigned': 'non signée',
 
   'toolSettings.summary': "Paramètres de l'outil & maintenance",
   'toolSettings.channel': 'Canal de publication',
@@ -326,6 +336,16 @@ export const ES_TRANSLATIONS: Record<TranslationKey, string> = {
     'La versión v{version} de {name} se eliminará de la carpeta gestionada.',
   'tools.uninstallCheckbox': 'Eliminar también datos y preferencias',
   'tools.uninstallConfirm': 'Desinstalar',
+  'tools.externalConflictTitle': 'Copia externa obsoleta de la aplicación detectada',
+  'tools.externalConflictMessage':
+    'Aún existe una copia externa v{version} en {path} (la activa es v{activeVersion}). En macOS esto puede provocar problemas de permisos (p. ej. Acceso total al disco) y abrir la versión antigua al pulsar «Salir y volver a abrir».',
+  'tools.syncExternal': 'Actualizar a v{version}',
+  'tools.removeExternal': 'Eliminar copia antigua',
+  'tools.removeExternalTitle': '¿Eliminar la copia externa de {name}?',
+  'tools.removeExternalMessage':
+    'La copia externa v{version} en {path} se eliminará permanentemente.',
+  'tools.removeExternalConfirm': 'Eliminar copia',
+  'tools.unsigned': 'sin firmar',
 
   'toolSettings.summary': 'Ajustes de herramienta y mantenimiento',
   'toolSettings.channel': 'Canal de versiones',

@@ -515,6 +515,7 @@ impl Storage {
                         installed_at: row.get(6)?,
                         size_bytes: u64::try_from(size_i64).unwrap_or(0),
                         sha256: row.get(8)?,
+                        code_signed: None,
                     })
                 })
                 .map_err(|e| AppError::storage("Failed to execute installed_versions query", e))?;
@@ -1002,6 +1003,7 @@ mod tests {
             installed_at: "2026-12-07T12:00:00Z".to_string(),
             size_bytes: 12_345,
             sha256: Some("abc".to_string()),
+            code_signed: None,
         })?;
 
         let versions = storage.list_installed_versions("editlicious")?;

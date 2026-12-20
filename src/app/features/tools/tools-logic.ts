@@ -1,4 +1,5 @@
 import {
+  InstalledVersion,
   ToolCategory,
   ToolOverview,
   localizedToolDescription,
@@ -115,4 +116,28 @@ export function filterAndGroupTools(
     available,
     flat: [...installed, ...available],
   };
+}
+
+/**
+ * Returns true when an external installation (e.g. an older or unsigned `.app` in `/Applications`)
+ * conflicts with the active managed installation. On macOS, a stale external copy with the same
+ * bundle identifier hijacks LaunchServices and System Settings ("Quit & Reopen" / Full Disk Access).
+ */
+export function isExternalConflicting(
+  ext: InstalledVersion,
+  active: InstalledVersion | null,
+): boolean {
+  if (ext.source !== 'external' || !active || active.source !== 'managed') {
+    return false;
+  }
+  if (ext.version !== active.version) {
+    return true;
+  }
+  return active.codeSigned === true && ext.codeSigned === false;
+}
+
+export function findConflictingExternalInstallations(overview: ToolOverview): InstalledVersion[] {
+  return overview.installations.filter((inst) =>
+    isExternalConflicting(inst, overview.activeInstallation),
+  );
 }

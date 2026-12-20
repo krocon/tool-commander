@@ -69,4 +69,39 @@ describe('ToolsStore', () => {
     await store.togglePin('editlicious', true);
     expect(status.message()).toBeNull();
   });
+
+  it('syncs and removes conflicting external installations', async () => {
+    await store.load();
+    const dev = fakeApi.tools.find((t) => t.tool.id === 'dev-commander')!;
+    const extPath = '/Applications/Dev Commander.app';
+    dev.activeInstallation!.codeSigned = true;
+    dev.installations.push({
+      toolId: 'dev-commander',
+      version: '1.0.0',
+      installPath: extPath,
+      executablePath: `${extPath}/Contents/MacOS/dev-commander`,
+      source: 'external',
+      isActive: false,
+      installedAt: '',
+      sizeBytes: 0,
+      sha256: null,
+      codeSigned: false,
+    });
+    await store.load(true);
+
+    await store.syncExternal('dev-commander', extPath);
+    const afterSync = store
+      .tools()
+      .find((t) => t.tool.id === 'dev-commander')
+      ?.installations.find((i) => i.source === 'external');
+    expect(afterSync?.version).toBe(dev.activeInstallation?.version);
+    expect(afterSync?.codeSigned).toBe(true);
+
+    await store.removeExternal('dev-commander', extPath);
+    const afterRemove = store
+      .tools()
+      .find((t) => t.tool.id === 'dev-commander')
+      ?.installations.find((i) => i.source === 'external');
+    expect(afterRemove).toBeUndefined();
+  });
 });

@@ -189,6 +189,8 @@ pub fn run() {
             commands::install::tools_update_all,
             commands::install::tool_switch_version,
             commands::install::tool_uninstall,
+            commands::install::tool_sync_external,
+            commands::install::tool_remove_external,
             commands::projects::projects_list,
             commands::projects::projects_rescan,
             commands::projects::project_open,

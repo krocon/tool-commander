@@ -170,6 +170,8 @@ pub struct InstalledVersion {
     pub installed_at: String,
     pub size_bytes: u64,
     pub sha256: Option<String>,
+    #[serde(default)]
+    pub code_signed: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

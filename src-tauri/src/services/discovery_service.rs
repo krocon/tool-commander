@@ -186,6 +186,10 @@ impl DiscoveryService {
             .list_installed_versions(&tool.id)?
             .into_iter()
             .filter(|v| Path::new(&v.install_path).exists())
+            .map(|mut v| {
+                v.code_signed = has_macos_code_signature(Path::new(&v.install_path));
+                v
+            })
             .collect();
 
         for ext in scan_external_installations(tool, search_dirs) {
@@ -204,7 +208,7 @@ impl DiscoveryService {
     }
 }
 
-fn paths_equivalent(a: &Path, b: &Path) -> bool {
+pub fn paths_equivalent(a: &Path, b: &Path) -> bool {
     if a == b {
         return true;
     }
@@ -214,7 +218,21 @@ fn paths_equivalent(a: &Path, b: &Path) -> bool {
     }
 }
 
-fn default_external_search_dirs() -> Vec<PathBuf> {
+/// Checks whether a macOS `.app` bundle carries a sealed code signature (`_CodeSignature/CodeResources`).
+/// Returns `None` for non-`.app` paths.
+pub fn has_macos_code_signature(path: &Path) -> Option<bool> {
+    if path.extension().and_then(|e| e.to_str()) != Some("app") || !path.is_dir() {
+        return None;
+    }
+    Some(
+        path.join("Contents")
+            .join("_CodeSignature")
+            .join("CodeResources")
+            .is_file(),
+    )
+}
+
+pub fn default_external_search_dirs() -> Vec<PathBuf> {
     let mut dirs_out = Vec::new();
     #[cfg(target_os = "macos")]
     {
@@ -288,6 +306,7 @@ pub fn scan_external_installations(
                             installed_at: String::new(),
                             size_bytes: 0,
                             sha256: None,
+                            code_signed: None,
                         });
                     }
                 }
@@ -309,6 +328,7 @@ pub fn scan_external_installations(
                         installed_at: String::new(),
                         size_bytes: 0,
                         sha256: None,
+                        code_signed: None,
                     });
                 }
             }
@@ -365,6 +385,7 @@ pub fn inspect_macos_bundle(bundle_path: &Path, tool: &CatalogTool) -> Option<In
         installed_at: String::new(),
         size_bytes: 0,
         sha256: None,
+        code_signed: has_macos_code_signature(bundle_path),
     })
 }
 
@@ -488,6 +509,7 @@ mod tests {
             installed_at: "2026-12-01T00:00:00Z".to_string(),
             size_bytes: 1000,
             sha256: None,
+            code_signed: None,
         })?;
 
         let mut inspector = FakeInspector { running_id: None };

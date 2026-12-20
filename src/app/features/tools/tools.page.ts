@@ -24,7 +24,12 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
 import { IconComponent } from '../../shared/icon.component';
 import { MarkdownViewComponent } from '../../shared/markdown-view.component';
 import { formatBytes } from '../activity/downloads-logic';
-import { CATEGORY_OPTIONS, CategoryFilter } from './tools-logic';
+import {
+  CATEGORY_OPTIONS,
+  CategoryFilter,
+  findConflictingExternalInstallations,
+  isExternalConflicting,
+} from './tools-logic';
 import { ToolSettingsPanelComponent } from './tool-settings-panel';
 import { ToolsStore } from './tools.store';
 
@@ -391,6 +396,42 @@ import { ToolsStore } from './tools.store';
             </div>
           }
 
+          @for (ext of conflictingExternals(detail); track ext.installPath) {
+            <div class="conflict-box" role="status">
+              <div class="conflict-head">
+                <app-icon name="shield-alert" [size]="15" />
+                <strong>{{ i18n.t('tools.externalConflictTitle') }}</strong>
+              </div>
+              <p class="conflict-msg">
+                {{
+                  i18n.t('tools.externalConflictMessage', {
+                    version: ext.version,
+                    path: ext.installPath,
+                    activeVersion: detail.activeInstallation?.version ?? '',
+                  })
+                }}
+              </p>
+              <div class="conflict-actions">
+                @if (detail.activeInstallation; as active) {
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    (click)="store.syncExternal(detail.tool.id, ext.installPath)"
+                  >
+                    {{ i18n.t('tools.syncExternal', { version: active.version }) }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn-ghost"
+                  (click)="confirmRemoveExternal(detail, ext)"
+                >
+                  {{ i18n.t('tools.removeExternal') }}
+                </button>
+              </div>
+            </div>
+          }
+
           @if (detail.installations.length > 0) {
             <div class="releases-block">
               <h3>{{ i18n.t('tools.installedVersions') }} ({{ detail.installations.length }})</h3>
@@ -410,6 +451,9 @@ import { ToolsStore } from './tools.store';
                         }}
                         @if (inst.sizeBytes > 0) {
                           · {{ fmtBytes(inst.sizeBytes) }}
+                        }
+                        @if (inst.codeSigned === false) {
+                          · {{ i18n.t('tools.unsigned') }}
                         }
                       </span>
                     </div>
@@ -435,6 +479,30 @@ import { ToolsStore } from './tools.store';
                           type="button"
                           class="btn-link danger"
                           (click)="confirmUninstall(detail, inst)"
+                        >
+                          {{ i18n.t('tools.remove') }}
+                        </button>
+                      } @else if (inst.source === 'external') {
+                        @if (
+                          isConflicting(inst, detail.activeInstallation) &&
+                          detail.activeInstallation
+                        ) {
+                          <button
+                            type="button"
+                            class="btn-link"
+                            (click)="store.syncExternal(detail.tool.id, inst.installPath)"
+                          >
+                            {{
+                              i18n.t('tools.syncExternal', {
+                                version: detail.activeInstallation.version,
+                              })
+                            }}
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="btn-link danger"
+                          (click)="confirmRemoveExternal(detail, inst)"
                         >
                           {{ i18n.t('tools.remove') }}
                         </button>
@@ -1078,6 +1146,32 @@ import { ToolsStore } from './tools.store';
         flex-direction: column;
         gap: 5px;
       }
+      .conflict-box {
+        padding: 9px 11px;
+        border-radius: var(--radius-sm);
+        background: var(--status-warning-bg);
+        color: var(--status-warning);
+        border: 1px solid color-mix(in oklab, var(--status-warning) 35%, transparent);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+      }
+      .conflict-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .conflict-msg {
+        margin: 0;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .conflict-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
       .dialog-inner {
         display: flex;
         flex-direction: column;
@@ -1342,6 +1436,34 @@ export class ToolsPage implements OnInit {
     if (res.confirmed) {
       await this.store.uninstall(entry.tool.id, inst.version, res.checked);
     }
+  }
+
+  async confirmRemoveExternal(entry: ToolOverview, inst: InstalledVersion): Promise<void> {
+    const dlg = this.confirmDialog();
+    if (!dlg) {
+      return;
+    }
+    const res = await dlg.open({
+      title: this.i18n.t('tools.removeExternalTitle', { name: entry.tool.name }),
+      message: this.i18n.t('tools.removeExternalMessage', {
+        name: entry.tool.name,
+        version: inst.version,
+        path: inst.installPath,
+      }),
+      confirmLabel: this.i18n.t('tools.removeExternalConfirm'),
+      danger: true,
+    });
+    if (res.confirmed) {
+      await this.store.removeExternal(entry.tool.id, inst.installPath);
+    }
+  }
+
+  conflictingExternals(overview: ToolOverview): InstalledVersion[] {
+    return findConflictingExternalInstallations(overview);
+  }
+
+  isConflicting(inst: InstalledVersion, active: InstalledVersion | null): boolean {
+    return isExternalConflicting(inst, active);
   }
 
   openReleaseUrl(url: string): void {
