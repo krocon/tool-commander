@@ -15,12 +15,12 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 use crate::i18n::{Locale, activity_app_started_title};
 use crate::models::activity::{ActivityLevel, NewActivityEvent};
-use crate::models::settings::WindowMode;
 use crate::services::download_service::DownloadService;
 use crate::services::github_service::GithubService;
 use crate::services::scheduler_service::SchedulerState;
 use crate::services::settings_service::SettingsService;
 use crate::services::storage::Storage;
+use crate::services::window_layout::should_hide_popover_on_blur;
 use crate::tray::{
     TraySnapshot, apply_window_mode, now_epoch_ms, setup_tray, show_main_window, toggle_main_window,
 };
@@ -42,7 +42,10 @@ pub struct AppState {
 pub fn run() {
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            let _ = show_main_window(app, None);
+            let app_for_main = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                let _ = show_main_window(&app_for_main, None);
+            });
         }))
         .plugin(
             tauri_plugin_log::Builder::default()
@@ -135,13 +138,23 @@ pub fn run() {
                     }
                 }
                 WindowEvent::Focused(false) => {
+                    #[cfg(target_os = "macos")]
+                    let still_focused = window.is_focused().unwrap_or(false);
+                    #[cfg(not(target_os = "macos"))]
+                    let still_focused = false;
+
                     if let Some(state) = app.try_state::<AppState>() {
-                        state.last_blur_ms.store(now_epoch_ms(), Ordering::SeqCst);
+                        if !still_focused {
+                            state.last_blur_ms.store(now_epoch_ms(), Ordering::SeqCst);
+                        }
                         let pinned = state.popover_pinned.load(Ordering::SeqCst);
-                        if !pinned
-                            && let Ok(settings) = SettingsService::load(&state.storage)
-                            && settings.window_mode == WindowMode::Popover
-                            && settings.hide_popover_on_blur
+                        if let Ok(settings) = SettingsService::load(&state.storage)
+                            && should_hide_popover_on_blur(
+                                settings.window_mode,
+                                settings.hide_popover_on_blur,
+                                pinned,
+                                still_focused,
+                            )
                         {
                             let _ = window.hide();
                             let _ = app.emit("window://visibility", false);
@@ -236,7 +249,33 @@ pub fn run() {
             commands::diagnostics::config_import_apply,
         ]);
 
-    if let Err(err) = builder.run(tauri::generate_context!()) {
-        log::error!("error while running Tool Commander: {err}");
+    match builder.build(tauri::generate_context!()) {
+        Ok(app) => {
+            app.run(|app_handle, event| {
+                handle_run_event(app_handle, &event);
+            });
+        }
+        Err(err) => {
+            log::error!("error while running Tool Commander: {err}");
+        }
     }
 }
+
+#[cfg(target_os = "macos")]
+fn handle_run_event(app: &tauri::AppHandle, event: &tauri::RunEvent) {
+    if let tauri::RunEvent::Reopen { .. } = event {
+        // Defer off Tao's synchronous `applicationShouldHandleReopen:` stack so we
+        // never re-enter `drawRect:` / `handle_redraw` while Tao's event callback
+        // mutex is held, and reveal the window cleanly on the next main-loop turn.
+        let app_handle = app.clone();
+        tauri::async_runtime::spawn(async move {
+            let app_for_main = app_handle.clone();
+            let _ = app_handle.run_on_main_thread(move || {
+                let _ = show_main_window(&app_for_main, None);
+            });
+        });
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn handle_run_event(_app: &tauri::AppHandle, _event: &tauri::RunEvent) {}

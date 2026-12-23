@@ -1,4 +1,5 @@
 use crate::error::{AppError, AppResult};
+use crate::models::settings::WindowMode;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -107,6 +108,25 @@ pub fn validate_shortcut_string(raw: &str) -> AppResult<String> {
         ));
     }
     Ok(parts.join("+"))
+}
+
+/// Returns `true` when clicking the tray icon (or pressing the global shortcut)
+/// should hide the main window rather than reveal/focus it. Minimized windows
+/// must be restored instead of hidden.
+pub fn should_hide_on_toggle(is_visible: bool, is_minimized: bool) -> bool {
+    is_visible && !is_minimized
+}
+
+/// Returns `true` when losing window focus should auto-hide the popover window.
+/// Ignores stale blur notifications that arrive while the window is already
+/// focused again (e.g. immediately after an app-icon reopen).
+pub fn should_hide_popover_on_blur(
+    mode: WindowMode,
+    hide_popover_on_blur: bool,
+    pinned: bool,
+    still_focused: bool,
+) -> bool {
+    !pinned && !still_focused && mode == WindowMode::Popover && hide_popover_on_blur
 }
 
 #[cfg(test)]
@@ -220,5 +240,47 @@ mod tests {
         assert!(validate_shortcut_string("").is_err());
         assert!(validate_shortcut_string("T").is_err());
         assert!(validate_shortcut_string("Ctrl+\nT").is_err());
+    }
+
+    #[test]
+    fn toggle_restores_hidden_or_minimized_window() {
+        assert!(should_hide_on_toggle(true, false));
+        assert!(!should_hide_on_toggle(true, true));
+        assert!(!should_hide_on_toggle(false, false));
+        assert!(!should_hide_on_toggle(false, true));
+    }
+
+    #[test]
+    fn blur_hides_only_unpinned_unfocused_popover() {
+        assert!(should_hide_popover_on_blur(
+            WindowMode::Popover,
+            true,
+            false,
+            false
+        ));
+        assert!(!should_hide_popover_on_blur(
+            WindowMode::Popover,
+            true,
+            false,
+            true
+        ));
+        assert!(!should_hide_popover_on_blur(
+            WindowMode::Popover,
+            true,
+            true,
+            false
+        ));
+        assert!(!should_hide_popover_on_blur(
+            WindowMode::Popover,
+            false,
+            false,
+            false
+        ));
+        assert!(!should_hide_popover_on_blur(
+            WindowMode::Window,
+            true,
+            false,
+            false
+        ));
     }
 }

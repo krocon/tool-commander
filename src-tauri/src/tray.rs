@@ -13,7 +13,7 @@ use crate::i18n::{
 use crate::models::settings::WindowMode;
 use crate::services::settings_service::SettingsService;
 use crate::services::window_layout::{
-    POPOVER_SIZE, Rect, Size2D, WINDOW_SIZE, compute_popover_position,
+    POPOVER_SIZE, Rect, Size2D, WINDOW_SIZE, compute_popover_position, should_hide_on_toggle,
 };
 
 pub const MAIN_TRAY_ID: &str = "main-tray";
@@ -250,7 +250,8 @@ pub fn toggle_main_window(app: &AppHandle, tray_rect: Option<Rect>) -> AppResult
         return Ok(());
     };
     let is_visible = window.is_visible().unwrap_or(false);
-    if is_visible {
+    let is_minimized = window.is_minimized().unwrap_or(false);
+    if should_hide_on_toggle(is_visible, is_minimized) {
         let _ = window.hide();
         let _ = app.emit("window://visibility", false);
         return Ok(());
@@ -297,6 +298,9 @@ pub fn show_main_window(app: &AppHandle, tray_rect: Option<Rect>) -> AppResult<(
         let _ = window.set_position(PhysicalPosition::new(pos.x, pos.y));
     }
 
+    #[cfg(target_os = "macos")]
+    let _ = app.show();
+
     let _ = window.unminimize();
     let _ = window.show();
     let _ = window.set_focus();
@@ -326,6 +330,10 @@ pub fn apply_window_mode(app: &AppHandle, mode: WindowMode) -> AppResult<()> {
             let _ = window.center();
         }
     }
+    #[cfg(target_os = "macos")]
+    let _ = app.show();
+
+    let _ = window.unminimize();
     let _ = window.show();
     let _ = window.set_focus();
     Ok(())
