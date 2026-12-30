@@ -191,6 +191,7 @@ pub fn select_assets_for_tool(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::AppResult;
     use crate::services::catalog_service::CatalogService;
 
     fn mk_asset(name: &str) -> GithubAsset {
@@ -348,5 +349,41 @@ mod tests {
                 Some(AssetKind::LinuxAppImage)
             );
         }
+    }
+
+    #[test]
+    fn matches_published_assets_of_the_media_apps() -> AppResult<()> {
+        for (id, prefix, version) in [
+            ("comic-commander", "Comic.Commander", "1.6.1"),
+            ("flac-commander", "FLAC.Commander", "0.2.0"),
+            ("photo-commander", "Photo.Commander", "1.1.0"),
+        ] {
+            let names = [
+                format!("{prefix}-{version}-1.x86_64.rpm"),
+                format!("{prefix}_{version}_amd64.AppImage"),
+                format!("{prefix}_{version}_amd64.deb"),
+                format!("{prefix}_{version}_universal.dmg"),
+                format!("{prefix}_{version}_x64-setup.exe"),
+                format!("{prefix}_{version}_x64_en-US.msi"),
+                format!("{prefix}_universal.app.tar.gz"),
+            ];
+            let release = mk_release(&names.iter().map(String::as_str).collect::<Vec<_>>());
+            let tool = CatalogService::find_builtin(id)?;
+
+            for (os, arch, expected) in [
+                ("macos", "aarch64", &names[6]),
+                ("macos", "x86_64", &names[6]),
+                ("windows", "x86_64", &names[4]),
+                ("linux", "x86_64", &names[1]),
+            ] {
+                let matched = select_assets_for_tool(&tool, &release, TargetPlatform { os, arch });
+                assert_eq!(
+                    matched.primary_asset.as_ref().map(|a| &a.name),
+                    Some(expected),
+                    "{id} on {os}/{arch}"
+                );
+            }
+        }
+        Ok(())
     }
 }

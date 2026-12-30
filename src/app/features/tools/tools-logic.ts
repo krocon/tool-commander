@@ -21,6 +21,7 @@ export const CATEGORY_OPTIONS: readonly CategoryOption[] = [
   { id: 'diagnostics', label: 'Logs' },
   { id: 'design', label: 'Design' },
   { id: 'network', label: 'Netzwerk' },
+  { id: 'media', label: 'Medien' },
 ];
 
 export function categoryLabel(category: ToolCategory): string {
@@ -48,6 +49,9 @@ export const CANONICAL_TOOL_ORDER: readonly string[] = [
   'files-and-folders',
   'editlicious',
   'task-commander',
+  'comic-commander',
+  'flac-commander',
+  'photo-commander',
 ];
 
 function toolOrderRank(toolId: string): number {

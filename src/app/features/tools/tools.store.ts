@@ -18,6 +18,7 @@ const CATEGORY_KEY_MAP: Record<ToolCategory, TranslationKey> = {
   diagnostics: 'cat.diagnostics',
   design: 'cat.design',
   network: 'cat.network',
+  media: 'cat.media',
 };
 
 /** Tag of errors from (background) reloads: the next reload clears only its own error. */

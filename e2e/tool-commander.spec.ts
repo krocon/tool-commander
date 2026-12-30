@@ -42,6 +42,9 @@ test.describe('Tool Commander E2E Suite', () => {
       'Network Commander',
       'AppIconic',
       'Task Commander',
+      'Comic Commander',
+      'FLAC Commander',
+      'Photo Commander',
     ]) {
       await expect(page.getByText(appName, { exact: true }).first()).toBeVisible();
     }

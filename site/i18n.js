@@ -6,13 +6,13 @@
 
   const TRANSLATIONS = {
     en: {
-      pageTitle: 'Tool Commander — One Native Tray Toolbox for All 10 Commander Apps',
+      pageTitle: 'Tool Commander — One Native Tray Toolbox for All 13 Commander Apps',
       metaDescription:
-        'Discover, install, verify with SHA-256, update in one click, roll back instantly, and launch all 10 Commander desktop apps and local Git workspaces from one fast native tray app.',
+        'Discover, install, verify with SHA-256, update in one click, roll back instantly, and launch all 13 Commander desktop apps and local Git workspaces from one fast native tray app.',
       skipLink: 'Skip to main content',
       navAria: 'Primary',
       navShowcase: 'Interactive',
-      navApps: '10 Apps',
+      navApps: '13 Apps',
       navSecurity: 'Security',
       navFeatures: 'Features',
       navFaq: 'FAQ',
@@ -20,11 +20,11 @@
       themeToggleAria: 'Toggle color theme',
       langLabel: 'Language',
       heroEyebrow: 'Tauri 2 · Angular 22 · Rust · macOS, Windows & Linux',
-      heroTitle: 'One native tray toolbox for all 10 Commander apps.',
+      heroTitle: 'One native tray toolbox for all 13 Commander apps.',
       heroLead:
         'Discover local installations, fetch SHA-256 verified GitHub releases, update in one click, keep side-by-side versions for instant rollback, and jump straight into your Git workspaces.',
       heroDownload: 'Download Latest Release',
-      heroExploreSuite: 'Explore All 10 Apps',
+      heroExploreSuite: 'Explore All 13 Apps',
       heroGithub: 'View on GitHub',
       metricAppsLabel: 'Built-in Apps',
       metricVerifyLabel: 'Release Integrity',
@@ -34,7 +34,7 @@
       stageClickHint:
         'Interactive screenshot — click any app row inside the window to open its promo page',
       stageViewsAria: 'Screenshot views',
-      viewTools: 'All 10 Apps',
+      viewTools: 'All 13 Apps',
       viewProjects: 'Projects Hub',
       viewPopover: 'Tray Popover',
       tourPause: 'Pause',
@@ -42,7 +42,7 @@
       tourPauseAria: 'Pause interactive spotlight tour',
       tourPlayAria: 'Play interactive spotlight tour',
       heroShotAlt:
-        'Tool Commander showing all 10 Commander desktop apps; click any app row to open its product page',
+        'Tool Commander showing all 13 Commander desktop apps; click any app row to open its product page',
       projectsShotAlt: 'Tool Commander Projects Hub with local Git repositories and branch badges',
       popoverShotAlt: 'Compact menu-bar popover showing installed Commander desktop apps',
       hotspotNavAria: 'Commander apps inside screenshot',
@@ -56,7 +56,7 @@
       popoverB3: 'Pin-to-top keeps your daily tools at the top of the list',
       step1Title: 'Spot & Click Any App',
       step1Desc:
-        'All 10 suite apps live in one keyboard-first catalog — click directly in the screenshot to jump to any tool.',
+        'All 13 suite apps live in one keyboard-first catalog — click directly in the screenshot to jump to any tool.',
       step2Title: 'SHA-256 Verified Releases',
       step2Desc:
         'Every archive is streamed against official GitHub SHA256SUMS.txt before touching disk.',
@@ -67,16 +67,17 @@
       step4Desc:
         'Jump straight into local Git repositories with branch badges and preferred app bindings.',
       appsEyebrow: 'Commander Ecosystem',
-      appsHeading: 'All 10 Built-in Commander Apps',
+      appsHeading: 'All 13 Built-in Commander Apps',
       appsLead:
         'Pre-configured out of the box — plus 4 Dev Commander companion apps and support for adding any custom GitHub desktop repository. Click any card to open its promo page.',
       catFilterAria: 'Filter apps by category',
-      catAll: 'All (10)',
+      catAll: 'All (13)',
       catIde: 'IDE & Code',
       catFiles: 'Files & Editor',
       catData: 'Data & Logs',
       catDesign: 'Design',
       catOps: 'Network & System',
+      catMedia: 'Media',
       appDevCommander: 'Cross-platform IDE with Super-Editor, LSP, Git-Browser & {{code:dc}} CLI.',
       appLogCommander: 'Live log viewer with filter pipelines and MCP sidecar.',
       appSchemaCommander: 'Modern SQL client & database explorer with verified releases.',
@@ -89,6 +90,11 @@
       appEditlicious: 'Calm, ultra-fast text editor designed for multi-gigabyte files.',
       appTaskCommander:
         'Real-time system & process monitor for CPU, GPU, RAM, storage, and network.',
+      appComicCommander:
+        'Comic browser with cover grid, shelf, and built-in reader for CBZ, CBR, CB7, and PDF.',
+      appFlacCommander: 'Music player with 47 skins, gapless playback, and a native audio engine.',
+      appPhotoCommander:
+        'Fast, read-only photo viewer with RAW and HEIC, camera data, and histogram.',
       tagIde: 'IDE & AI Workbench · +4 Companions',
       tagLogs: 'Live Logs & MCP',
       tagSql: 'SQL & ER Studio',
@@ -99,6 +105,9 @@
       tagFnf: 'Dual-Pane Manager',
       tagEdit: 'Multi-GB Text Editor',
       tagTask: 'Live Telemetry & 17 Themes',
+      tagComic: 'Covers & Reader',
+      tagFlac: '47 Skins & Gapless',
+      tagPhoto: 'Read-Only Viewer',
       secEyebrow: 'Zero-Trust Update Pipeline',
       secHeading: 'Every install passes five native Rust safety gates.',
       secLead:
@@ -137,7 +146,7 @@
       faq1Q: 'Does Tool Commander run background daemons or telemetry?',
       faq1A:
         'No. Zero telemetry, zero cloud accounts, and zero idle polling. Release checks run only when you trigger them or on your chosen schedule.',
-      faq2Q: 'Can I manage my own GitHub desktop apps alongside the 10 built-in tools?',
+      faq2Q: 'Can I manage my own GitHub desktop apps alongside the 13 built-in tools?',
       faq2A:
         'Yes. Paste any GitHub repository URL under Settings → Custom Apps and Tool Commander probes release assets, checksums, and platform installers automatically.',
       faq3Q: 'How does instant version rollback work?',
@@ -151,13 +160,13 @@
       footerReleases: 'Releases',
     },
     de: {
-      pageTitle: 'Tool Commander — Eine native Tray-Toolbox für alle 10 Commander-Apps',
+      pageTitle: 'Tool Commander — Eine native Tray-Toolbox für alle 13 Commander-Apps',
       metaDescription:
-        'Entdecke, installiere, prüfe per SHA-256, aktualisiere mit einem Klick, rolle sofort zurück und starte alle 10 Commander-Desktop-Apps und Git-Workspaces aus einer schnellen Tray-App.',
+        'Entdecke, installiere, prüfe per SHA-256, aktualisiere mit einem Klick, rolle sofort zurück und starte alle 13 Commander-Desktop-Apps und Git-Workspaces aus einer schnellen Tray-App.',
       skipLink: 'Zum Hauptinhalt springen',
       navAria: 'Hauptnavigation',
       navShowcase: 'Interaktiv',
-      navApps: '10 Apps',
+      navApps: '13 Apps',
       navSecurity: 'Sicherheit',
       navFeatures: 'Funktionen',
       navFaq: 'FAQ',
@@ -165,11 +174,11 @@
       themeToggleAria: 'Farbschema umschalten',
       langLabel: 'Sprache',
       heroEyebrow: 'Tauri 2 · Angular 22 · Rust · macOS, Windows & Linux',
-      heroTitle: 'Eine native Tray-Toolbox für alle 10 Commander-Apps.',
+      heroTitle: 'Eine native Tray-Toolbox für alle 13 Commander-Apps.',
       heroLead:
         'Erkenne lokale Installationen, lade SHA-256-geprüfte GitHub-Releases, aktualisiere mit einem Klick, behalte Vorversionen für sofortigen Rollback und springe direkt in deine Git-Workspaces.',
       heroDownload: 'Aktuelles Release laden',
-      heroExploreSuite: 'Alle 10 Apps entdecken',
+      heroExploreSuite: 'Alle 13 Apps entdecken',
       heroGithub: 'Auf GitHub ansehen',
       metricAppsLabel: 'Integrierte Apps',
       metricVerifyLabel: 'Release-Prüfung',
@@ -179,7 +188,7 @@
       stageClickHint:
         'Interaktiver Screenshot — klicke eine beliebige App-Zeile im Fenster an, um direkt zu ihrer Promo-Seite zu wechseln',
       stageViewsAria: 'Screenshot-Ansichten',
-      viewTools: 'Alle 10 Apps',
+      viewTools: 'Alle 13 Apps',
       viewProjects: 'Projects Hub',
       viewPopover: 'Tray-Popover',
       tourPause: 'Pause',
@@ -187,7 +196,7 @@
       tourPauseAria: 'Interaktive Spotlight-Tour pausieren',
       tourPlayAria: 'Interaktive Spotlight-Tour abspielen',
       heroShotAlt:
-        'Tool Commander mit allen 10 Commander-Desktop-Apps; klicke auf eine App-Zeile für die Produktseite',
+        'Tool Commander mit allen 13 Commander-Desktop-Apps; klicke auf eine App-Zeile für die Produktseite',
       projectsShotAlt: 'Tool Commander Projects Hub mit lokalen Git-Repositories und Branch-Badges',
       popoverShotAlt: 'Kompaktes Menüleisten-Popover mit installierten Commander-Apps',
       hotspotNavAria: 'Commander-Apps direkt im Screenshot',
@@ -201,7 +210,7 @@
       popoverB3: 'Pin-to-Top hält deine wichtigsten Werkzeuge immer ganz oben',
       step1Title: 'App im Bild anklicken',
       step1Desc:
-        'Alle 10 Suite-Apps in einem Katalog — klicke direkt im Screenshot auf ein Tool, um zu seiner Seite zu wechseln.',
+        'Alle 13 Suite-Apps in einem Katalog — klicke direkt im Screenshot auf ein Tool, um zu seiner Seite zu wechseln.',
       step2Title: 'SHA-256-geprüfte Releases',
       step2Desc:
         'Jedes Archiv wird beim Laden gegen die offizielle GitHub-SHA256SUMS.txt verifiziert.',
@@ -212,16 +221,17 @@
       step4Desc:
         'Direktzugriff auf lokale Git-Repos mit Branch-Badges und App-Zuordnung pro Projekt.',
       appsEyebrow: 'Commander-Ökosystem',
-      appsHeading: 'Alle 10 integrierten Commander-Apps',
+      appsHeading: 'Alle 13 integrierten Commander-Apps',
       appsLead:
         'Direkt vorkonfiguriert — plus 4 Dev-Commander-Begleit-Apps und Unterstützung für eigene GitHub-Repositories. Klicke auf eine Kachel für die jeweilige Promo-Seite.',
       catFilterAria: 'Apps nach Kategorie filtern',
-      catAll: 'Alle (10)',
+      catAll: 'Alle (13)',
       catIde: 'IDE & Code',
       catFiles: 'Dateien & Editor',
       catData: 'Daten & Logs',
       catDesign: 'Design',
       catOps: 'Netzwerk & System',
+      catMedia: 'Medien',
       appDevCommander: 'Cross-Plattform-IDE mit Super-Editor, LSP, Git-Browser & {{code:dc}}-CLI.',
       appLogCommander: 'Live-Log-Viewer mit Filter-Pipelines und MCP-Sidecar.',
       appSchemaCommander: 'Moderner SQL-Client & Datenbank-Explorer mit geprüften Releases.',
@@ -234,6 +244,12 @@
       appEditlicious: 'Ruhiger, blitzschneller Texteditor für Multi-Gigabyte-Dateien.',
       appTaskCommander:
         'Echtzeit-System- & Prozess-Monitor für CPU, GPU, RAM, Speicher und Netzwerk.',
+      appComicCommander:
+        'Comic-Browser mit Cover-Raster, Regal und eingebautem Leser für CBZ, CBR, CB7 und PDF.',
+      appFlacCommander:
+        'Musikplayer mit 47 Skins, lückenloser Wiedergabe und nativer Audio-Engine.',
+      appPhotoCommander:
+        'Schneller Fotobetrachter, der nur liest – mit RAW und HEIC, Kameradaten und Histogramm.',
       tagIde: 'IDE & KI-Workbench · +4 Begleit-Apps',
       tagLogs: 'Live-Logs & MCP',
       tagSql: 'SQL & ER-Studio',
@@ -244,6 +260,9 @@
       tagFnf: 'Dual-Pane-Manager',
       tagEdit: 'Multi-GB-Texteditor',
       tagTask: 'Echtzeit-Telemetrie & 17 Themes',
+      tagComic: 'Cover & Leser',
+      tagFlac: '47 Skins & Gapless',
+      tagPhoto: 'Nur-Lese-Betrachter',
       secEyebrow: 'Zero-Trust-Update-Pipeline',
       secHeading: 'Jede Installation durchläuft fünf native Rust-Sicherheitsstufen.',
       secLead:
@@ -283,7 +302,7 @@
       faq1Q: 'Laufen Hintergrund-Daemons oder Telemetrie?',
       faq1A:
         'Nein. Keine Telemetrie, keine Cloud-Konten und kein Leerlauf-Polling. Release-Prüfungen laufen nur auf Wunsch oder nach deinem Zeitplan.',
-      faq2Q: 'Kann ich eigene GitHub-Desktop-Apps neben den 10 integrierten Tools verwalten?',
+      faq2Q: 'Kann ich eigene GitHub-Desktop-Apps neben den 13 integrierten Tools verwalten?',
       faq2A:
         'Ja. Füge unter Einstellungen → Custom Apps einfach eine GitHub-Repository-URL ein; Tool Commander erkennt Assets, Checksums und Installer automatisch.',
       faq3Q: 'Wie funktioniert der sofortige Versions-Rollback?',
@@ -297,13 +316,13 @@
       footerReleases: 'Releases',
     },
     fr: {
-      pageTitle: 'Tool Commander — Une boîte à outils tray native pour les 10 apps Commander',
+      pageTitle: 'Tool Commander — Une boîte à outils tray native pour les 13 apps Commander',
       metaDescription:
-        'Découvrez, installez avec vérification SHA-256, mettez à jour en un clic, restaurez instantanément et lancez les 10 applications de bureau Commander depuis la barre des menus.',
+        'Découvrez, installez avec vérification SHA-256, mettez à jour en un clic, restaurez instantanément et lancez les 13 applications de bureau Commander depuis la barre des menus.',
       skipLink: 'Aller au contenu principal',
       navAria: 'Navigation principale',
       navShowcase: 'Interactif',
-      navApps: '10 Apps',
+      navApps: '13 Apps',
       navSecurity: 'Sécurité',
       navFeatures: 'Fonctionnalités',
       navFaq: 'FAQ',
@@ -311,11 +330,11 @@
       themeToggleAria: 'Changer le thème',
       langLabel: 'Langue',
       heroEyebrow: 'Tauri 2 · Angular 22 · Rust · macOS, Windows et Linux',
-      heroTitle: 'Une boîte à outils native pour vos 10 apps Commander.',
+      heroTitle: 'Une boîte à outils native pour vos 13 apps Commander.',
       heroLead:
         'Détectez vos installations locales, récupérez des releases GitHub vérifiées par SHA-256, mettez à jour en un clic, conservez plusieurs versions pour un rollback instantané et ouvrez vos dépôts Git.',
       heroDownload: 'Télécharger la dernière version',
-      heroExploreSuite: 'Découvrir les 10 apps',
+      heroExploreSuite: 'Découvrir les 13 apps',
       heroGithub: 'Voir sur GitHub',
       metricAppsLabel: 'Apps intégrées',
       metricVerifyLabel: 'Intégrité',
@@ -325,7 +344,7 @@
       stageClickHint:
         'Capture interactive — cliquez sur une application dans la fenêtre pour ouvrir sa page produit',
       stageViewsAria: 'Vues de capture',
-      viewTools: 'Les 10 Apps',
+      viewTools: 'Les 13 Apps',
       viewProjects: 'Projects Hub',
       viewPopover: 'Popover Tray',
       tourPause: 'Pause',
@@ -333,7 +352,7 @@
       tourPauseAria: 'Mettre la visite interactive en pause',
       tourPlayAria: 'Lancer la visite interactive',
       heroShotAlt:
-        'Tool Commander affichant les 10 applications Commander ; cliquez sur une ligne pour ouvrir sa page',
+        'Tool Commander affichant les 13 applications Commander ; cliquez sur une ligne pour ouvrir sa page',
       projectsShotAlt: 'Tool Commander Projects Hub avec dépôts Git locaux et badges de branches',
       popoverShotAlt: 'Popover compact de la barre de menus',
       hotspotNavAria: 'Applications Commander dans la capture',
@@ -347,7 +366,7 @@
       popoverB3: 'Épinglage en tête pour garder vos outils quotidiens accessibles',
       step1Title: 'Cliquez dans la capture',
       step1Desc:
-        'Les 10 apps sont réunies dans un catalogue — cliquez sur une ligne pour ouvrir sa page dédiée.',
+        'Les 13 apps sont réunies dans un catalogue — cliquez sur une ligne pour ouvrir sa page dédiée.',
       step2Title: 'Vérification SHA-256',
       step2Desc: 'Chaque archive est contrôlée en flux contre le fichier SHA256SUMS.txt officiel.',
       step3Title: 'Rollback instantané',
@@ -355,16 +374,17 @@
       step4Title: 'Projects Hub & Popover',
       step4Desc: 'Accédez à vos dépôts Git locaux avec badges de branche et app préférée.',
       appsEyebrow: 'Écosystème Commander',
-      appsHeading: 'Les 10 applications Commander intégrées',
+      appsHeading: 'Les 13 applications Commander intégrées',
       appsLead:
         'Préconfigurées d’emblée — plus 4 apps compagnons Dev Commander et la prise en charge de tout dépôt GitHub personnalisé.',
       catFilterAria: 'Filtrer par catégorie',
-      catAll: 'Toutes (10)',
+      catAll: 'Toutes (13)',
       catIde: 'IDE & Code',
       catFiles: 'Fichiers & Éditeur',
       catData: 'Données & Logs',
       catDesign: 'Design',
       catOps: 'Réseau & Système',
+      catMedia: 'Médias',
       appDevCommander:
         'IDE multiplateforme avec Super-Editor, LSP, Git-Browser et CLI {{code:dc}}.',
       appLogCommander: 'Visionneuse de logs en direct avec pipelines de filtres et sidecar MCP.',
@@ -378,6 +398,12 @@
       appEditlicious: 'Éditeur de texte sobre et ultra-rapide pour fichiers multi-gigaoctets.',
       appTaskCommander:
         'Moniteur système et processus en temps réel pour CPU, GPU, RAM, disque et réseau.',
+      appComicCommander:
+        'Navigateur de BD avec grille de couvertures, étagère et lecteur intégré pour CBZ, CBR, CB7 et PDF.',
+      appFlacCommander:
+        'Lecteur de musique avec 47 skins, lecture sans blanc et moteur audio natif.',
+      appPhotoCommander:
+        'Visionneuse de photos rapide en lecture seule avec RAW et HEIC, données de prise de vue et histogramme.',
       tagIde: 'IDE & IA · +4 Compagnons',
       tagLogs: 'Logs Live & MCP',
       tagSql: 'SQL & Studio ER',
@@ -388,6 +414,9 @@
       tagFnf: 'Double panneau',
       tagEdit: 'Éditeur Multi-Go',
       tagTask: 'Télémétrie & 17 Thèmes',
+      tagComic: 'Couvertures & lecteur',
+      tagFlac: '47 skins & sans blanc',
+      tagPhoto: 'Lecture seule',
       secEyebrow: 'Pipeline Zero-Trust',
       secHeading: 'Chaque installation passe cinq contrôles natifs en Rust.',
       secLead: 'Aucun script opaque, aucun écrasement silencieux d’une application active.',
@@ -436,13 +465,13 @@
       footerReleases: 'Versions',
     },
     es: {
-      pageTitle: 'Tool Commander — Una caja de herramientas nativa para las 10 apps Commander',
+      pageTitle: 'Tool Commander — Una caja de herramientas nativa para las 13 apps Commander',
       metaDescription:
-        'Descubre, instala con verificación SHA-256, actualiza con un clic, revierte al instante y abre las 10 apps de escritorio Commander desde la bandeja del sistema.',
+        'Descubre, instala con verificación SHA-256, actualiza con un clic, revierte al instante y abre las 13 apps de escritorio Commander desde la bandeja del sistema.',
       skipLink: 'Saltar al contenido principal',
       navAria: 'Navegación principal',
       navShowcase: 'Interactivo',
-      navApps: '10 Apps',
+      navApps: '13 Apps',
       navSecurity: 'Seguridad',
       navFeatures: 'Funciones',
       navFaq: 'FAQ',
@@ -450,11 +479,11 @@
       themeToggleAria: 'Cambiar tema de color',
       langLabel: 'Idioma',
       heroEyebrow: 'Tauri 2 · Angular 22 · Rust · macOS, Windows y Linux',
-      heroTitle: 'Una caja de herramientas nativa para tus 10 apps Commander.',
+      heroTitle: 'Una caja de herramientas nativa para tus 13 apps Commander.',
       heroLead:
         'Detecta instalaciones locales, descarga lanzamientos verificados con SHA-256, actualiza con un clic, guarda versiones paralelas para rollback y entra directo a tus repositorios Git.',
       heroDownload: 'Descargar última versión',
-      heroExploreSuite: 'Ver las 10 apps',
+      heroExploreSuite: 'Ver las 13 apps',
       heroGithub: 'Ver en GitHub',
       metricAppsLabel: 'Apps integradas',
       metricVerifyLabel: 'Integridad',
@@ -464,7 +493,7 @@
       stageClickHint:
         'Captura interactiva — haz clic en cualquier app dentro de la ventana para abrir su página',
       stageViewsAria: 'Vistas de captura',
-      viewTools: 'Las 10 Apps',
+      viewTools: 'Las 13 Apps',
       viewProjects: 'Projects Hub',
       viewPopover: 'Popover Bandeja',
       tourPause: 'Pausa',
@@ -472,7 +501,7 @@
       tourPauseAria: 'Pausar recorrido interactivo',
       tourPlayAria: 'Reproducir recorrido interactivo',
       heroShotAlt:
-        'Tool Commander mostrando las 10 apps Commander; haz clic en una fila para abrir su página',
+        'Tool Commander mostrando las 13 apps Commander; haz clic en una fila para abrir su página',
       projectsShotAlt: 'Projects Hub de Tool Commander con repositorios Git y ramas',
       popoverShotAlt: 'Popover compacto en la barra de menús',
       hotspotNavAria: 'Apps Commander dentro de la captura',
@@ -486,7 +515,7 @@
       popoverB3: 'Fija tus herramientas diarias en la parte superior',
       step1Title: 'Haz clic en la captura',
       step1Desc:
-        'Las 10 apps en un catálogo — haz clic directamente en la imagen para ir a cada herramienta.',
+        'Las 13 apps en un catálogo — haz clic directamente en la imagen para ir a cada herramienta.',
       step2Title: 'Verificación SHA-256',
       step2Desc: 'Cada archivo se verifica en streaming con SHA256SUMS.txt antes de instalarse.',
       step3Title: 'Rollback instantáneo',
@@ -494,16 +523,17 @@
       step4Title: 'Projects Hub y Popover',
       step4Desc: 'Abre repositorios Git locales con insignias de rama y app preferida.',
       appsEyebrow: 'Ecosistema Commander',
-      appsHeading: 'Las 10 apps Commander integradas',
+      appsHeading: 'Las 13 apps Commander integradas',
       appsLead:
         'Preconfiguradas de fábrica — más 4 apps complementarias de Dev Commander y soporte para repositorios GitHub propios.',
       catFilterAria: 'Filtrar por categoría',
-      catAll: 'Todas (10)',
+      catAll: 'Todas (13)',
       catIde: 'IDE y Código',
       catFiles: 'Archivos y Editor',
       catData: 'Datos y Logs',
       catDesign: 'Diseño',
       catOps: 'Red y Sistema',
+      catMedia: 'Multimedia',
       appDevCommander: 'IDE multiplataforma con Super-Editor, LSP, Git-Browser y CLI {{code:dc}}.',
       appLogCommander: 'Visor de registros en vivo con pipelines de filtros y sidecar MCP.',
       appSchemaCommander: 'Cliente SQL moderno y explorador de bases con versiones verificadas.',
@@ -516,6 +546,12 @@
       appEditlicious: 'Editor de texto sereno y ultrarrápido para archivos de varios gigabytes.',
       appTaskCommander:
         'Monitor de sistema y procesos en tiempo real para CPU, GPU, RAM, disco y red.',
+      appComicCommander:
+        'Explorador de cómics con cuadrícula de portadas, estantería y lector integrado para CBZ, CBR, CB7 y PDF.',
+      appFlacCommander:
+        'Reproductor de música con 47 skins, reproducción sin pausas y motor de audio nativo.',
+      appPhotoCommander:
+        'Visor de fotos rápido de solo lectura con RAW y HEIC, datos de cámara e histograma.',
       tagIde: 'IDE e IA · +4 Complementos',
       tagLogs: 'Logs en vivo y MCP',
       tagSql: 'SQL y Estudio ER',
@@ -526,6 +562,9 @@
       tagFnf: 'Doble Panel',
       tagEdit: 'Editor Multi-GB',
       tagTask: 'Telemetría y 17 Temas',
+      tagComic: 'Portadas y lector',
+      tagFlac: '47 skins sin pausas',
+      tagPhoto: 'Solo lectura',
       secEyebrow: 'Pipeline Zero-Trust',
       secHeading: 'Cada instalación supera cinco controles nativos en Rust.',
       secLead: 'Sin scripts ocultos ni sobrescrituras de apps en ejecución.',
@@ -574,13 +613,13 @@
       footerReleases: 'Lanzamientos',
     },
     pl: {
-      pageTitle: 'Tool Commander — Natywny menedżer w zasobniku dla 10 aplikacji Commander',
+      pageTitle: 'Tool Commander — Natywny menedżer w zasobniku dla 13 aplikacji Commander',
       metaDescription:
-        'Wykrywaj, instaluj z weryfikacją SHA-256, aktualizuj jednym kliknięciem, przywracaj starsze wersje i uruchamiaj wszystkie 10 aplikacji Commander z jednego miejsca.',
+        'Wykrywaj, instaluj z weryfikacją SHA-256, aktualizuj jednym kliknięciem, przywracaj starsze wersje i uruchamiaj wszystkie 13 aplikacji Commander z jednego miejsca.',
       skipLink: 'Przejdź do głównej treści',
       navAria: 'Nawigacja główna',
       navShowcase: 'Interaktywnie',
-      navApps: '10 Aplikacji',
+      navApps: '13 Aplikacji',
       navSecurity: 'Bezpieczeństwo',
       navFeatures: 'Funkcje',
       navFaq: 'FAQ',
@@ -588,11 +627,11 @@
       themeToggleAria: 'Przełącz motyw kolorystyczny',
       langLabel: 'Język',
       heroEyebrow: 'Tauri 2 · Angular 22 · Rust · macOS, Windows i Linux',
-      heroTitle: 'Jeden natywny menedżer dla wszystkich 10 aplikacji Commander.',
+      heroTitle: 'Jeden natywny menedżer dla wszystkich 13 aplikacji Commander.',
       heroLead:
         'Wykrywaj lokalne instalacje, pobieraj wydania GitHub z kontrolą SHA-256, aktualizuj jednym kliknięciem, zachowuj wersje do rollbacku i otwieraj repozytoria Git.',
       heroDownload: 'Pobierz najnowsze wydanie',
-      heroExploreSuite: 'Poznaj wszystkie 10 aplikacji',
+      heroExploreSuite: 'Poznaj wszystkie 13 aplikacji',
       heroGithub: 'Zobacz na GitHubie',
       metricAppsLabel: 'Wbudowane aplikacje',
       metricVerifyLabel: 'Integralność',
@@ -602,7 +641,7 @@
       stageClickHint:
         'Interaktywny zrzut — kliknij dowolną aplikację w oknie, aby przejść do jej strony',
       stageViewsAria: 'Widoki zrzutu ekranu',
-      viewTools: '10 Aplikacji',
+      viewTools: '13 Aplikacji',
       viewProjects: 'Projects Hub',
       viewPopover: 'Popover w zasobniku',
       tourPause: 'Pauza',
@@ -610,7 +649,7 @@
       tourPauseAria: 'Wstrzymaj interaktywną prezentację',
       tourPlayAria: 'Uruchom interaktywną prezentację',
       heroShotAlt:
-        'Tool Commander pokazujący 10 aplikacji Commander; kliknij wiersz, aby otworzyć stronę produktu',
+        'Tool Commander pokazujący 13 aplikacji Commander; kliknij wiersz, aby otworzyć stronę produktu',
       projectsShotAlt: 'Projects Hub w Tool Commander z lokalnymi repozytoriami Git',
       popoverShotAlt: 'Kompaktowy popover w pasku menu',
       hotspotNavAria: 'Aplikacje Commander na zrzucie ekranu',
@@ -624,7 +663,7 @@
       popoverB3: 'Przypinanie ulubionych aplikacji na górze listy',
       step1Title: 'Kliknij aplikację na ekranie',
       step1Desc:
-        'Wszystkie 10 narzędzi w jednym katalogu — kliknij w zrzucie, aby przejść na stronę narzędzia.',
+        'Wszystkie 13 narzędzi w jednym katalogu — kliknij w zrzucie, aby przejść na stronę narzędzia.',
       step2Title: 'Wydania z SHA-256',
       step2Desc: 'Każde archiwum jest weryfikowane strumieniowo względem SHA256SUMS.txt.',
       step3Title: 'Natychmiastowy rollback',
@@ -632,16 +671,17 @@
       step4Title: 'Projects Hub i Popover',
       step4Desc: 'Szybki dostęp do lokalnych repozytoriów Git i preferowanych narzędzi.',
       appsEyebrow: 'Ekosystem Commander',
-      appsHeading: 'Wszystkie 10 wbudowanych aplikacji Commander',
+      appsHeading: 'Wszystkie 13 wbudowanych aplikacji Commander',
       appsLead:
         'Gotowe od razu po instalacji — plus 4 aplikacje towarzyszące Dev Commander i obsługa własnych repozytoriów GitHub.',
       catFilterAria: 'Filtruj według kategorii',
-      catAll: 'Wszystkie (10)',
+      catAll: 'Wszystkie (13)',
       catIde: 'IDE i Kod',
       catFiles: 'Pliki i Edytor',
       catData: 'Dane i Logi',
       catDesign: 'Design',
       catOps: 'Sieć i System',
+      catMedia: 'Multimedia',
       appDevCommander:
         'Wieloplatformowe IDE z Super-Editorem, LSP, Git-Browserem i CLI {{code:dc}}.',
       appLogCommander: 'Przeglądarka logów na żywo z potokami filtrów i sidecarem MCP.',
@@ -655,6 +695,12 @@
       appEditlicious: 'Spokojny, błyskawiczny edytor tekstu do wielogigabajtowych plików.',
       appTaskCommander:
         'Monitor systemu i procesów w czasie rzeczywistym dla CPU, GPU, RAM, dysku i sieci.',
+      appComicCommander:
+        'Przeglądarka komiksów z siatką okładek, półką i wbudowanym czytnikiem CBZ, CBR, CB7 i PDF.',
+      appFlacCommander:
+        'Odtwarzacz muzyki z 47 skórkami, odtwarzaniem bez przerw i natywnym silnikiem audio.',
+      appPhotoCommander:
+        'Szybka przeglądarka zdjęć tylko do odczytu z RAW i HEIC, danymi aparatu i histogramem.',
       tagIde: 'IDE & AI · +4 Aplikacje',
       tagLogs: 'Logi na żywo & MCP',
       tagSql: 'SQL & Studio ER',
@@ -665,6 +711,9 @@
       tagFnf: 'Dwupanelowy Menedżer',
       tagEdit: 'Edytor Multi-GB',
       tagTask: 'Telemetria i 17 Motywów',
+      tagComic: 'Okładki i czytnik',
+      tagFlac: '47 skórek, bez przerw',
+      tagPhoto: 'Tylko do odczytu',
       secEyebrow: 'Bezpieczny potok aktualizacji',
       secHeading: 'Każda instalacja przechodzi pięć natywnych bramek w Rust.',
       secLead: 'Bez niezweryfikowanych skryptów i bez nadpisywania uruchomionych aplikacji.',
@@ -713,13 +762,13 @@
       footerReleases: 'Wydania',
     },
     ru: {
-      pageTitle: 'Tool Commander — Единый нативный менеджер для всех 10 приложений Commander',
+      pageTitle: 'Tool Commander — Единый нативный менеджер для всех 13 приложений Commander',
       metaDescription:
-        'Находите, устанавливайте с проверкой SHA-256, обновляйте в один клик, мгновенно откатывайте и запускайте все 10 приложений Commander из системного трея.',
+        'Находите, устанавливайте с проверкой SHA-256, обновляйте в один клик, мгновенно откатывайте и запускайте все 13 приложений Commander из системного трея.',
       skipLink: 'Перейти к основному содержанию',
       navAria: 'Основная навигация',
       navShowcase: 'Интерактив',
-      navApps: '10 Приложений',
+      navApps: '13 Приложений',
       navSecurity: 'Безопасность',
       navFeatures: 'Возможности',
       navFaq: 'FAQ',
@@ -727,11 +776,11 @@
       themeToggleAria: 'Переключить тему оформления',
       langLabel: 'Язык',
       heroEyebrow: 'Tauri 2 · Angular 22 · Rust · macOS, Windows и Linux',
-      heroTitle: 'Единый нативный менеджер в трее для всех 10 приложений Commander.',
+      heroTitle: 'Единый нативный менеджер в трее для всех 13 приложений Commander.',
       heroLead:
         'Обнаруживайте локальные установки, загружайте релизы GitHub с проверкой SHA-256, обновляйте в один клик, храните версии для мгновенного отката и открывайте свои Git-проекты.',
       heroDownload: 'Скачать последний релиз',
-      heroExploreSuite: 'Все 10 приложений',
+      heroExploreSuite: 'Все 13 приложений',
       heroGithub: 'Открыть на GitHub',
       metricAppsLabel: 'Приложений в наборе',
       metricVerifyLabel: 'Проверка целостности',
@@ -741,7 +790,7 @@
       stageClickHint:
         'Интерактивный скриншот — нажмите на любую строку приложения, чтобы открыть его страницу',
       stageViewsAria: 'Режимы просмотра скриншота',
-      viewTools: 'Все 10 приложений',
+      viewTools: 'Все 13 приложений',
       viewProjects: 'Projects Hub',
       viewPopover: 'Поповер в трее',
       tourPause: 'Пауза',
@@ -749,7 +798,7 @@
       tourPauseAria: 'Приостановить интерактивный обзор',
       tourPlayAria: 'Запустить интерактивный обзор',
       heroShotAlt:
-        'Tool Commander со всеми 10 приложениями Commander; нажмите на строку, чтобы перейти на страницу продукта',
+        'Tool Commander со всеми 13 приложениями Commander; нажмите на строку, чтобы перейти на страницу продукта',
       projectsShotAlt: 'Projects Hub с локальными Git-репозиториями и ветками',
       popoverShotAlt: 'Компактный поповер в системном трее',
       hotspotNavAria: 'Приложения Commander на скриншоте',
@@ -763,7 +812,7 @@
       popoverB3: 'Закрепление нужных инструментов вверху списка',
       step1Title: 'Кликайте прямо в скриншоте',
       step1Desc:
-        'Все 10 инструментов в едином каталоге — нажмите на любую строку, чтобы перейти на страницу приложения.',
+        'Все 13 инструментов в едином каталоге — нажмите на любую строку, чтобы перейти на страницу приложения.',
       step2Title: 'Проверка SHA-256',
       step2Desc: 'Каждый архив сверяется на лету с официальным файлом SHA256SUMS.txt.',
       step3Title: 'Мгновенный откат',
@@ -771,16 +820,17 @@
       step4Title: 'Projects Hub и поповер',
       step4Desc: 'Мгновенный переход в локальные Git-репозитории с привязкой к нужной IDE.',
       appsEyebrow: 'Экосистема Commander',
-      appsHeading: 'Все 10 встроенных приложений Commander',
+      appsHeading: 'Все 13 встроенных приложений Commander',
       appsLead:
         'Настроены из коробки — плюс 4 приложения-компаньона Dev Commander и поддержка любых собственных GitHub-репозиториев.',
       catFilterAria: 'Фильтр по категориям',
-      catAll: 'Все (10)',
+      catAll: 'Все (13)',
       catIde: 'IDE и код',
       catFiles: 'Файлы и редактор',
       catData: 'Данные и логи',
       catDesign: 'Дизайн',
       catOps: 'Сеть и система',
+      catMedia: 'Медиа',
       appDevCommander: 'Кроссплатформенная IDE с Super-Editor, LSP, Git-Browser и CLI {{code:dc}}.',
       appLogCommander: 'Просмотрщик логов в реальном времени с фильтрами и MCP-сайдкаром.',
       appSchemaCommander: 'Современный SQL-клиент и обозреватель БД с проверенными релизами.',
@@ -793,6 +843,12 @@
       appEditlicious: 'Спокойный сверхбыстрый текстовый редактор для многогигабайтных файлов.',
       appTaskCommander:
         'Монитор системы и процессов в реальном времени для CPU, GPU, RAM, дисков и сети.',
+      appComicCommander:
+        'Браузер комиксов с сеткой обложек, полкой и встроенной читалкой для CBZ, CBR, CB7 и PDF.',
+      appFlacCommander:
+        'Музыкальный плеер с 47 скинами, воспроизведением без пауз и нативным аудиодвижком.',
+      appPhotoCommander:
+        'Быстрый просмотрщик фото только для чтения с RAW и HEIC, данными камеры и гистограммой.',
       tagIde: 'IDE и ИИ · +4 компаньона',
       tagLogs: 'Логи Live и MCP',
       tagSql: 'SQL и ER-студия',
@@ -803,6 +859,9 @@
       tagFnf: 'Две панели',
       tagEdit: 'Редактор Multi-GB',
       tagTask: 'Телеметрия и 17 тем',
+      tagComic: 'Обложки и чтение',
+      tagFlac: '47 скинов без пауз',
+      tagPhoto: 'Только чтение',
       secEyebrow: 'Конвейер безопасности Zero-Trust',
       secHeading: 'Каждая установка проходит пять нативных проверок на Rust.',
       secLead: 'Никаких непроверенных скриптов и тихой перезаписи запущенных приложений.',

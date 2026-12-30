@@ -28,7 +28,7 @@
 
 ## Встроенные приложения
 
-Tool Commander поставляется с преднастроенным каталогом всех 10 настольных приложений Commander / Krocon (плюс 4 дополнительных приложения-компаньона Dev Commander) и позволяет добавлять любые собственные GitHub-приложения во время работы:
+Tool Commander поставляется с преднастроенным каталогом всех 13 настольных приложений Commander / Krocon (плюс 4 дополнительных приложения-компаньона Dev Commander) и позволяет добавлять любые собственные GitHub-приложения во время работы:
 
 | Приложение               | Репозиторий                                                                           | Категория        | Особенности                                                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -42,6 +42,9 @@ Tool Commander поставляется с преднастроенным кат
 | **Files and Folders**    | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Файлы и редактор | Двухпанельный файловый менеджер (FnF) с управлением с клавиатуры                                                  |
 | **Editlicious**          | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Файлы и редактор | Минималистичный текстовый редактор для многогигабайтных файлов                                                    |
 | **Task Commander**       | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Диагностика      | Монитор CPU, GPU, RAM, дисков, сети и процессов в реальном времени с 17 темами                                    |
+| **Comic Commander**      | [`krocon/comic-commander-tauri`](https://github.com/krocon/comic-commander-tauri)     | Медиа            | Браузер комиксов с сеткой обложек, полкой и встроенной читалкой (CBZ, CBR, CB7, CBT, PDF)                         |
+| **FLAC Commander**       | [`krocon/flac-commander`](https://github.com/krocon/flac-commander)                   | Медиа            | Музыкальный плеер с 47 скинами, воспроизведением без пауз и нативным аудиодвижком                                 |
+| **Photo Commander**      | [`krocon/photo-commander`](https://github.com/krocon/photo-commander)                 | Медиа            | Быстрый просмотрщик фото только для чтения с RAW/HEIC, данными камеры и гистограммой                              |
 
 ---
 

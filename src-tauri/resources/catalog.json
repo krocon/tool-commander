@@ -507,5 +507,113 @@
     "defaultLocalRepoPath": "/Users/marckronberg/dev.nosync/task-commander",
     "parentToolId": null,
     "supportsCliOpenPath": false
+  },
+  {
+    "id": "comic-commander",
+    "name": "Comic Commander",
+    "tagline": "Comic-Browser mit Cover-Raster & Leser (CBZ, CBR, CB7, PDF)",
+    "taglineI18n": {
+      "de": "Comic-Browser mit Cover-Raster & Leser (CBZ, CBR, CB7, PDF)",
+      "en": "Comic browser with cover grid & reader (CBZ, CBR, CB7, PDF)",
+      "fr": "Navigateur de BD avec grille de couvertures et lecteur (CBZ, CBR, CB7, PDF)",
+      "es": "Explorador de cómics con cuadrícula de portadas y lector (CBZ, CBR, CB7, PDF)",
+      "pl": "Przeglądarka komiksów z siatką okładek i czytnikiem (CBZ, CBR, CB7, PDF)",
+      "ru": "Браузер комиксов с сеткой обложек и читалкой (CBZ, CBR, CB7, PDF)"
+    },
+    "description": "Zeigt deine Comic-Sammlung (CBZ, CBR, CB7, CBT, PDF) als Cover-Raster oder Regal, gruppiert nach Serien und Ordnern, und öffnet die Bücher im eingebauten Leser.",
+    "descriptionI18n": {
+      "de": "Zeigt deine Comic-Sammlung (CBZ, CBR, CB7, CBT, PDF) als Cover-Raster oder Regal, gruppiert nach Serien und Ordnern, und öffnet die Bücher im eingebauten Leser.",
+      "en": "Shows your comic collection (CBZ, CBR, CB7, CBT, PDF) as a cover grid or shelf, grouped by series and folders, and opens the books in a built-in reader.",
+      "fr": "Affiche votre collection de BD (CBZ, CBR, CB7, CBT, PDF) en grille de couvertures ou en étagère, par séries et dossiers, et ouvre les albums dans un lecteur intégré.",
+      "es": "Muestra tu colección de cómics (CBZ, CBR, CB7, CBT, PDF) como cuadrícula de portadas o estantería, por series y carpetas, y abre los libros en un lector integrado.",
+      "pl": "Pokazuje kolekcję komiksów (CBZ, CBR, CB7, CBT, PDF) jako siatkę okładek lub półkę, według serii i folderów, i otwiera je we wbudowanym czytniku.",
+      "ru": "Показывает коллекцию комиксов (CBZ, CBR, CB7, CBT, PDF) сеткой обложек или на полке, по сериям и папкам, и открывает книги во встроенной читалке."
+    },
+    "category": "media",
+    "githubOwner": "krocon",
+    "githubRepo": "comic-commander-tauri",
+    "bundleIdentifier": "io.github.krocon.comiccommander",
+    "macAppName": "Comic Commander.app",
+    "windowsExeNames": ["Comic Commander.exe", "comic-commander-tauri.exe"],
+    "linuxBinaryNames": ["comic-commander-tauri", "Comic.Commander"],
+    "assetPrefixes": ["Comic.Commander", "Comic-Commander"],
+    "iconKey": "app-icons/comic-commander.svg",
+    "appDataDirNames": ["io.github.krocon.comiccommander"],
+    "defaultCliAlias": "comic-commander",
+    "defaultLocalRepoPath": "/Users/marckronberg/dev.nosync/comic-commander-tauri",
+    "parentToolId": null,
+    "supportsCliOpenPath": true
+  },
+  {
+    "id": "flac-commander",
+    "name": "FLAC Commander",
+    "tagline": "Musikplayer mit austauschbaren Skins & nativer Audio-Engine",
+    "taglineI18n": {
+      "de": "Musikplayer mit austauschbaren Skins & nativer Audio-Engine",
+      "en": "Music player with interchangeable skins & native audio engine",
+      "fr": "Lecteur de musique avec skins interchangeables et moteur audio natif",
+      "es": "Reproductor de música con skins intercambiables y motor de audio nativo",
+      "pl": "Odtwarzacz muzyki z wymiennymi skórkami i natywnym silnikiem audio",
+      "ru": "Музыкальный плеер со сменными скинами и нативным аудиодвижком"
+    },
+    "description": "Musikplayer für lokale Musikbibliotheken (FLAC, MP3, Opus, ALAC u. a.) mit lückenloser Wiedergabe, 10-Band-Equalizer, 47 Skins und eigenen Fenstern für Playlist und Bibliothek.",
+    "descriptionI18n": {
+      "de": "Musikplayer für lokale Musikbibliotheken (FLAC, MP3, Opus, ALAC u. a.) mit lückenloser Wiedergabe, 10-Band-Equalizer, 47 Skins und eigenen Fenstern für Playlist und Bibliothek.",
+      "en": "Music player for local libraries (FLAC, MP3, Opus, ALAC, and more) with gapless playback, 10-band equalizer, 47 skins, and separate playlist and library windows.",
+      "fr": "Lecteur pour bibliothèques musicales locales (FLAC, MP3, Opus, ALAC, etc.) avec lecture sans blanc, égaliseur 10 bandes, 47 skins et fenêtres séparées pour la playlist et la bibliothèque.",
+      "es": "Reproductor para bibliotecas de música locales (FLAC, MP3, Opus, ALAC y más) con reproducción sin pausas, ecualizador de 10 bandas, 47 skins y ventanas propias para lista y biblioteca.",
+      "pl": "Odtwarzacz lokalnych bibliotek muzycznych (FLAC, MP3, Opus, ALAC i inne) z odtwarzaniem bez przerw, 10-pasmowym korektorem, 47 skórkami oraz osobnymi oknami playlisty i biblioteki.",
+      "ru": "Плеер для локальной музыкальной библиотеки (FLAC, MP3, Opus, ALAC и др.) с воспроизведением без пауз, 10-полосным эквалайзером, 47 скинами и отдельными окнами плейлиста и библиотеки."
+    },
+    "category": "media",
+    "githubOwner": "krocon",
+    "githubRepo": "flac-commander",
+    "bundleIdentifier": "io.github.krocon.flac-commander",
+    "macAppName": "FLAC Commander.app",
+    "windowsExeNames": ["FLAC Commander.exe", "flac-commander.exe"],
+    "linuxBinaryNames": ["flac-commander", "FLAC.Commander"],
+    "assetPrefixes": ["FLAC.Commander", "FLAC-Commander"],
+    "iconKey": "app-icons/flac-commander.svg",
+    "appDataDirNames": ["io.github.krocon.flac-commander"],
+    "defaultCliAlias": "flac-commander",
+    "defaultLocalRepoPath": "/Users/marckronberg/dev.nosync/flac-commander",
+    "parentToolId": null,
+    "supportsCliOpenPath": true
+  },
+  {
+    "id": "photo-commander",
+    "name": "Photo Commander",
+    "tagline": "Schneller Fotobetrachter, der deine Fotos nur liest",
+    "taglineI18n": {
+      "de": "Schneller Fotobetrachter, der deine Fotos nur liest",
+      "en": "Fast, read-only photo viewer for your folders",
+      "fr": "Visionneuse de photos rapide, en lecture seule",
+      "es": "Visor de fotos rápido y de solo lectura",
+      "pl": "Szybka przeglądarka zdjęć działająca tylko do odczytu",
+      "ru": "Быстрый просмотрщик фото в режиме «только чтение»"
+    },
+    "description": "Zeigt die Fotos deiner Ordner als Raster und groß bis 400 %, auch RAW und HEIC, mit Kameradaten und Histogramm. Ohne Import, ohne Katalog, ohne Änderungen an deinen Dateien.",
+    "descriptionI18n": {
+      "de": "Zeigt die Fotos deiner Ordner als Raster und groß bis 400 %, auch RAW und HEIC, mit Kameradaten und Histogramm. Ohne Import, ohne Katalog, ohne Änderungen an deinen Dateien.",
+      "en": "Shows the photos in your folders as a grid and large up to 400%, including RAW and HEIC, with camera data and histogram. No import, no catalogue, no changes to your files.",
+      "fr": "Affiche les photos de vos dossiers en grille et en grand jusqu’à 400 %, RAW et HEIC compris, avec données de prise de vue et histogramme. Sans import, sans catalogue, sans modifier vos fichiers.",
+      "es": "Muestra las fotos de tus carpetas en cuadrícula y ampliadas hasta el 400 %, también RAW y HEIC, con datos de cámara e histograma. Sin importar, sin catálogo y sin modificar tus archivos.",
+      "pl": "Pokazuje zdjęcia z folderów jako siatkę i w powiększeniu do 400%, także RAW i HEIC, z danymi aparatu i histogramem. Bez importu, bez katalogu, bez zmian w plikach.",
+      "ru": "Показывает фото из ваших папок сеткой и крупно до 400 %, включая RAW и HEIC, с данными камеры и гистограммой. Без импорта, без каталога, без изменений в файлах."
+    },
+    "category": "media",
+    "githubOwner": "krocon",
+    "githubRepo": "photo-commander",
+    "bundleIdentifier": "io.github.krocon.photocommander",
+    "macAppName": "Photo Commander.app",
+    "windowsExeNames": ["Photo Commander.exe", "photo-commander.exe"],
+    "linuxBinaryNames": ["photo-commander", "Photo.Commander"],
+    "assetPrefixes": ["Photo.Commander", "Photo-Commander"],
+    "iconKey": "app-icons/photo-commander.svg",
+    "appDataDirNames": ["io.github.krocon.photocommander"],
+    "defaultCliAlias": "photo-commander",
+    "defaultLocalRepoPath": "/Users/marckronberg/dev.nosync/photo-commander",
+    "parentToolId": null,
+    "supportsCliOpenPath": false
   }
 ]

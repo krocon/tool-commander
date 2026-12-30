@@ -28,6 +28,7 @@ export const DE_TRANSLATIONS = {
   'cat.diagnostics': 'Logs',
   'cat.design': 'Design',
   'cat.network': 'Netzwerk',
+  'cat.media': 'Medien',
 
   // Tools page
   'tools.searchAria': 'Tools durchsuchen',
@@ -298,6 +299,7 @@ export const EN_TRANSLATIONS: Record<TranslationKey, string> = {
   'cat.diagnostics': 'Logs',
   'cat.design': 'Design',
   'cat.network': 'Network',
+  'cat.media': 'Media',
 
   'tools.searchAria': 'Search tools',
   'tools.searchPlaceholder': 'Search tools… (⌘K)',

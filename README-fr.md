@@ -28,7 +28,7 @@ Construit avec **Tauri 2 (Rust, Édition 2024)**, **Angular 22 (Signals sans Zon
 
 ## Applications incluses
 
-Tool Commander embarque un catalogue préconfiguré des 10 applications de bureau Commander / Krocon (plus 4 applications compagnons optionnelles de Dev Commander) et vous permet d'ajouter n'importe quelle application GitHub personnalisée à l'exécution :
+Tool Commander embarque un catalogue préconfiguré des 13 applications de bureau Commander / Krocon (plus 4 applications compagnons optionnelles de Dev Commander) et vous permet d'ajouter n'importe quelle application GitHub personnalisée à l'exécution :
 
 | Application              | Dépôt                                                                                 | Catégorie          | Points forts                                                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -42,6 +42,9 @@ Tool Commander embarque un catalogue préconfiguré des 10 applications de burea
 | **Files and Folders**    | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Fichiers & Éditeur | Gestionnaire de fichiers à double panneau (FnF) axé clavier                                                          |
 | **Editlicious**          | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Fichiers & Éditeur | Éditeur de texte minimaliste conçu pour les fichiers de plusieurs gigaoctets                                         |
 | **Task Commander**       | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnostics        | Moniteur temps réel CPU, GPU, RAM, disque, réseau et processus avec 17 thèmes                                        |
+| **Comic Commander**      | [`krocon/comic-commander-tauri`](https://github.com/krocon/comic-commander-tauri)     | Médias             | Navigateur de BD avec grille de couvertures, étagère et lecteur intégré (CBZ, CBR, CB7, CBT, PDF)                    |
+| **FLAC Commander**       | [`krocon/flac-commander`](https://github.com/krocon/flac-commander)                   | Médias             | Lecteur de musique avec 47 skins, lecture sans blanc et moteur audio natif                                           |
+| **Photo Commander**      | [`krocon/photo-commander`](https://github.com/krocon/photo-commander)                 | Médias             | Visionneuse de photos rapide en lecture seule avec RAW/HEIC, données de prise de vue et histogramme                  |
 
 ---
 

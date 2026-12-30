@@ -36,7 +36,7 @@ export interface AddCustomToolInput {
   repo: string;
   name: string;
   tagline: string;
-  category: 'ide' | 'diagnostics' | 'database' | 'design' | 'network' | 'files';
+  category: 'ide' | 'diagnostics' | 'database' | 'design' | 'network' | 'files' | 'media';
   assetPrefix: string;
   macAppName: string;
 }

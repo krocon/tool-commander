@@ -1,6 +1,7 @@
 import { ToolRelease, UpdateStatus } from './release.models';
 
-export type ToolCategory = 'ide' | 'diagnostics' | 'database' | 'design' | 'network' | 'files';
+export type ToolCategory =
+  'ide' | 'diagnostics' | 'database' | 'design' | 'network' | 'files' | 'media';
 export type ReleaseChannel = 'stable' | 'prerelease';
 export type InstallSource = 'managed' | 'external';
 

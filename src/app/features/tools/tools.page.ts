@@ -1547,6 +1547,7 @@ export class ToolsPage implements OnInit {
       diagnostics: 'cat.diagnostics',
       design: 'cat.design',
       network: 'cat.network',
+      media: 'cat.media',
     };
     return this.i18n.t(keyMap[category]);
   }

@@ -66,6 +66,7 @@ import { ToolsStore } from '../tools/tools.store';
           <option value="design">{{ i18n.t('cat.design') }}</option>
           <option value="network">{{ i18n.t('cat.network') }}</option>
           <option value="files">{{ i18n.t('cat.files') }}</option>
+          <option value="media">{{ i18n.t('cat.media') }}</option>
         </select>
       </div>
 

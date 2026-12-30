@@ -28,7 +28,7 @@ Entwickelt mit **Tauri 2 (Rust, Edition 2024)**, **Angular 22 (vollständig zone
 
 ## Eingebundene Apps (Standard-Katalog)
 
-Tool Commander bringt einen vorkonfigurierten Katalog aller 10 Commander-/Krocon-Apps (sowie 4 optionale Dev-Commander-Begleit-Apps) mit und erlaubt das Hinzufügen beliebiger eigener GitHub-Desktop-Apps zur Laufzeit:
+Tool Commander bringt einen vorkonfigurierten Katalog aller 13 Commander-/Krocon-Apps (sowie 4 optionale Dev-Commander-Begleit-Apps) mit und erlaubt das Hinzufügen beliebiger eigener GitHub-Desktop-Apps zur Laufzeit:
 
 | App                      | Repository                                                                            | Kategorie        | Besonderheiten                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -42,6 +42,9 @@ Tool Commander bringt einen vorkonfigurierten Katalog aller 10 Commander-/Krocon
 | **Files and Folders**    | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Dateien & Editor | Dual-Pane-Dateimanager (FnF) mit Tastaturfokus                                                                   |
 | **Editlicious**          | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Dateien & Editor | Minimalistischer Texteditor für riesige Dateien                                                                  |
 | **Task Commander**       | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnose         | Echtzeit-System- & Prozess-Monitor (CPU, GPU, RAM, Speicher, Netzwerk) mit 17 Themes                             |
+| **Comic Commander**      | [`krocon/comic-commander-tauri`](https://github.com/krocon/comic-commander-tauri)     | Medien           | Comic-Browser mit Cover-Raster, Regal & eingebautem Leser (CBZ, CBR, CB7, CBT, PDF)                              |
+| **FLAC Commander**       | [`krocon/flac-commander`](https://github.com/krocon/flac-commander)                   | Medien           | Musikplayer mit 47 Skins, lückenloser Wiedergabe & nativer Audio-Engine                                          |
+| **Photo Commander**      | [`krocon/photo-commander`](https://github.com/krocon/photo-commander)                 | Medien           | Schneller Fotobetrachter (nur lesend) mit RAW/HEIC, Kameradaten & Histogramm                                     |
 
 ---
 

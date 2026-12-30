@@ -28,6 +28,7 @@ export const PL_TRANSLATIONS: Record<TranslationKey, string> = {
   'cat.diagnostics': 'Logi',
   'cat.design': 'Design',
   'cat.network': 'Sieć',
+  'cat.media': 'Multimedia',
 
   'tools.searchAria': 'Szukaj narzędzi',
   'tools.searchPlaceholder': 'Szukaj narzędzi… (⌘K)',
@@ -285,6 +286,7 @@ export const RU_TRANSLATIONS: Record<TranslationKey, string> = {
   'cat.diagnostics': 'Логи',
   'cat.design': 'Дизайн',
   'cat.network': 'Сеть',
+  'cat.media': 'Медиа',
 
   'tools.searchAria': 'Поиск инструментов',
   'tools.searchPlaceholder': 'Поиск инструментов… (⌘K)',

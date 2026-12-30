@@ -52,10 +52,10 @@ mod tests {
     #[test]
     fn builtin_catalog_is_valid_and_complete() -> AppResult<()> {
         let tools = CatalogService::builtin_tools()?;
-        assert_eq!(tools.len(), 14);
+        assert_eq!(tools.len(), 17);
 
         let primary_count = tools.iter().filter(|t| t.parent_tool_id.is_none()).count();
-        assert_eq!(primary_count, 10);
+        assert_eq!(primary_count, 13);
 
         let mut ids = HashSet::new();
         for tool in &tools {
@@ -102,6 +102,9 @@ mod tests {
             "files-and-folders",
             "editlicious",
             "task-commander",
+            "comic-commander",
+            "flac-commander",
+            "photo-commander",
         ] {
             assert!(ids.contains(expected), "missing required tool {expected}");
         }

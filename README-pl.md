@@ -28,7 +28,7 @@ Zbudowany w oparciu o **Tauri 2 (Rust, Edycja 2024)**, **Angular 22 (Signals bez
 
 ## Zawarte aplikacje
 
-Tool Commander zawiera wstępnie skonfigurowany katalog wszystkich 10 aplikacji desktopowych Commander / Krocon (plus 4 opcjonalne aplikacje towarzyszące Dev Commander) i umożliwia dodanie dowolnej własnej aplikacji z GitHuba w czasie działania:
+Tool Commander zawiera wstępnie skonfigurowany katalog wszystkich 13 aplikacji desktopowych Commander / Krocon (plus 4 opcjonalne aplikacje towarzyszące Dev Commander) i umożliwia dodanie dowolnej własnej aplikacji z GitHuba w czasie działania:
 
 | Aplikacja                | Repozytorium                                                                          | Kategoria      | Najważniejsze cechy                                                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -42,6 +42,9 @@ Tool Commander zawiera wstępnie skonfigurowany katalog wszystkich 10 aplikacji 
 | **Files and Folders**    | [`krocon/files-and-folders-tauri`](https://github.com/krocon/files-and-folders-tauri) | Pliki i edytor | Dwupanelowy menedżer plików (FnF) nastawiony na klawiaturę                                                                  |
 | **Editlicious**          | [`krocon/editlicious`](https://github.com/krocon/editlicious)                         | Pliki i edytor | Minimalistyczny edytor tekstu stworzony do wielogigabajtowych plików                                                        |
 | **Task Commander**       | [`krocon/task-commander`](https://github.com/krocon/task-commander)                   | Diagnostyka    | Monitor CPU, GPU, RAM, dysku, sieci i procesów w czasie rzeczywistym z 17 motywami                                          |
+| **Comic Commander**      | [`krocon/comic-commander-tauri`](https://github.com/krocon/comic-commander-tauri)     | Multimedia     | Przeglądarka komiksów z siatką okładek, półką i wbudowanym czytnikiem (CBZ, CBR, CB7, CBT, PDF)                             |
+| **FLAC Commander**       | [`krocon/flac-commander`](https://github.com/krocon/flac-commander)                   | Multimedia     | Odtwarzacz muzyki z 47 skórkami, odtwarzaniem bez przerw i natywnym silnikiem audio                                         |
+| **Photo Commander**      | [`krocon/photo-commander`](https://github.com/krocon/photo-commander)                 | Multimedia     | Szybka przeglądarka zdjęć tylko do odczytu z RAW/HEIC, danymi aparatu i histogramem                                         |
 
 ---
 

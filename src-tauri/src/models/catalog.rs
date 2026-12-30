@@ -14,6 +14,7 @@ pub enum ToolCategory {
     Design,
     Network,
     Files,
+    Media,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]

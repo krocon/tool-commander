@@ -28,6 +28,7 @@ export const FR_TRANSLATIONS: Record<TranslationKey, string> = {
   'cat.diagnostics': 'Journaux',
   'cat.design': 'Design',
   'cat.network': 'Réseau',
+  'cat.media': 'Médias',
 
   'tools.searchAria': 'Rechercher des outils',
   'tools.searchPlaceholder': 'Rechercher des outils… (⌘K)',
@@ -285,6 +286,7 @@ export const ES_TRANSLATIONS: Record<TranslationKey, string> = {
   'cat.diagnostics': 'Logs',
   'cat.design': 'Diseño',
   'cat.network': 'Red',
+  'cat.media': 'Multimedia',
 
   'tools.searchAria': 'Buscar herramientas',
   'tools.searchPlaceholder': 'Buscar herramientas… (⌘K)',

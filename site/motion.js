@@ -1,6 +1,6 @@
 /*
  * Motion & Interactive Screenshot Controller for Tool Commander
- * - Clickable 10-app screenshot hotspots with live inspector card
+ * - Clickable 13-app screenshot hotspots with live inspector card
  * - Guided spotlight tour with WCAG 2.2.2 Pause/Play + 4-step workflow rail
  * - Scroll-driven progress fallback, sticky header nav pill, scroll reveals
  * - Category filter chips + Light/Dark theme switcher
@@ -168,7 +168,7 @@
       window.setTimeout(() => inspector.classList.remove('is-updating'), 180);
     }
 
-    // Hover & focus on any of the 10 clickable app hotspots pauses tour and updates preview
+    // Hover & focus on any of the 13 clickable app hotspots pauses tour and updates preview
     let userHovering = false;
     hotspots.forEach((spot, index) => {
       const activate = () => {
@@ -315,7 +315,7 @@
           railSteps[activeStep].style.setProperty('--p', p.toFixed(4));
         }
 
-        // During step 0, gently step the spotlight across the 10 clickable apps every 1.4s
+        // During step 0, gently step the spotlight across the 13 clickable apps every 1.4s
         if (activeStep === 0 && stage.dataset.activeView === 'tools') {
           spotTick += dt;
           if (spotTick >= 1350) {
@@ -347,7 +347,7 @@
     window.requestAnimationFrame(tick);
   }
 
-  /* ---- 4. Category filter chips on the 10-App Grid ---- */
+  /* ---- 4. Category filter chips on the 13-App Grid ---- */
   function initCategoryFilter() {
     const chips = [...document.querySelectorAll('.cat-chip')];
     const cards = [...document.querySelectorAll('#app-grid .app-card')];
